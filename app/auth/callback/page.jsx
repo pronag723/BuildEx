@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor } from "../../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BuildEx — OAuth landing page
 // Every provider round-trip returns here with `?code=` on the URL. The Supabase
@@ -105,9 +108,9 @@ function AuthCallbackInner() {
           <p className="mt-2 text-sm text-ink-2">
             {t("auth.callback.stuckBody")}
           </p>
-          <a href={withBase("/login")} className="btn btn-primary mt-6">
+          <GlassAnchor href={withBase("/login")} className="btn btn-primary mt-6">
             {t("auth.callback.backToLogin")}
-          </a>
+          </GlassAnchor>
         </div>
       </main>
     );

@@ -1,5 +1,7 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
 // Passwordless email sign-in: the address gets a 6-digit code, the person types
 // it here. Sign-in and sign-up are the same step, and both answers look the
 // same, so the form never reveals whether an address has an account.
@@ -224,14 +226,14 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
         />
         {errorBanner}
         {turnstile}
-        <button
+        <GlassButton
           type="submit"
           className="btn btn-primary btn-lg w-full"
           disabled={disabled || busy || !email.trim() || !captchaReady}
         >
           {pending === "send" ? <Spinner /> : <Icon name="mail" size={17} />}
           {t("auth.email.send")}
-        </button>
+        </GlassButton>
       </form>
     );
   }
@@ -289,14 +291,14 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
             {notice}
           </p>
         )}
-        <button
+        <GlassButton
           type="submit"
           className="btn btn-primary btn-lg w-full"
           disabled={disabled || busy || code.length !== CODE_LENGTH}
         >
           {pending === "verify" && <Spinner />}
           {t("auth.email.verify")}
-        </button>
+        </GlassButton>
       </form>
 
       <p className="text-xs leading-5 text-ink-3">{t("auth.email.checkSpam")}</p>
@@ -304,7 +306,7 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
       {!counting && turnstile}
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <button
+        <GlassButton
           type="button"
           onClick={() => send(sentTo, "resend")}
           disabled={disabled || busy || counting || !captchaReady}
@@ -312,15 +314,15 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
         >
           {pending === "resend" ? <Spinner size={14} /> : <Icon name="refresh" size={14} />}
           {counting ? t("auth.email.resendIn", { seconds: secondsLeft }) : t("auth.email.resend")}
-        </button>
-        <button
+        </GlassButton>
+        <GlassButton
           type="button"
           onClick={changeEmail}
           disabled={busy}
           className="btn btn-ghost btn-sm -mr-3"
         >
           {t("auth.email.differentEmail")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );

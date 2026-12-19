@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { GlassButton, GlassLink } from "../../../../../lib/ui/GlassAction";
+
 import SocialLinks from "../../../components/SocialLinks";
 import { useT } from "../../../../../lib/i18n/LanguageProvider";
 import { formatDate } from "../../../../../lib/i18n/format.mjs";
@@ -54,15 +55,15 @@ export default function ProfileSidebar({ builder, stats, tiers, isOwner, onConta
           </p>
         )}
         {isOwner ? (
-          <Link href="/account" className="btn btn-secondary btn-lg mt-3.5 w-full">
+          <GlassLink material="clear" href="/account" className="btn btn-secondary btn-lg mt-3.5 w-full">
             <Icon name="pencil" size={16} />
             {t("profile.editOwn")}
-          </Link>
+          </GlassLink>
         ) : (
-          <button type="button" onClick={onContact} className="btn btn-primary btn-lg mt-3.5 w-full">
+          <GlassButton type="button" onClick={onContact} className="btn btn-primary btn-lg mt-3.5 w-full">
             <Icon name="chat" size={17} />
             {t("profile.contactBuilder")}
-          </button>
+          </GlassButton>
         )}
         <SocialLinks
           contactLinks={builder.contact_links}

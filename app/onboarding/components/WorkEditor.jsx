@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { publicAsset } from "../../home/utils";
@@ -206,9 +209,9 @@ export default function WorkEditor({ userId, work, tiers, nextPosition, onClose,
           <h2 className="text-base font-semibold text-ink">
             {work ? t("account.workEditor.editTitle") : t("account.workEditor.newTitle")}
           </h2>
-          <button type="button" onClick={onClose} disabled={saving} className="btn btn-ghost btn-icon" aria-label={t("common.cancel")}>
+          <GlassButton type="button" onClick={onClose} disabled={saving} className="btn btn-ghost btn-icon" aria-label={t("common.cancel")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
         </div>
 
         <div className="bx-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-5">
@@ -334,19 +337,19 @@ export default function WorkEditor({ userId, work, tiers, nextPosition, onClose,
           {confirmDelete ? (
             <>
               <span className="text-sm text-ink-2">{t("account.workEditor.confirmDelete")}</span>
-              <button type="button" onClick={remove} disabled={saving} className="btn btn-danger btn-sm">{t("account.workEditor.delete")}</button>
-              <button type="button" onClick={() => setConfirmDelete(false)} className="btn btn-ghost btn-sm">{t("common.cancel")}</button>
+              <GlassButton type="button" onClick={remove} disabled={saving} className="btn btn-danger btn-sm">{t("account.workEditor.delete")}</GlassButton>
+              <GlassButton type="button" onClick={() => setConfirmDelete(false)} className="btn btn-ghost btn-sm">{t("common.cancel")}</GlassButton>
             </>
           ) : (
             <>
-              <button type="button" onClick={save} disabled={!valid || saving} className="btn btn-primary">
+              <GlassButton type="button" onClick={save} disabled={!valid || saving} className="btn btn-primary">
                 {saving ? progress || t("account.workEditor.saving") : t("account.workEditor.save")}
-              </button>
-              <button type="button" onClick={onClose} disabled={saving} className="btn btn-ghost">{t("common.cancel")}</button>
+              </GlassButton>
+              <GlassButton type="button" onClick={onClose} disabled={saving} className="btn btn-ghost">{t("common.cancel")}</GlassButton>
               {workId && (
-                <button type="button" onClick={() => setConfirmDelete(true)} disabled={saving} className="btn btn-ghost ml-auto text-danger">
+                <GlassButton type="button" onClick={() => setConfirmDelete(true)} disabled={saving} className="btn btn-ghost ml-auto text-danger">
                   <Icon name="trash" size={15} /> {t("account.workEditor.delete")}
-                </button>
+                </GlassButton>
               )}
               {!valid && (
                 <span className="basis-full text-xs text-ink-3">{t("account.workEditor.needs")}</span>

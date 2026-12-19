@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // "Looking for a builder": public briefs. Anyone can read the board; a
 // signed-in client publishes a brief here instead of sending it to one
 // builder, and a builder responds with a message and up to three works —
@@ -7,7 +10,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { useIsBuilder } from "../../../lib/auth/useIsBuilder";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -158,15 +160,15 @@ function RequestPanel({ brief, onClose, onChanged, showNotice }) {
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative flex h-full w-full flex-col bg-surface shadow-pop sm:max-w-lg sm:border-l sm:border-line/10">
         <header className="flex h-14 flex-shrink-0 items-center gap-2 border-b border-line/[0.08] px-4">
-          <button type="button" onClick={onClose} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={onClose} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
           <StatusText status={brief.status} />
           {signedIn && !brief.is_mine && (
-            <button type="button" onClick={() => setReportOpen(true)} className="btn btn-ghost btn-sm ml-auto text-ink-3">
+            <GlassButton type="button" onClick={() => setReportOpen(true)} className="btn btn-ghost btn-sm ml-auto text-ink-3">
               <Icon name="flag" size={14} />
               {t("community.report.short")}
-            </button>
+            </GlassButton>
           )}
         </header>
 
@@ -189,34 +191,34 @@ function RequestPanel({ brief, onClose, onChanged, showNotice }) {
                   {brief.responses > 0 && ` · ${t("community.requests.responsesHint")}`}
                 </p>
                 {brief.status === "open" && (
-                  <button type="button" disabled={busy} onClick={() => run(() => closePublicBrief(brief.id), "community.requests.closed")} className="btn btn-secondary btn-sm">
+                  <GlassButton type="button" disabled={busy} onClick={() => run(() => closePublicBrief(brief.id), "community.requests.closed")} className="btn btn-secondary btn-sm">
                     {t("community.requests.close")}
-                  </button>
+                  </GlassButton>
                 )}
               </div>
             ) : conversationId ? (
               <div className="flex items-center gap-3">
                 <Icon name="check" size={16} className="text-accent-ink" />
                 <p className="flex-1 text-sm">{t("community.requests.alreadyResponded")}</p>
-                <Link href={`/chats?c=${conversationId}`} className="btn btn-primary btn-sm">
+                <GlassLink href={`/chats?c=${conversationId}`} className="btn btn-primary btn-sm">
                   {t("community.requests.openChat")}
-                </Link>
+                </GlassLink>
               </div>
             ) : brief.status !== "open" ? (
               <p className="text-sm text-ink-3">{t("community.requests.notOpen")}</p>
             ) : !signedIn ? (
               <div className="flex items-center gap-3">
                 <p className="flex-1 text-sm text-ink-2">{t("community.requests.signInToRespond")}</p>
-                <Link href={`/login?redirect=${encodeURIComponent("/community?s=requests")}`} className="btn btn-primary btn-sm">
+                <GlassLink href={`/login?redirect=${encodeURIComponent("/community?s=requests")}`} className="btn btn-primary btn-sm">
                   {t("community.requests.signIn")}
-                </Link>
+                </GlassLink>
               </div>
             ) : isBuilder === false ? (
               <div className="flex items-center gap-3">
                 <p className="flex-1 text-sm text-ink-2">{t("community.requests.buildersOnly")}</p>
-                <Link href={BUILDER_ONBOARDING_START} className="btn btn-secondary btn-sm">
+                <GlassLink href={BUILDER_ONBOARDING_START} className="btn btn-secondary btn-sm">
                   {t("nav.becomeBuilder")}
-                </Link>
+                </GlassLink>
               </div>
             ) : (
               <div>
@@ -264,9 +266,9 @@ function RequestPanel({ brief, onClose, onChanged, showNotice }) {
                 )}
                 <div className="mt-4 flex items-center gap-3">
                   <p className="flex-1 text-xs leading-relaxed text-ink-3">{t("community.requests.respondHint")}</p>
-                  <button type="button" disabled={busy || !message.trim()} onClick={respond} className="btn btn-primary">
+                  <GlassButton type="button" disabled={busy || !message.trim()} onClick={respond} className="btn btn-primary">
                     {t("community.requests.respond")}
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             )}
@@ -274,14 +276,14 @@ function RequestPanel({ brief, onClose, onChanged, showNotice }) {
 
           {isAdmin && (
             <div className="mt-6 border-t border-line/[0.06] pt-4">
-              <button
+              <GlassButton
                 type="button"
                 disabled={busy}
                 onClick={() => run(() => setBriefHidden(brief.id, !brief.hidden), brief.hidden ? "community.requests.unhidden" : "community.requests.hidden")}
                 className="btn btn-ghost btn-sm text-danger"
               >
                 {brief.hidden ? t("community.requests.unhide") : t("community.requests.hide")}
-              </button>
+              </GlassButton>
             </div>
           )}
         </div>
@@ -396,9 +398,9 @@ export default function RequestsSection({ onBack }) {
             </FeedList>
             {more && !q && (
               <div className="mt-4 flex justify-center">
-                <button type="button" onClick={loadMore} className="btn btn-secondary">
+                <GlassButton type="button" onClick={loadMore} className="btn btn-secondary">
                   {t("community.showMore")}
-                </button>
+                </GlassButton>
               </div>
             )}
           </>

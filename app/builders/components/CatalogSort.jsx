@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useState, useRef, useEffect } from "react";
 import { SORT_OPTIONS } from "../data/builders";
 import { Icon } from "../../../lib/icons";
@@ -37,7 +40,7 @@ export default function CatalogSort({ sort, onSortChange }) {
 
   return (
     <div ref={containerRef} className="relative flex-shrink-0">
-      <button
+      <GlassButton
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
@@ -51,7 +54,7 @@ export default function CatalogSort({ sort, onSortChange }) {
           size={15}
           className={`text-ink-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
-      </button>
+      </GlassButton>
 
       <div
         role="listbox"

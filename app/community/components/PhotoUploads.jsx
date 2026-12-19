@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // Shared pieces of the Community composers that take photos (contests, the
 // Library): a hook that compresses and uploads picked photos to the
 // community-media bucket, the photo grid that drives it, and the dialog shell
@@ -174,10 +177,10 @@ export function PhotoPicker({ uploads, label, optional = false, hint = null }) {
               e.target.value = "";
             }}
           />
-          <button type="button" onClick={() => inputRef.current?.click()} disabled={items.length >= POST_MAX_IMAGES} className="btn btn-secondary btn-sm">
+          <GlassButton type="button" onClick={() => inputRef.current?.click()} disabled={items.length >= POST_MAX_IMAGES} className="btn btn-secondary btn-sm">
             <Icon name="photo" size={15} />
             {t("community.post.pick")}
-          </button>
+          </GlassButton>
           <span className="text-xs text-ink-3">{t("community.post.dropHint")}</span>
         </div>
       </div>
@@ -197,9 +200,9 @@ export function ComposerDialog({ open, title, busy, canSubmit, submitLabel, onCl
       <div className="absolute inset-0 hidden bg-black/60 sm:block" onClick={() => !busy && onClose()} />
       <div className="relative flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-line/10 sm:shadow-pop">
         <header className="flex flex-shrink-0 items-center gap-2 border-b border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
           <h2 className="flex-1 text-base font-semibold">{title}</h2>
         </header>
         <div className="bx-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
@@ -207,12 +210,12 @@ export function ComposerDialog({ open, title, busy, canSubmit, submitLabel, onCl
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>
         <footer className="safe-bottom flex flex-shrink-0 justify-end gap-2 border-t border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
             {t("common.cancel")}
-          </button>
-          <button type="button" onClick={onSubmit} disabled={!canSubmit || busy} className="btn btn-primary w-full sm:w-auto">
+          </GlassButton>
+          <GlassButton type="button" onClick={onSubmit} disabled={!canSubmit || busy} className="btn btn-primary w-full sm:w-auto">
             {submitLabel}
-          </button>
+          </GlassButton>
         </footer>
       </div>
     </div>,

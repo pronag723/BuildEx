@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../../../../../lib/ui/Avatar";
@@ -175,7 +178,7 @@ export default function WorkDialog({
                 {builder.online && <span className="text-accent-ink"> · {t("card.online")}</span>}
               </p>
             </div>
-            <button
+            <GlassButton
               ref={closeRef}
               type="button"
               onClick={onClose}
@@ -183,7 +186,7 @@ export default function WorkDialog({
               aria-label={t("profile.viewer.close")}
             >
               <Icon name="close" size={18} />
-            </button>
+            </GlassButton>
           </div>
 
           {/* The details scroll; scrolling on past an end offers the next or
@@ -276,20 +279,20 @@ export default function WorkDialog({
                   className="btn btn-secondary btn-icon ml-auto"
                 />
               )}
-              <button
+              <GlassButton
                 type="button"
                 onClick={onShare}
                 className={`btn btn-secondary btn-icon ${isOwner ? "ml-auto" : ""}`}
                 aria-label={t("profile.viewer.share")}
               >
                 <Icon name="share" size={16} />
-              </button>
+              </GlassButton>
             </div>
             {!isOwner && (
-              <button type="button" onClick={onDiscuss} className="btn btn-primary btn-lg mt-3 w-full">
+              <GlassButton type="button" onClick={onDiscuss} className="btn btn-primary btn-lg mt-3 w-full">
                 <Icon name="chat" size={16} />
                 {discussLabel(tier, t)}
-              </button>
+              </GlassButton>
             )}
           </div>
         </div>

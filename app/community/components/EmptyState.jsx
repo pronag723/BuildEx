@@ -1,8 +1,10 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // A channel with nothing in it: an icon, a line, and one clear action.
 
-import Link from "next/link";
 import { Icon } from "../../../lib/icons";
 
 export default function EmptyState({ icon = "chat", title, body, action }) {
@@ -15,15 +17,15 @@ export default function EmptyState({ icon = "chat", title, body, action }) {
       {body && <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-3">{body}</p>}
       {action &&
         (action.href ? (
-          <Link href={action.href} className="btn btn-primary btn-sm mt-5">
+          <GlassLink href={action.href} className="btn btn-primary btn-sm mt-5">
             {action.icon && <Icon name={action.icon} size={15} />}
             {action.label}
-          </Link>
+          </GlassLink>
         ) : (
-          <button type="button" onClick={action.onClick} className="btn btn-primary btn-sm mt-5">
+          <GlassButton type="button" onClick={action.onClick} className="btn btn-primary btn-sm mt-5">
             {action.icon && <Icon name={action.icon} size={15} />}
             {action.label}
-          </button>
+          </GlassButton>
         ))}
     </div>
   );

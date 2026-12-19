@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // One discussion topic, opened in the channel column like a thread: a back
 // control (the phone has its bar in the header), the post, a flat list of
 // replies (a reply can quote another), the best answer on a solved question,
@@ -86,8 +89,8 @@ function EditBox({ initialTitle, initialBody, withTitle, onCancel, onSave }) {
       {withTitle && <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 120))} className="input" />}
       <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, withTitle ? 10000 : 5000))} rows={6} className="input h-auto resize-y py-2.5 leading-relaxed" />
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost btn-sm">{t("common.cancel")}</button>
-        <button
+        <GlassButton type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost btn-sm">{t("common.cancel")}</GlassButton>
+        <GlassButton
           type="button"
           disabled={busy || !body.trim() || (withTitle && title.trim().length < 3)}
           onClick={async () => {
@@ -98,7 +101,7 @@ function EditBox({ initialTitle, initialBody, withTitle, onCancel, onSave }) {
           className="btn btn-primary btn-sm"
         >
           {t("common.save")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -174,7 +177,7 @@ export default function TopicView({ topicId, channel = "discussions", onBack, on
         {backControl}
         <div className="rounded-xl border border-dashed border-line/15 px-6 py-14 text-center">
           <p className="text-sm font-medium">{t("community.topic.missing")}</p>
-          <button type="button" onClick={onBack} className="btn btn-secondary btn-sm mt-4">{backLabel}</button>
+          <GlassButton type="button" onClick={onBack} className="btn btn-secondary btn-sm mt-4">{backLabel}</GlassButton>
         </div>
       </div>
     );
@@ -397,17 +400,17 @@ export default function TopicView({ topicId, channel = "discussions", onBack, on
                   placeholder={t("community.topic.replyPlaceholder")}
                   className="input h-auto max-h-48 min-h-[2.75rem] flex-1 resize-y py-2.5 leading-snug"
                 />
-                <button type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 flex-shrink-0">
+                <GlassButton type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 flex-shrink-0">
                   {t("community.topic.reply")}
-                </button>
+                </GlassButton>
               </div>
             </>
           ) : (
             <div className="flex items-center gap-3">
               <p className="flex-1 text-sm text-ink-2">{t("community.topic.signInToReply")}</p>
-              <Link href={`/login?redirect=${encodeURIComponent(`/community?s=${channel}&t=${topic.id}`)}`} className="btn btn-primary btn-sm">
+              <GlassLink href={`/login?redirect=${encodeURIComponent(`/community?s=${channel}&t=${topic.id}`)}`} className="btn btn-primary btn-sm">
                 {t("community.requests.signIn")}
-              </Link>
+              </GlassLink>
             </div>
           )}
         </div>

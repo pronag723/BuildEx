@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../../../lib/icons";
@@ -502,14 +505,14 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
                 className="input flex-1"
                 inputMode="url"
               />
-              <button
+              <GlassButton
                 type="button"
                 onClick={addLink}
                 disabled={!/^https:\/\/\S+$/.test(linkDraft.trim()) || form.refs.length >= BRIEF_LIMITS.refs}
                 className="btn btn-secondary"
               >
                 {t("orders.builder.addLink")}
-              </button>
+              </GlassButton>
             </div>
           </section>
 
@@ -536,9 +539,9 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
       <div className="absolute inset-0 hidden bg-black/60 sm:block" onClick={() => !busy && onClose()} />
       <div className="relative flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[90dvh] sm:max-w-5xl sm:rounded-2xl sm:border sm:border-line/10 sm:shadow-pop">
         <header className="flex flex-shrink-0 items-center gap-2 border-b border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-base font-semibold">{title}</h2>
             <p className="truncate text-xs text-ink-3">{t("orders.builder.subtitle")}</p>
@@ -566,13 +569,13 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
           <p className="mr-auto hidden text-xs text-ink-3 sm:block">
             {showErrors && hasErrors ? t("orders.errors.fix") : t("orders.builder.onlyType")}
           </p>
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
             {t("common.cancel")}
-          </button>
-          <button type="button" onClick={submit} disabled={busy || uploading} className="btn btn-primary w-full sm:w-auto">
+          </GlassButton>
+          <GlassButton type="button" onClick={submit} disabled={busy || uploading} className="btn btn-primary w-full sm:w-auto">
             {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-fg/30 border-t-accent-fg" />}
             {mode === "edit" ? t("orders.builder.save") : mode === "public" ? t("orders.builder.publish") : t("orders.builder.send")}
-          </button>
+          </GlassButton>
         </footer>
       </div>
     </div>,

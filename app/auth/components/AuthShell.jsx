@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
+
 import SiteHeader from "../../components/SiteHeader";
 import ThemeToggle from "../../components/ThemeToggle";
 import { Icon } from "../../../lib/icons";
@@ -16,10 +18,10 @@ export default function AuthShell({ children }) {
     <>
       <LanguageSwitcher />
       <ThemeToggle />
-      <Link href="/" className="btn btn-ghost btn-sm hidden sm:inline-flex">
+      <GlassLink href="/" className="btn btn-ghost btn-sm hidden sm:inline-flex">
         <Icon name="arrowLeft" size={15} />
         {t("nav.backToSite")}
-      </Link>
+      </GlassLink>
     </>
   );
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
@@ -35,20 +38,20 @@ export default function OnboardingFooter({
       <div className="onb-footer">
         <div>
           {onBack && (
-            <button type="button" onClick={onBack} className="btn btn-ghost btn-lg -ml-3">
+            <GlassButton type="button" onClick={onBack} className="btn btn-ghost btn-lg -ml-3">
               <Icon name="arrowLeft" size={16} />
               {backLabel ?? t("onboarding.back")}
-            </button>
+            </GlassButton>
           )}
         </div>
 
         <div className="flex items-center gap-2">
           {skipLabel && (
-            <button type="button" onClick={onSkip} className="btn btn-ghost btn-lg">
+            <GlassButton type="button" onClick={onSkip} className="btn btn-ghost btn-lg">
               {skipLabel}
-            </button>
+            </GlassButton>
           )}
-          <button
+          <GlassButton
             type="button"
             onClick={onNext}
             disabled={nextDisabled || isSaving}
@@ -62,7 +65,7 @@ export default function OnboardingFooter({
               />
             )}
             {nextLabel ?? t("onboarding.continue")}
-          </button>
+          </GlassButton>
         </div>
       </div>
       {helper && <p className="mt-3 text-right text-xs text-ink-3">{helper}</p>}

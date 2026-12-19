@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../../../../lib/i18n/LanguageProvider";
@@ -86,9 +89,9 @@ export default function HeaderBackgroundPicker({ open, onOpen, onClose, draft, s
     >
       <div className="flex items-center justify-between">
         <span className="text-[15px] font-semibold text-ink">{t("account.editor.bg.title")}</span>
-        <button type="button" onClick={() => onClose()} disabled={uploading} className="btn btn-primary btn-sm px-3.5">
+        <GlassButton type="button" onClick={() => onClose()} disabled={uploading} className="btn btn-primary btn-sm px-3.5">
           {t("account.editor.done")}
-        </button>
+        </GlassButton>
       </div>
 
       <div className="mt-3 flex items-center gap-2" role="group" aria-label={t("account.editor.bg.title")}>
@@ -139,9 +142,9 @@ export default function HeaderBackgroundPicker({ open, onOpen, onClose, draft, s
             <img src={rewriteStorageUrl(draft.imageUrl)} alt="" className="h-[42px] w-16 flex-shrink-0 rounded-lg object-cover" />
             <span className="truncate text-[13px] font-semibold text-ink">{t("account.editor.bg.yourImage")}</span>
           </button>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="btn btn-secondary btn-sm">
+          <GlassButton type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="btn btn-secondary btn-sm">
             {uploading ? t("account.editor.bg.uploading") : t("account.editor.bg.replace")}
-          </button>
+          </GlassButton>
         </div>
       ) : (
         <button

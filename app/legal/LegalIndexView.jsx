@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor } from "../../lib/ui/GlassAction";
+
+
 // The Legal Center body. It lives in a client component so it can follow the
 // interface language; app/legal/page.jsx stays a server component for its
 // metadata. Document titles and summaries come from documents.js (English) or
@@ -70,10 +73,10 @@ export default function LegalIndexView() {
             <h2 className="text-base font-semibold">{t("legal.helpTitle")}</h2>
             <p className="mt-1 text-sm text-ink-2">{t("legal.helpBody")}</p>
           </div>
-          <a href="mailto:mcbuildex@gmail.com" className="btn btn-secondary flex-shrink-0">
+          <GlassAnchor href="mailto:mcbuildex@gmail.com" className="btn btn-secondary flex-shrink-0">
             <Icon name="mail" size={16} />
             mcbuildex@gmail.com
-          </a>
+          </GlassAnchor>
         </section>
       </div>
     </main>

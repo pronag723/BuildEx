@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef } from "react";
 import CatalogFilters from "./CatalogFilters";
 import { useScrollLock } from "../../../lib/useScrollLock";
@@ -62,7 +65,7 @@ export default function FiltersMobileModal({
       >
         <div className="flex h-[var(--header-h)] flex-shrink-0 items-center justify-between border-b border-line/[0.08] px-5">
           <h2 className="text-base font-semibold">{t("catalog.filters")}</h2>
-          <button
+          <GlassButton
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
@@ -70,7 +73,7 @@ export default function FiltersMobileModal({
             aria-label={t("catalog.closeFilters")}
           >
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
         </div>
 
         <div className="catalog-sidebar flex-1 overflow-y-auto px-5 py-2">
@@ -79,13 +82,13 @@ export default function FiltersMobileModal({
 
         <div className="flex flex-shrink-0 items-center gap-2 border-t border-line/[0.08] px-5 py-4 safe-bottom">
           {filterProps.activeFilterCount > 0 && (
-            <button type="button" onClick={filterProps.onClearAll} className="btn btn-ghost btn-lg">
+            <GlassButton type="button" onClick={filterProps.onClearAll} className="btn btn-ghost btn-lg">
               {t("catalog.clearAll")}
-            </button>
+            </GlassButton>
           )}
-          <button type="button" onClick={onClose} className="btn btn-primary btn-lg flex-1">
+          <GlassButton type="button" onClick={onClose} className="btn btn-primary btn-lg flex-1">
             {t("catalog.showResults", { count: resultCount })}
-          </button>
+          </GlassButton>
         </div>
       </div>
     </div>

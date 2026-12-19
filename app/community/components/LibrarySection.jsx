@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // # library: free materials (migration 0119) — schematics and structures
 // anyone may download. A grid of cards (cover photo, title, file type, size,
 // downloads), newest or most downloaded; a card opens the item in the channel
@@ -126,9 +129,9 @@ export default function LibrarySection({ onBack, onOpenItem }) {
             </div>
             {more && (
               <div className="mt-6 flex justify-center">
-                <button type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">
+                <GlassButton type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">
                   {loadingMore ? t("community.loading") : t("community.showMore")}
-                </button>
+                </GlassButton>
               </div>
             )}
           </>

@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BuildEx — Moderator console: Community (migration 0116)
 //
@@ -88,39 +91,39 @@ export default function CommunitySection() {
               <div className="flex flex-wrap gap-2">
                 {(r.target_type === "topic" || r.target_type === "reply") && (
                   <>
-                    <button type="button" onClick={() => act(() => setForumHidden(r.target_type, r.target_id, !r.target_hidden))} className="btn btn-secondary btn-sm">
+                    <GlassButton type="button" onClick={() => act(() => setForumHidden(r.target_type, r.target_id, !r.target_hidden))} className="btn btn-secondary btn-sm">
                       {r.target_hidden ? t("community.topic.unhide") : t("community.topic.hide")}
-                    </button>
+                    </GlassButton>
                     {r.topic_id && (
-                      <Link href={`/community?s=${r.target_kind === "showcase" ? "showcase" : "discussions"}&t=${r.topic_id}`} className="btn btn-ghost btn-sm">
+                      <GlassLink href={`/community?s=${r.target_kind === "showcase" ? "showcase" : "discussions"}&t=${r.topic_id}`} className="btn btn-ghost btn-sm">
                         {t(r.target_kind === "showcase" ? "admin.community.openPost" : "admin.community.openTopic")}
-                      </Link>
+                      </GlassLink>
                     )}
                   </>
                 )}
                 {r.target_type === "chat_message" && (
                   <>
-                    <button type="button" onClick={() => act(() => setChatHidden(r.target_id, !r.target_hidden))} className="btn btn-secondary btn-sm">
+                    <GlassButton type="button" onClick={() => act(() => setChatHidden(r.target_id, !r.target_hidden))} className="btn btn-secondary btn-sm">
                       {r.target_hidden ? t("community.topic.unhide") : t("community.topic.hide")}
-                    </button>
-                    <Link href="/community?s=chat" className="btn btn-ghost btn-sm">
+                    </GlassButton>
+                    <GlassLink href="/community?s=chat" className="btn btn-ghost btn-sm">
                       {t("admin.community.openChat")}
-                    </Link>
+                    </GlassLink>
                   </>
                 )}
                 {r.target_type === "brief" && (
-                  <button type="button" onClick={() => act(() => setBriefHidden(r.target_id, !r.target_hidden))} className="btn btn-secondary btn-sm">
+                  <GlassButton type="button" onClick={() => act(() => setBriefHidden(r.target_id, !r.target_hidden))} className="btn btn-secondary btn-sm">
                     {r.target_hidden ? t("community.requests.unhide") : t("community.requests.hide")}
-                  </button>
+                  </GlassButton>
                 )}
                 {r.status === "open" && (
                   <>
-                    <button type="button" onClick={() => act(() => resolveCommunityReport(r.id, "reviewed"))} className="btn btn-ghost btn-sm">
+                    <GlassButton type="button" onClick={() => act(() => resolveCommunityReport(r.id, "reviewed"))} className="btn btn-ghost btn-sm">
                       {t("admin.community.markReviewed")}
-                    </button>
-                    <button type="button" onClick={() => act(() => resolveCommunityReport(r.id, "dismissed"))} className="btn btn-ghost btn-sm">
+                    </GlassButton>
+                    <GlassButton type="button" onClick={() => act(() => resolveCommunityReport(r.id, "dismissed"))} className="btn btn-ghost btn-sm">
                       {t("admin.community.dismiss")}
-                    </button>
+                    </GlassButton>
                   </>
                 )}
               </div>
@@ -153,15 +156,15 @@ export default function CommunitySection() {
                   {p.hidden && <span className="font-medium text-danger"> · {t("admin.community.hiddenNow")}</span>}
                 </p>
               </div>
-              <Link href={`/community?s=showcase&t=${p.id}`} className="btn btn-ghost btn-sm">
+              <GlassLink href={`/community?s=showcase&t=${p.id}`} className="btn btn-ghost btn-sm">
                 {t("admin.community.openPost")}
-              </Link>
-              <button type="button" onClick={() => act(() => setTopicPinned(p.id, !p.pinned))} className="btn btn-ghost btn-sm">
+              </GlassLink>
+              <GlassButton type="button" onClick={() => act(() => setTopicPinned(p.id, !p.pinned))} className="btn btn-ghost btn-sm">
                 {p.pinned ? t("community.topic.unpin") : t("community.topic.pin")}
-              </button>
-              <button type="button" onClick={() => act(() => setForumHidden("topic", p.id, !p.hidden))} className="btn btn-secondary btn-sm">
+              </GlassButton>
+              <GlassButton type="button" onClick={() => act(() => setForumHidden("topic", p.id, !p.hidden))} className="btn btn-secondary btn-sm">
                 {p.hidden ? t("community.topic.unhide") : t("community.topic.hide")}
-              </button>
+              </GlassButton>
             </li>
           ))}
         </ul>

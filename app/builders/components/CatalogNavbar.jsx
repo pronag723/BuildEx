@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isNavActive, catalogNavItemsFor } from "./navItems";
@@ -48,7 +51,7 @@ export default function CatalogNavbar({ mobileMenuOpen, setMobileMenuOpen, overS
       <LanguageSwitcher />
       <ThemeToggle />
       <AuthNavControls />
-      <button
+      <GlassButton
         type="button"
         className="lg:hidden btn btn-ghost btn-icon"
         aria-label={mobileMenuOpen ? t("common.closeMenu") : t("common.openMenu")}
@@ -57,7 +60,7 @@ export default function CatalogNavbar({ mobileMenuOpen, setMobileMenuOpen, overS
         onClick={() => setMobileMenuOpen((v) => !v)}
       >
         <Icon name={mobileMenuOpen ? "close" : "menu"} size={19} />
-      </button>
+      </GlassButton>
     </>
   );
 

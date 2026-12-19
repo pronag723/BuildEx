@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../../../lib/i18n/LanguageProvider";
 import { BIO_MAX, DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from "../../../../lib/onboarding/constants";
@@ -26,10 +29,10 @@ function useSave(onSave) {
 function DoneButton({ onClick, disabled, saving, label, className = "" }) {
   const t = useT();
   return (
-    <button type="button" onClick={onClick} disabled={disabled || saving} className={`btn btn-primary ${className}`}>
+    <GlassButton type="button" onClick={onClick} disabled={disabled || saving} className={`btn btn-primary ${className}`}>
       {saving && <Spinner />}
       {label || t("account.editor.done")}
-    </button>
+    </GlassButton>
   );
 }
 
@@ -124,9 +127,9 @@ export function BioEditor({ bio, onSave, onCancel }) {
           {draft.length} / {BIO_MAX}
         </span>
         <div className="flex gap-2">
-          <button type="button" onClick={onCancel} disabled={saving} className="btn btn-secondary">
+          <GlassButton type="button" onClick={onCancel} disabled={saving} className="btn btn-secondary">
             {t("common.cancel")}
-          </button>
+          </GlassButton>
           <DoneButton saving={saving} onClick={() => run(draft.trim() || null)} />
         </div>
       </div>

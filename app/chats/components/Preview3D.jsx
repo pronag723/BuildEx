@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../../../lib/icons";
@@ -141,9 +144,9 @@ export function PreviewComposer({ open, onClose, onSend }) {
       <div className="safe-bottom relative w-full rounded-t-2xl border border-line/10 bg-surface p-5 shadow-pop sm:max-w-md sm:rounded-2xl">
         <div className="flex items-center gap-2">
           <h2 className="flex-1 text-base font-semibold">{t("chat.preview.title")}</h2>
-          <button type="button" onClick={close} className="btn btn-ghost btn-icon -mr-2" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={close} className="btn btn-ghost btn-icon -mr-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
         </div>
         {file && (
           <p className="mt-1 truncate text-xs text-ink-3">
@@ -167,10 +170,10 @@ export function PreviewComposer({ open, onClose, onSend }) {
           <div className="mt-5">
             <p className="text-sm text-danger">{t(`chat.preview.errors.${error}`)}</p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={close} className="btn btn-ghost">{t("common.cancel")}</button>
-              <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-secondary">
+              <GlassButton type="button" onClick={close} className="btn btn-ghost">{t("common.cancel")}</GlassButton>
+              <GlassButton type="button" onClick={() => fileRef.current?.click()} className="btn btn-secondary">
                 {t("chat.preview.another")}
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -199,15 +202,15 @@ export function PreviewComposer({ open, onClose, onSend }) {
               ))}
             </div>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={close} className="btn btn-ghost">{t("common.cancel")}</button>
-              <button
+              <GlassButton type="button" onClick={close} className="btn btn-ghost">{t("common.cancel")}</GlassButton>
+              <GlassButton
                 type="button"
                 disabled={!areaOk}
                 onClick={() => read(file, { center: { x: ax, z: az }, radius: Number(area.radius) || 96 })}
                 className="btn btn-primary"
               >
                 {t("chat.preview.tryArea")}
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -228,11 +231,11 @@ export function PreviewComposer({ open, onClose, onSend }) {
             />
             <p className="mt-2 text-xs leading-relaxed text-ink-3">{t("chat.preview.onlyPreview")}</p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={close} disabled={state === "sending"} className="btn btn-ghost">{t("common.cancel")}</button>
-              <button type="button" onClick={send} disabled={state === "sending"} className="btn btn-primary">
+              <GlassButton type="button" onClick={close} disabled={state === "sending"} className="btn btn-ghost">{t("common.cancel")}</GlassButton>
+              <GlassButton type="button" onClick={send} disabled={state === "sending"} className="btn btn-primary">
                 {state === "sending" && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-fg/30 border-t-accent-fg" />}
                 {t("chat.preview.send")}
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -264,9 +267,9 @@ export function PreviewCard({ message, mine, onOpen }) {
         <p className="text-xs text-ink-3">
           {t("chat.preview.dims", { size: sizeLine(meta.size), blocks: formatCount(meta.blocks || 0, t.lang) })}
         </p>
-        <button type="button" onClick={() => onOpen(meta)} className="btn btn-secondary btn-sm mt-2.5 w-full">
+        <GlassButton type="button" onClick={() => onOpen(meta)} className="btn btn-secondary btn-sm mt-2.5 w-full">
           {t("chat.preview.open")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -326,9 +329,9 @@ export function Viewer3D({ meta, onClose }) {
   return createPortal(
     <div className="fixed inset-0 z-[220] flex flex-col bg-canvas" role="dialog" aria-modal="true" aria-label={t("chat.preview.viewerTitle")}>
       <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-line/[0.08] px-3 sm:px-4">
-        <button type="button" onClick={onClose} className="btn btn-ghost btn-icon -ml-1" aria-label={t("common.close")}>
+        <GlassButton type="button" onClick={onClose} className="btn btn-ghost btn-icon -ml-1" aria-label={t("common.close")}>
           <Icon name="close" size={19} />
-        </button>
+        </GlassButton>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{meta.caption || t("chat.preview.viewerTitle")}</p>
           <p className="truncate text-xs text-ink-3">
@@ -351,13 +354,13 @@ export function Viewer3D({ meta, onClose }) {
       </div>
 
       <footer className="safe-bottom flex flex-shrink-0 flex-wrap items-center gap-2 border-t border-line/[0.08] px-3 py-2.5 sm:px-4">
-        <button type="button" disabled={!ctrl} onClick={() => ctrl.setView("top")} className="btn btn-secondary btn-sm">
+        <GlassButton type="button" disabled={!ctrl} onClick={() => ctrl.setView("top")} className="btn btn-secondary btn-sm">
           {t("chat.preview.top")}
-        </button>
-        <button type="button" disabled={!ctrl} onClick={() => ctrl.setView("iso")} className="btn btn-secondary btn-sm">
+        </GlassButton>
+        <GlassButton type="button" disabled={!ctrl} onClick={() => ctrl.setView("iso")} className="btn btn-secondary btn-sm">
           {t("chat.preview.iso")}
-        </button>
-        <button
+        </GlassButton>
+        <GlassButton
           type="button"
           disabled={!ctrl}
           onClick={() => {
@@ -368,8 +371,8 @@ export function Viewer3D({ meta, onClose }) {
           className="btn btn-ghost btn-sm"
         >
           {t("chat.preview.reset")}
-        </button>
-        <button
+        </GlassButton>
+        <GlassButton
           type="button"
           disabled={!ctrl}
           aria-pressed={grid}
@@ -381,14 +384,14 @@ export function Viewer3D({ meta, onClose }) {
         >
           <Icon name="grid" size={14} />
           {t("chat.preview.grid")}
-        </button>
+        </GlassButton>
         <span className="mx-1 hidden h-5 w-px bg-line/[0.1] sm:block" aria-hidden="true" />
-        <button type="button" disabled={!ctrl} onClick={() => ctrl.zoom(1.25)} className="btn btn-ghost btn-icon" aria-label={t("chat.preview.zoomOut")}>
+        <GlassButton type="button" disabled={!ctrl} onClick={() => ctrl.zoom(1.25)} className="btn btn-ghost btn-icon" aria-label={t("chat.preview.zoomOut")}>
           <Icon name="minus" size={16} />
-        </button>
-        <button type="button" disabled={!ctrl} onClick={() => ctrl.zoom(0.8)} className="btn btn-ghost btn-icon" aria-label={t("chat.preview.zoomIn")}>
+        </GlassButton>
+        <GlassButton type="button" disabled={!ctrl} onClick={() => ctrl.zoom(0.8)} className="btn btn-ghost btn-icon" aria-label={t("chat.preview.zoomIn")}>
           <Icon name="plus" size={16} />
-        </button>
+        </GlassButton>
         <label className="ml-auto flex min-w-[12rem] flex-1 items-center gap-2 text-xs text-ink-2 sm:flex-none">
           <span className="flex-shrink-0">{t("chat.preview.slice")}</span>
           <input

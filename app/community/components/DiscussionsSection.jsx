@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // A discussions channel: # questions, # guides, # suggestions, # team-search,
 // # contests, # all-discussions and # my-topics are all this component with a
 // different `kind` / `scope`. Contests get their own composer, a cover photo
@@ -73,9 +76,9 @@ function NewTopicDialog({ open, initialKind, onClose, onCreated }) {
       <div className="absolute inset-0 hidden bg-black/60 sm:block" onClick={() => !busy && onClose()} />
       <div className="relative flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-line/10 sm:shadow-pop">
         <header className="flex flex-shrink-0 items-center gap-2 border-b border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
           <h2 className="flex-1 text-base font-semibold">{t("community.discussions.newTitle")}</h2>
         </header>
         <div className="bx-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
@@ -114,12 +117,12 @@ function NewTopicDialog({ open, initialKind, onClose, onCreated }) {
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>
         <footer className="safe-bottom flex flex-shrink-0 justify-end gap-2 border-t border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
             {t("common.cancel")}
-          </button>
-          <button type="button" onClick={submit} disabled={!ok || busy} className="btn btn-primary w-full sm:w-auto">
+          </GlassButton>
+          <GlassButton type="button" onClick={submit} disabled={!ok || busy} className="btn btn-primary w-full sm:w-auto">
             {t("community.discussions.publish")}
-          </button>
+          </GlassButton>
         </footer>
       </div>
     </div>,
@@ -240,9 +243,9 @@ export default function DiscussionsSection({ channel, kind = null, scope = "all"
             </FeedList>
             {more && !q && (
               <div className="mt-4 flex justify-center">
-                <button type="button" onClick={loadMore} className="btn btn-secondary">
+                <GlassButton type="button" onClick={loadMore} className="btn btn-secondary">
                   {t("community.showMore")}
-                </button>
+                </GlassButton>
               </div>
             )}
           </>

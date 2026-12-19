@@ -1,7 +1,9 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { styleChipLabel } from "../../../lib/i18n/labels.mjs";
@@ -198,9 +200,9 @@ function ReviewBlock({ order, peerName, review, onReview }) {
       <div className="flex items-center gap-2 text-[13px] text-ink-2">
         <Icon name="check" size={15} className="text-accent-ink" />
         <span className="flex-1">{t(review?.hidden ? "profile.reviews.hiddenNotice" : "orders.review.thanks")}</span>
-        <button type="button" onClick={() => setEditing(true)} className="btn btn-ghost btn-sm">
+        <GlassButton type="button" onClick={() => setEditing(true)} className="btn btn-ghost btn-sm">
           {t("orders.review.edit")}
-        </button>
+        </GlassButton>
       </div>
     );
   }
@@ -224,7 +226,7 @@ function ReviewBlock({ order, peerName, review, onReview }) {
         <p className="flex-1 text-[11px] text-ink-3">
           {trimmed.length < BODY_MIN ? t("orders.review.min", { n: BODY_MIN - trimmed.length }) : t("orders.review.where")}
         </p>
-        <button
+        <GlassButton
           type="button"
           disabled={!ok || busy}
           onClick={async () => {
@@ -240,7 +242,7 @@ function ReviewBlock({ order, peerName, review, onReview }) {
           className="btn btn-primary btn-sm"
         >
           {t("orders.review.send")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -292,15 +294,15 @@ export default function BriefCard({ order, message, role, peerName, review, acti
   if (s === "pending" && role === "builder") {
     footer = (
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => actions.take(order)} className="btn btn-primary btn-sm">
+        <GlassButton type="button" onClick={() => actions.take(order)} className="btn btn-primary btn-sm">
           {t("orders.actions.take")}
-        </button>
-        <button type="button" onClick={actions.ask} className="btn btn-secondary btn-sm">
+        </GlassButton>
+        <GlassButton type="button" onClick={actions.ask} className="btn btn-secondary btn-sm">
           {t("orders.actions.ask")}
-        </button>
-        <button type="button" onClick={() => actions.decline(order)} className="btn btn-ghost btn-sm">
+        </GlassButton>
+        <GlassButton type="button" onClick={() => actions.decline(order)} className="btn btn-ghost btn-sm">
           {t("orders.actions.decline")}
-        </button>
+        </GlassButton>
       </div>
     );
   } else if (s === "pending" && isResponse) {
@@ -309,21 +311,21 @@ export default function BriefCard({ order, message, role, peerName, review, acti
     footer = (
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-xs text-ink-3">{t("orders.hints.responded", { name: peerName })}</p>
-        <button type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
+        <GlassButton type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
           {t("orders.actions.notInterested")}
-        </button>
+        </GlassButton>
       </div>
     );
   } else if (s === "pending") {
     footer = (
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-xs text-ink-3">{t("orders.hints.waitingBuilder")}</p>
-        <button type="button" onClick={() => actions.edit(order)} className="btn btn-secondary btn-sm">
+        <GlassButton type="button" onClick={() => actions.edit(order)} className="btn btn-secondary btn-sm">
           {t("orders.actions.edit")}
-        </button>
-        <button type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
+        </GlassButton>
+        <GlassButton type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
           {t("orders.actions.cancel")}
-        </button>
+        </GlassButton>
       </div>
     );
   } else if (s === "offered" && mineAsClient) {
@@ -337,12 +339,12 @@ export default function BriefCard({ order, message, role, peerName, review, acti
           })}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={() => actions.answer(order, true)} className="btn btn-primary btn-sm">
+          <GlassButton type="button" onClick={() => actions.answer(order, true)} className="btn btn-primary btn-sm">
             {t("orders.actions.accept")}
-          </button>
-          <button type="button" onClick={() => actions.answer(order, false)} className="btn btn-secondary btn-sm">
+          </GlassButton>
+          <GlassButton type="button" onClick={() => actions.answer(order, false)} className="btn btn-secondary btn-sm">
             {t("orders.actions.reject")}
-          </button>
+          </GlassButton>
         </div>
       </div>
     );
@@ -355,26 +357,26 @@ export default function BriefCard({ order, message, role, peerName, review, acti
             date: shortDate(order.deadline, t.lang),
           })}
         </p>
-        <button type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
+        <GlassButton type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
           {t("orders.actions.cancel")}
-        </button>
+        </GlassButton>
       </div>
     );
   } else if (s === "in_progress") {
     footer = (
       <div className="flex flex-wrap gap-2">
         {mineAsClient ? (
-          <button type="button" onClick={() => actions.complete(order)} className="btn btn-primary btn-sm">
+          <GlassButton type="button" onClick={() => actions.complete(order)} className="btn btn-primary btn-sm">
             {t("orders.actions.complete")}
-          </button>
+          </GlassButton>
         ) : (
-          <button type="button" onClick={() => actions.deliver(order)} className="btn btn-secondary btn-sm">
+          <GlassButton type="button" onClick={() => actions.deliver(order)} className="btn btn-secondary btn-sm">
             {t("orders.actions.deliver")}
-          </button>
+          </GlassButton>
         )}
-        <button type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
+        <GlassButton type="button" onClick={() => actions.cancel(order)} className="btn btn-ghost btn-sm">
           {t("orders.actions.cancel")}
-        </button>
+        </GlassButton>
       </div>
     );
   } else if (s === "delivered") {
@@ -382,25 +384,25 @@ export default function BriefCard({ order, message, role, peerName, review, acti
       <div>
         <p className="text-[13px] text-ink">{t("orders.hints.delivered", { name: peerName })}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={() => actions.complete(order)} className="btn btn-primary btn-sm">
+          <GlassButton type="button" onClick={() => actions.complete(order)} className="btn btn-primary btn-sm">
             {t("orders.actions.complete")}
-          </button>
-          <button type="button" onClick={actions.ask} className="btn btn-secondary btn-sm">
+          </GlassButton>
+          <GlassButton type="button" onClick={actions.ask} className="btn btn-secondary btn-sm">
             {t("orders.actions.remarks")}
-          </button>
+          </GlassButton>
         </div>
       </div>
     ) : (
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-xs text-ink-3">{t("orders.hints.waitingConfirm")}</p>
-        <button
+        <GlassButton
           type="button"
           onClick={() => actions.remind(order)}
           disabled={remindedRecently}
           className="btn btn-secondary btn-sm"
         >
           {remindedRecently ? t("orders.actions.reminded") : t("orders.actions.remind")}
-        </button>
+        </GlassButton>
       </div>
     );
   } else if (s === "completed") {
@@ -419,9 +421,9 @@ export default function BriefCard({ order, message, role, peerName, review, acti
           {order.close_note ? ` · ${order.close_note}` : ""}
         </p>
         {mineAsClient && (
-          <Link href="/" className="btn btn-secondary btn-sm">
+          <GlassLink href="/" className="btn btn-secondary btn-sm">
             {t("orders.actions.findAnother")}
-          </Link>
+          </GlassLink>
         )}
       </div>
     );

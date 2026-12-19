@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor } from "../../lib/ui/GlassAction";
+
+
 // One legal document, in the interface language. The Russian text is a
 // convenience translation (documents.ru.js) and says so at the top; the
 // English document remains the version that applies. Section anchors are
@@ -77,10 +80,10 @@ export default function LegalDocumentView({ slug }) {
                 <h2 className="text-base font-semibold">{t("legal.questionsTitle")}</h2>
                 <p className="mt-1 text-sm text-ink-2">{t("legal.questionsBody")}</p>
               </div>
-              <a href="mailto:mcbuildex@gmail.com" className="btn btn-secondary flex-shrink-0">
+              <GlassAnchor href="mailto:mcbuildex@gmail.com" className="btn btn-secondary flex-shrink-0">
                 <Icon name="mail" size={16} />
                 mcbuildex@gmail.com
-              </a>
+              </GlassAnchor>
             </div>
           </article>
         </div>

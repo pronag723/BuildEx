@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../../../../../lib/ui/Avatar";
 import SaveButton from "../../../../../lib/ui/SaveButton";
@@ -267,10 +270,10 @@ export default function WorkPage({
               aria-label={saved ? t("card.removeFavorite") : t("card.addFavorite")}
               className="flex w-14 flex-shrink-0 items-center justify-center self-stretch rounded-xl bg-raised text-ink"
             />
-            <button type="button" onClick={onDiscuss} className="btn btn-primary btn-lg min-w-0 flex-1">
+            <GlassButton type="button" onClick={onDiscuss} className="btn btn-primary btn-lg min-w-0 flex-1">
               <Icon name="chat" size={17} />
               {t("profile.viewer.discuss")}
-            </button>
+            </GlassButton>
           </div>
         )}
       </div>

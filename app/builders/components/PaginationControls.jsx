@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { ITEMS_PER_PAGE } from "../data/builders";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
@@ -14,9 +17,9 @@ export default function PaginationControls({ total, shown, onLoadMore }) {
     <div className="mt-10 flex flex-col items-center gap-3 sm:mt-14">
       {hasMore ? (
         <>
-          <button type="button" onClick={onLoadMore} className="btn btn-secondary btn-lg px-6">
+          <GlassButton type="button" onClick={onLoadMore} className="btn btn-secondary btn-lg px-6">
             {t("catalog.loadMore", { n: Math.min(remaining, ITEMS_PER_PAGE) })}
-          </button>
+          </GlassButton>
           <p className="text-xs text-ink-3 tabular-nums">
             {t("catalog.showing", { count: total, shown, total })}
           </p>

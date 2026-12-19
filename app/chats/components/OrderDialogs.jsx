@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -72,10 +75,10 @@ export function TakeOrderDialog({ order, onClose, onSubmit }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
             {t("common.cancel")}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
             disabled={!valid || busy}
             onClick={async () => {
@@ -88,7 +91,7 @@ export function TakeOrderDialog({ order, onClose, onSubmit }) {
           >
             {busy && <Spinner />}
             {inside || !valid ? t("orders.take.start") : t("orders.take.offer")}
-          </button>
+          </GlassButton>
         </>
       }
     >
@@ -142,10 +145,10 @@ export function DeclineDialog({ order, onClose, onSubmit }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
             {t("common.cancel")}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
             disabled={!reason || busy}
             onClick={async () => {
@@ -158,7 +161,7 @@ export function DeclineDialog({ order, onClose, onSubmit }) {
           >
             {busy && <Spinner />}
             {t("orders.decline.confirm")}
-          </button>
+          </GlassButton>
         </>
       }
     >
@@ -204,10 +207,10 @@ export function NoteDialog({ open, title, body, placeholder, confirmLabel, dange
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
             {t("common.cancel")}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
             disabled={busy}
             onClick={async () => {
@@ -220,7 +223,7 @@ export function NoteDialog({ open, title, body, placeholder, confirmLabel, dange
           >
             {busy && <Spinner />}
             {confirmLabel}
-          </button>
+          </GlassButton>
         </>
       }
     >

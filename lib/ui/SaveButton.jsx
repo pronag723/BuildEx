@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GlassButton } from "./GlassAction";
 import BurstIcon, { useBurst } from "./BurstIcon";
 
 /**
@@ -51,10 +52,12 @@ export default function SaveButton({
     }
   };
 
+  // The card overlay stays lightweight; shared .btn actions use the WebGL material.
+  const Button = /(?:^|\s)btn(?:\s|$)/.test(className) ? GlassButton : "button";
   return (
-    <button type="button" onClick={onClick} aria-pressed={shown} className={className} {...rest}>
+    <Button type="button" onClick={onClick} aria-pressed={shown} className={className} {...rest}>
       <BurstIcon name="bookmark" tone="save" on={shown} fx={fx} onBurstEnd={end} size={size} className={iconClassName} />
       {children}
-    </button>
+    </Button>
   );
 }

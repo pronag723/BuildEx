@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useState } from "react";
 import Avatar from "../../../lib/ui/Avatar";
 import { publicAsset } from "../../home/utils";
@@ -70,9 +73,9 @@ export default function CoauthorPicker({ items, onChange, selfId }) {
                 aria-label={t("account.workEditor.coauthorRole")}
                 className="onb-input h-9 w-32 text-[13px] sm:w-40"
               />
-              <button type="button" onClick={() => remove(item.key)} className="btn btn-ghost btn-icon btn-sm" aria-label={t("account.workEditor.removeCoauthor")}>
+              <GlassButton type="button" onClick={() => remove(item.key)} className="btn btn-ghost btn-icon btn-sm" aria-label={t("account.workEditor.removeCoauthor")}>
                 <Icon name="close" size={15} />
-              </button>
+              </GlassButton>
             </li>
           ))}
         </ul>

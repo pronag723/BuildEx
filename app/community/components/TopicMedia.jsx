@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor } from "../../../lib/ui/GlassAction";
+
+
 // What an open topic carries besides text (migration 0119): its photos (a
 // contest's or a Library item's), a contest's prize and end date, and a
 // Library item's file with the Download button.
@@ -105,10 +108,10 @@ function LibraryPanel({ topic }) {
         </p>
       </div>
       {url && (
-        <a href={url} download={topic.file_name} onClick={onDownload} className="btn btn-primary btn-sm justify-center">
+        <GlassAnchor href={url} download={topic.file_name} onClick={onDownload} className="btn btn-primary btn-sm justify-center">
           <Icon name="download" size={15} />
           {t("community.library.download")}
-        </a>
+        </GlassAnchor>
       )}
       <p className="text-xs text-ink-3 sm:hidden">{t("community.library.risk")}</p>
     </div>

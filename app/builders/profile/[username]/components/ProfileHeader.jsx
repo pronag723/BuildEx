@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { GlassButton, GlassLink } from "../../../../../lib/ui/GlassAction";
+
 import Avatar from "../../../../../lib/ui/Avatar";
 import SaveButton from "../../../../../lib/ui/SaveButton";
 import SocialLinks from "../../../components/SocialLinks";
@@ -72,9 +73,9 @@ export default function ProfileHeader({
     ) : null;
 
   const shareButton = (
-    <button type="button" onClick={onShare} className="btn btn-secondary btn-icon" aria-label={t("profile.share.button")}>
+    <GlassButton type="button" onClick={onShare} className="btn btn-secondary btn-icon" aria-label={t("profile.share.button")}>
       <Icon name="share" size={16} />
-    </button>
+    </GlassButton>
   );
 
   if (editor) {
@@ -166,15 +167,15 @@ export default function ProfileHeader({
 
         <div ref={actionsRef} className="mt-3.5 flex gap-2 lg:hidden">
           {isOwner ? (
-            <Link href="/account" className="btn btn-secondary flex-1">
+            <GlassLink material="clear" href="/account" className="btn btn-secondary flex-1">
               <Icon name="pencil" size={16} />
               {t("profile.editOwn")}
-            </Link>
+            </GlassLink>
           ) : (
-            <button type="button" onClick={onContact} className="btn btn-primary flex-1">
+            <GlassButton type="button" onClick={onContact} className="btn btn-primary flex-1">
               <Icon name="chat" size={17} />
               {t("profile.contactBuilder")}
-            </button>
+            </GlassButton>
           )}
           {favoriteButton(false)}
           {shareButton}

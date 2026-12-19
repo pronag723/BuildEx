@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // "Create a post": pick or drop 1–10 photos (compressed in the browser and
 // put in community-media) and write a caption. A builder may also
 // copy the photos of one of their works into the post — a deliberate
@@ -169,9 +172,9 @@ export default function PostComposer({ open, onClose, onCreated }) {
       <div className="absolute inset-0 hidden bg-black/60 sm:block" onClick={() => !busy && onClose()} />
       <div className="relative flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-line/10 sm:shadow-pop">
         <header className="flex flex-shrink-0 items-center gap-2 border-b border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-icon -ml-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
           <h2 className="flex-1 text-base font-semibold">{t("community.post.newTitle")}</h2>
         </header>
 
@@ -224,15 +227,15 @@ export default function PostComposer({ open, onClose, onCreated }) {
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <input ref={inputRef} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-                <button type="button" onClick={() => inputRef.current?.click()} disabled={items.length >= POST_MAX_IMAGES} className="btn btn-secondary btn-sm">
+                <GlassButton type="button" onClick={() => inputRef.current?.click()} disabled={items.length >= POST_MAX_IMAGES} className="btn btn-secondary btn-sm">
                   <Icon name="photo" size={15} />
                   {t("community.post.pick")}
-                </button>
+                </GlassButton>
                 {isBuilder === true && (
-                  <button type="button" onClick={openWorks} disabled={items.length >= POST_MAX_IMAGES} className="btn btn-ghost btn-sm">
+                  <GlassButton type="button" onClick={openWorks} disabled={items.length >= POST_MAX_IMAGES} className="btn btn-ghost btn-sm">
                     <Icon name="grid" size={15} />
                     {t("community.post.fromWorks")}
-                  </button>
+                  </GlassButton>
                 )}
                 <span className="text-xs text-ink-3">{t("community.post.dropHint")}</span>
               </div>
@@ -280,12 +283,12 @@ export default function PostComposer({ open, onClose, onCreated }) {
         </div>
 
         <footer className="safe-bottom flex flex-shrink-0 justify-end gap-2 border-t border-line/[0.08] px-4 py-3 sm:px-6">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost hidden sm:inline-flex">
             {t("common.cancel")}
-          </button>
-          <button type="button" onClick={submit} disabled={!ok} className="btn btn-primary w-full sm:w-auto">
+          </GlassButton>
+          <GlassButton type="button" onClick={submit} disabled={!ok} className="btn btn-primary w-full sm:w-auto">
             {uploading ? t("community.post.uploading") : t("community.post.publish")}
-          </button>
+          </GlassButton>
         </footer>
       </div>
     </div>,

@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BuildEx — Moderator console: support inbox (migration 0112)
 //
@@ -259,14 +262,14 @@ function SupportThread({ thread, onBack, onChanged }) {
   return (
     <div className="card flex h-[calc(100dvh-9rem)] min-h-[420px] flex-col overflow-hidden lg:h-[calc(100vh-16rem)] lg:min-h-[520px]">
       <header className="flex flex-shrink-0 items-center gap-3 border-b border-line/[0.08] px-3 py-3 sm:px-4">
-        <button
+        <GlassButton
           type="button"
           onClick={onBack}
           aria-label={t("admin.chats.back")}
           className="btn btn-ghost btn-icon -ml-1 lg:hidden"
         >
           <Icon name="arrowLeft" size={16} />
-        </button>
+        </GlassButton>
         <Avatar url={thread.avatar_url} name={name} size={34} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{name}</p>
@@ -282,9 +285,9 @@ function SupportThread({ thread, onBack, onChanged }) {
             <LastSeen iso={thread.last_seen_at} />
           </p>
         </div>
-        <button type="button" onClick={toggleClosed} disabled={busy} className="btn btn-secondary btn-sm flex-shrink-0">
+        <GlassButton type="button" onClick={toggleClosed} disabled={busy} className="btn btn-secondary btn-sm flex-shrink-0">
           {thread.status === "closed" ? t("admin.support.reopen") : t("admin.support.close")}
-        </button>
+        </GlassButton>
       </header>
 
       <div ref={scrollRef} className="bx-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4">
@@ -357,7 +360,7 @@ function SupportThread({ thread, onBack, onChanged }) {
           placeholder={t("admin.support.replyPlaceholder")}
           className="input h-auto max-h-[160px] min-h-[2.75rem] flex-1 resize-none py-2.5 leading-snug"
         />
-        <button
+        <GlassButton
           type="button"
           onClick={send}
           disabled={!draft.trim() || sending}
@@ -365,7 +368,7 @@ function SupportThread({ thread, onBack, onChanged }) {
           aria-label={t("chat.sendMessage")}
         >
           <Icon name="send" size={18} />
-        </button>
+        </GlassButton>
       </footer>
     </div>
   );

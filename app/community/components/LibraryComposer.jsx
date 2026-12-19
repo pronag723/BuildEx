@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // "Share a file" in the Library: a title, a description, 1–10 photos of the
 // build and one file (.schem, .schematic, .litematic, .nbt, .mcstructure or a
 // .zip of them, up to 20 MB) uploaded to community-files. The uploader must
@@ -130,10 +133,10 @@ export default function LibraryComposer({ open, onClose, onCreated }) {
               </span>
             </span>
           )}
-          <button type="button" onClick={() => inputRef.current?.click()} disabled={file?.busy} className="btn btn-secondary btn-sm">
+          <GlassButton type="button" onClick={() => inputRef.current?.click()} disabled={file?.busy} className="btn btn-secondary btn-sm">
             <Icon name="upload" size={15} />
             {file ? t("community.library.replaceFile") : t("community.library.chooseFile")}
-          </button>
+          </GlassButton>
         </div>
         <p className="mt-1.5 text-xs text-ink-3">{t("community.library.fileHint")}</p>
       </div>

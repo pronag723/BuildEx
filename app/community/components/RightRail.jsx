@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // The right column (≥1280px): real data only, from one call to
 // community_rail (migration 0118). The author of an open topic or post, what
 // is pinned in the current channel, the most helpful topics and posts of the
@@ -85,9 +88,9 @@ export default function RightRail({ channel, topic, onOpenTopic }) {
               : t("community.topic.authorTopics", { count: topic.author_topics ?? 0 })}
           </p>
           {topic.author_is_builder && topic.author_username && (
-            <Link href={`/builders/profile?u=${encodeURIComponent(topic.author_username)}`} className="btn btn-secondary btn-sm mt-3 w-full">
+            <GlassLink href={`/builders/profile?u=${encodeURIComponent(topic.author_username)}`} className="btn btn-secondary btn-sm mt-3 w-full">
               {t("chat.profile")}
-            </Link>
+            </GlassLink>
           )}
         </Block>
       )}

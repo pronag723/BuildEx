@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // # showcase: what people chose to publish to the community (migration 0118).
 // A 4:3 tile grid, newest or most liked. A tile opens the post in
 // the channel column (PostView). Hearts are likes (the forum's "helpful"),
@@ -205,9 +208,9 @@ export default function ShowcasePosts({ onBack, onOpenPost }) {
             </div>
             {more && (
               <div className="mt-6 flex justify-center">
-                <button type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">
+                <GlassButton type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">
                   {loadingMore ? t("community.loading") : t("community.showMore")}
-                </button>
+                </GlassButton>
               </div>
             )}
           </>

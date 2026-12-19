@@ -1,5 +1,7 @@
 "use client";
 
+import { GlassButton } from "../../../../lib/ui/GlassAction";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Toast from "../../../components/Toast";
 import { useAuth } from "../../../../lib/auth/AuthContext";
@@ -364,9 +366,9 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
               <div className="card mx-auto max-w-md p-8 text-center">
                 <h2 className="text-lg font-semibold">{t("account.loadError.title")}</h2>
                 <p className="mb-6 mt-2 text-sm text-ink-2">{t("account.loadError.body")}</p>
-                <button type="button" onClick={loadBuilder} className="btn btn-primary">
+                <GlassButton type="button" onClick={loadBuilder} className="btn btn-primary">
                   {t("common.tryAgain")}
-                </button>
+                </GlassButton>
               </div>
             ) : (
               <EditorSkeleton />
@@ -478,22 +480,22 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
   const hasWorks = (works?.length ?? 0) > 0;
   const arrangeHint = <span className="text-[12.5px] leading-snug text-ink-2 lg:text-[13px]">{t("account.editor.works.hint")}</span>;
   const doneButton = (extra = "") => (
-    <button type="button" onClick={finishArrange} disabled={savingLayout} className={`btn btn-primary flex-shrink-0 ${extra}`}>
+    <GlassButton type="button" onClick={finishArrange} disabled={savingLayout} className={`btn btn-primary flex-shrink-0 ${extra}`}>
       {savingLayout && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-fg/30 border-t-accent-fg" />}
       {t("account.editor.done")}
-    </button>
+    </GlassButton>
   );
   const addButton = (extra = "") => (
-    <button type="button" onClick={() => setWorkEditor("new")} className={`btn btn-secondary ${extra}`}>
+    <GlassButton material="clear" type="button" onClick={() => setWorkEditor("new")} className={`btn btn-secondary ${extra}`}>
       <Icon name="plus" size={15} strokeWidth={2.4} />
       {t("account.editor.works.add")}
-    </button>
+    </GlassButton>
   );
   const arrangeButton = (extra = "") => (
-    <button type="button" onClick={startArrange} className={`btn btn-secondary ${extra}`}>
+    <GlassButton material="clear" type="button" onClick={startArrange} className={`btn btn-secondary ${extra}`}>
       <Icon name="arrange" size={15} />
       {t("account.editor.works.arrange")}
-    </button>
+    </GlassButton>
   );
 
   const desktopWorksActions =
@@ -593,10 +595,10 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
                       <p className="max-w-[280px] text-[13px] leading-relaxed text-ink-2 lg:max-w-sm">
                         {t("account.editor.works.emptyBody")}
                       </p>
-                      <button type="button" onClick={() => setWorkEditor("new")} className="btn btn-primary btn-lg mt-1.5">
+                      <GlassButton type="button" onClick={() => setWorkEditor("new")} className="btn btn-primary btn-lg mt-1.5">
                         <Icon name="plus" size={16} strokeWidth={2.5} />
                         {t("account.editor.works.emptyCta")}
-                      </button>
+                      </GlassButton>
                     </div>
                   )}
                 </>

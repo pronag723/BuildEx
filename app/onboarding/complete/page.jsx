@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "../../../lib/supabase/client";
@@ -66,12 +69,12 @@ export default function OnboardingCompletePage() {
         )}
 
         <div className="mt-7 flex flex-col gap-2 sm:flex-row">
-          <a href={withBase("/account")} className="btn btn-primary btn-lg">
+          <GlassAnchor href={withBase("/account")} className="btn btn-primary btn-lg">
             {t("onboarding.complete.goToProfile")}
-          </a>
-          <a href={withBase("/")} className="btn btn-secondary btn-lg">
+          </GlassAnchor>
+          <GlassAnchor href={withBase("/")} className="btn btn-secondary btn-lg">
             {t("onboarding.complete.backHome")}
-          </a>
+          </GlassAnchor>
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-ink-3">

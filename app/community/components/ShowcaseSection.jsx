@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // The Showcase (every public work, newest or most liked) and Saved
 // (the works the viewer bookmarked). A tile opens the work on its builder's
 // profile, where the full viewer already lives. Hearts are likes; the yellow
@@ -212,9 +215,9 @@ export default function ShowcaseSection({ mode = "all", embedded = false }) {
           </div>
           {more && (
             <div className="mt-6 flex justify-center">
-              <button type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">
+              <GlassButton type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">
                 {loadingMore ? t("community.loading") : t("community.showMore")}
-              </button>
+              </GlassButton>
             </div>
           )}
         </>

@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "../../../lib/auth/AuthContext";
@@ -80,7 +83,7 @@ export default function NotificationsBell() {
 
   return (
     <div className="relative">
-      <button
+      <GlassButton
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -102,7 +105,7 @@ export default function NotificationsBell() {
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
-      </button>
+      </GlassButton>
 
       {typeof document !== "undefined" &&
         createPortal(

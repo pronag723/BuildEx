@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // # chat: the global chat (migration 0120) — one room for the whole
 // community. Messages arrive live (Supabase Realtime); consecutive messages
 // from one person within a few minutes are grouped under one name. Anyone can
@@ -247,9 +250,9 @@ export default function CommunityChat({ onBack }) {
             <>
               {more && (
                 <div className="mb-3 flex justify-center">
-                  <button type="button" onClick={loadOlder} disabled={loadingMore} className="btn btn-ghost btn-sm">
+                  <GlassButton type="button" onClick={loadOlder} disabled={loadingMore} className="btn btn-ghost btn-sm">
                     {loadingMore ? t("community.loading") : t("community.chat.older")}
-                  </button>
+                  </GlassButton>
                 </div>
               )}
               <ol aria-live="polite" aria-relevant="additions">
@@ -321,10 +324,10 @@ export default function CommunityChat({ onBack }) {
 
         {fresh > 0 && (
           <div className="sticky bottom-24 z-10 flex justify-center">
-            <button type="button" onClick={() => { setFresh(0); scrollToBottom(true); }} className="btn btn-primary btn-sm shadow-pop">
+            <GlassButton type="button" onClick={() => { setFresh(0); scrollToBottom(true); }} className="btn btn-primary btn-sm shadow-pop">
               <Icon name="chevronDown" size={15} />
               {t("community.chat.newBelow", { count: fresh })}
-            </button>
+            </GlassButton>
           </div>
         )}
 
@@ -360,18 +363,18 @@ export default function CommunityChat({ onBack }) {
                   aria-label={t("community.chat.placeholder")}
                   className="input max-h-40 min-h-[2.75rem] flex-1 resize-none py-2.5 leading-snug"
                 />
-                <button type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 w-11 flex-shrink-0 p-0" aria-label={t("community.chat.send")}>
+                <GlassButton type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 w-11 flex-shrink-0 p-0" aria-label={t("community.chat.send")}>
                   <Icon name="send" size={17} />
-                </button>
+                </GlassButton>
               </div>
               <p className="mt-1.5 text-[11px] text-ink-3">{t("community.chat.hint")}</p>
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-ink-2">{t("community.chat.guest")}</p>
-              <Link href={`/login?redirect=${encodeURIComponent("/community?s=chat")}`} className="btn btn-primary btn-sm">
+              <GlassLink href={`/login?redirect=${encodeURIComponent("/community?s=chat")}`} className="btn btn-primary btn-sm">
                 {t("community.shell.signIn")}
-              </Link>
+              </GlassLink>
             </div>
           )}
         </div>

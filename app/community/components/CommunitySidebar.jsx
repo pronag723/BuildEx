@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // The desktop channel sidebar: the server name, categories that fold, one row
 // per channel, and at the bottom the viewer (avatar, name, a link to their
 // account) or a sign-in button.
@@ -136,9 +139,9 @@ export default function CommunitySidebar({ active, onGo }) {
         ) : status === "loading" ? (
           <div className="h-12 rounded-lg skeleton" />
         ) : (
-          <Link href={`/login?redirect=${encodeURIComponent("/community")}`} className="btn btn-secondary btn-sm w-full">
+          <GlassLink href={`/login?redirect=${encodeURIComponent("/community")}`} className="btn btn-secondary btn-sm w-full">
             {t("community.shell.signIn")}
-          </Link>
+          </GlassLink>
         )}
       </div>
     </aside>

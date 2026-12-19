@@ -1,5 +1,7 @@
 "use client";
 
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -197,9 +199,9 @@ export default function AuthNavControls() {
 
   // unauthenticated / unconfigured
   return (
-    <Link href="/login" className="btn btn-primary btn-sm">
+    <GlassLink href="/login" className="btn btn-primary btn-sm">
       {t("nav.logIn")}
-    </Link>
+    </GlassLink>
   );
 }
 

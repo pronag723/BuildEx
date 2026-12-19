@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BuildEx — Moderator console: the "BuildEx Updates" channel (migration 0112)
 //
@@ -229,9 +232,9 @@ export default function UpdatesSection() {
           )}
           <ErrorLine>{error}</ErrorLine>
 
-          <button type="button" onClick={askConfirm} disabled={problems.length > 0} className="btn btn-primary">
+          <GlassButton type="button" onClick={askConfirm} disabled={problems.length > 0} className="btn btn-primary">
             {t("admin.updates.publish")}
-          </button>
+          </GlassButton>
         </div>
 
         <div className="space-y-2">
@@ -278,17 +281,17 @@ export default function UpdatesSection() {
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{t("admin.updates.confirmBody")}</p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirming(false)} disabled={publishing} className="btn btn-ghost">
+              <GlassButton type="button" onClick={() => setConfirming(false)} disabled={publishing} className="btn btn-ghost">
                 {t("common.cancel")}
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
                 onClick={publish}
                 disabled={publishing || (form.notify && audience === null)}
                 className="btn btn-primary"
               >
                 {publishing ? t("admin.updates.publishing") : t("admin.updates.send")}
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>
@@ -327,9 +330,9 @@ function PostRow({ post, onChanged }) {
         </p>
         <ErrorLine>{error}</ErrorLine>
       </div>
-      <button type="button" onClick={toggle} disabled={busy} className="btn btn-ghost btn-sm flex-shrink-0">
+      <GlassButton type="button" onClick={toggle} disabled={busy} className="btn btn-ghost btn-sm flex-shrink-0">
         {hidden ? t("admin.updates.restore") : t("admin.updates.takeDown")}
-      </button>
+      </GlassButton>
     </li>
   );
 }

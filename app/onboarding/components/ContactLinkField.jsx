@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // The builder's public links: Discord, Telegram, YouTube, Twitch, TikTok,
 // Instagram, X, and one free-form website. Shared by signup step 1 and the
@@ -144,14 +147,14 @@ export default function ContactLinkField({
       </div>
 
       {canAdd && (
-        <button
+        <GlassButton
           type="button"
           onClick={addRow}
           className="btn btn-secondary btn-sm mt-3"
         >
           <Icon name="plus" size={15} />
           {t("onboarding.links.add")}
-        </button>
+        </GlassButton>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { publicAsset } from "../utils";
@@ -49,10 +50,10 @@ export default function HeroSection() {
           <span className="accent-word">{t("about.hero.titleAccent")}</span>
         </h1>
         <div className="hero-actions">
-          <Link href="/" className="btn btn-outline btn-lg">
+          <GlassLink material="clear" tint={0.45} blur={6} href="/" className="btn btn-outline btn-lg">
             <Icon name="arrowRight" size={18} strokeWidth={2} />
             {t("about.browseBuilders")}
-          </Link>
+          </GlassLink>
         </div>
       </div>
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useState } from "react";
 import Avatar from "../../../../../lib/ui/Avatar";
 import { publicAsset } from "../../../../home/utils";
@@ -123,16 +126,16 @@ function ReviewForm({ builderId, userId, existing, tiers, onSaved, onCancel }) {
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="submit" disabled={!valid || busy} className="btn btn-primary">
+        <GlassButton type="submit" disabled={!valid || busy} className="btn btn-primary">
           {existing ? t("profile.reviews.update") : t("profile.reviews.submit")}
-        </button>
-        <button type="button" onClick={onCancel} className="btn btn-ghost">
+        </GlassButton>
+        <GlassButton type="button" onClick={onCancel} className="btn btn-ghost">
           {t("common.cancel")}
-        </button>
+        </GlassButton>
         {existing && (
-          <button type="button" onClick={remove} disabled={busy} className="btn btn-ghost ml-auto text-danger">
+          <GlassButton type="button" onClick={remove} disabled={busy} className="btn btn-ghost ml-auto text-danger">
             <Icon name="trash" size={15} /> {t("profile.reviews.delete")}
-          </button>
+          </GlassButton>
         )}
       </div>
     </form>
@@ -170,12 +173,12 @@ function ReportForm({ reviewId, onDone }) {
       />
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={send} disabled={!reason.trim() || busy} className="btn btn-secondary btn-sm">
+        <GlassButton type="button" onClick={send} disabled={!reason.trim() || busy} className="btn btn-secondary btn-sm">
           {t("profile.reviews.reportSend")}
-        </button>
-        <button type="button" onClick={() => onDone(false)} className="btn btn-ghost btn-sm">
+        </GlassButton>
+        <GlassButton type="button" onClick={() => onDone(false)} className="btn btn-ghost btn-sm">
           {t("common.cancel")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -296,7 +299,7 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
           {canSignIn && (
             <p className="mr-auto text-[13px] text-ink-2">{t("profile.reviews.hint.signIn")}</p>
           )}
-          <button
+          <GlassButton
             type="button"
             onClick={canSignIn ? onSignIn : () => setEditing(true)}
             disabled={signedInVisitor && (!reviewState || Boolean(reviewState.error))}
@@ -304,16 +307,16 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
           >
             <Icon name={mine ? "pencil" : "star"} size={16} className={styles.reviewIcon} />
             {mine ? t("profile.reviews.edit") : t("profile.reviews.write")}
-          </button>
+          </GlassButton>
         </div>
       ) : null}
 
       {reviewState?.error && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line/[0.08] px-4 py-3 text-[13px] text-ink-2">
           <span role="status" className="min-w-0 flex-1">{t("profile.reviews.formLoadFailed")}</span>
-          <button type="button" onClick={loadMyReview} className="btn btn-secondary btn-sm">
+          <GlassButton type="button" onClick={loadMyReview} className="btn btn-secondary btn-sm">
             {t("common.tryAgain")}
-          </button>
+          </GlassButton>
         </div>
       )}
 
@@ -349,9 +352,9 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
             ))}
           </ul>
           {reviews.length < total && (
-            <button type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary w-full">
+            <GlassButton type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary w-full">
               {t("profile.reviews.showMore")}
-            </button>
+            </GlassButton>
           )}
         </>
       )}

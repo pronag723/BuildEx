@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor, GlassButton, GlassLink } from "../../lib/ui/GlassAction";
+
+
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRequireAuth } from "../../lib/auth/useRequireAuth";
@@ -28,7 +31,6 @@ import HandleInput from "../onboarding/components/HandleInput";
 import TaggedInWorks from "./components/TaggedInWorks";
 import OwnerProfileEditor from "./components/profile-editor/OwnerProfileEditor";
 import { PROFILE_SCENE_ID } from "../builders/profile/[username]/components/HeaderBackground";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useT } from "../../lib/i18n/LanguageProvider";
 
@@ -223,17 +225,17 @@ function AccountActionsSection() {
       {/* "Browse builders" and "Back to home" used to be two tiles; the feed is
           the site root now, so they were the same destination twice. */}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <a href={withBase("/")} className="btn btn-secondary">
+        <GlassAnchor href={withBase("/")} className="btn btn-secondary">
           {t("account.actions.browse")}
-        </a>
-        <button
+        </GlassAnchor>
+        <GlassButton
           type="button"
           onClick={() => signOut()}
           className="btn btn-secondary"
         >
           <Icon name="logout" size={16} />
           {t("nav.logOut")}
-        </button>
+        </GlassButton>
       </div>
 
       {/* Danger zone */}
@@ -245,13 +247,13 @@ function AccountActionsSection() {
               {t("account.actions.deleteBody")}
             </p>
           </div>
-          <button
+          <GlassButton
             type="button"
             onClick={openConfirm}
             className="btn btn-secondary flex-shrink-0 !text-danger hover:!border-danger/50"
           >
             {t("account.actions.delete")}
-          </button>
+          </GlassButton>
         </div>
       </div>
 
@@ -298,15 +300,15 @@ function AccountActionsSection() {
               </div>
             )}
             <div className="flex items-center justify-end gap-2 mt-6">
-              <button
+              <GlassButton
                 type="button"
                 onClick={closeConfirm}
                 disabled={deleting}
                 className="btn btn-ghost"
               >
                 {t("common.cancel")}
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting || !canDelete}
@@ -316,7 +318,7 @@ function AccountActionsSection() {
                   <span className="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
                 )}
                 {deleting ? t("account.deleteDialog.deleting") : t("account.actions.delete")}
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>,
@@ -442,14 +444,14 @@ function AccountHeader({ profile, onSaved, onEditingChange }) {
         >
           {editing ? (
             <>
-              <button
+              <GlassButton
                 type="button"
                 onClick={() => setEditing(false)}
                 className="btn btn-ghost btn-sm"
               >
                 {t("common.cancel")}
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
                 onClick={save}
                 disabled={saving || !canSave}
@@ -459,10 +461,10 @@ function AccountHeader({ profile, onSaved, onEditingChange }) {
                   <span className="w-3 h-3 rounded-full border-2 border-accent-fg/30 border-t-accent-fg animate-spin" />
                 )}
                 {t("common.save")}
-              </button>
+              </GlassButton>
             </>
           ) : (
-            <button
+            <GlassButton
               type="button"
               onClick={startEdit}
               className="btn btn-outline btn-sm px-2.5 sm:px-3"
@@ -470,7 +472,7 @@ function AccountHeader({ profile, onSaved, onEditingChange }) {
             >
               <Icon name="pencil" size={14} />
               <span className="hidden sm:inline">{t("account.header.editProfile")}</span>
-            </button>
+            </GlassButton>
           )}
         </div>
       </div>
@@ -526,9 +528,9 @@ function BecomeABuilderCard() {
   return (
     <section className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
       <h2 className="text-base font-semibold">{t("account.become.title")}</h2>
-      <Link href={BUILDER_ONBOARDING_START} className="btn btn-primary">
+      <GlassLink href={BUILDER_ONBOARDING_START} className="btn btn-primary">
         {t("account.become.cta")}
-      </Link>
+      </GlassLink>
     </section>
   );
 }
@@ -657,9 +659,9 @@ function AccountPageInner() {
           <p className="mt-2 mb-6 text-sm text-ink-2">
             {loadError || t("account.loadError.body")}
           </p>
-          <button type="button" onClick={refresh} className="btn btn-primary">
+          <GlassButton type="button" onClick={refresh} className="btn btn-primary">
             {t("common.tryAgain")}
-          </button>
+          </GlassButton>
         </div>
       </main>
     );

@@ -1,5 +1,7 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
 export function DiscordIcon({ className = "w-5 h-5" }) {
@@ -51,7 +53,7 @@ export default function OAuthButton({
     : "bg-surface text-ink border-line/15 hover:border-line/30";
 
   return (
-    <button
+    <GlassButton
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
@@ -66,6 +68,6 @@ export default function OAuthButton({
         <GoogleIcon className="h-[18px] w-[18px]" />
       )}
       <span>{children}</span>
-    </button>
+    </GlassButton>
   );
 }

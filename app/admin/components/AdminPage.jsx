@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BuildEx — Moderator console
 // A dedicated operator surface for admins (profiles.is_admin). The orders,
@@ -144,9 +147,9 @@ function NotAuthorized() {
       <p className="mt-2 text-sm text-ink-2">
         {t("admin.notAuthorized.body")}
       </p>
-      <Link href="/" className="btn btn-secondary btn-sm mt-5">
+      <GlassLink href="/" className="btn btn-secondary btn-sm mt-5">
         {t("account.actions.browse")}
-      </Link>
+      </GlassLink>
     </div>
   );
 }

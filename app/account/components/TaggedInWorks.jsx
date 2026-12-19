@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -53,10 +56,10 @@ export default function TaggedInWorks({ userId }) {
                 {work.role ? ` · ${work.role}` : ""}
               </p>
             </div>
-            <button type="button" onClick={() => remove(work.id)} className="btn btn-ghost btn-sm text-danger">
+            <GlassButton type="button" onClick={() => remove(work.id)} className="btn btn-ghost btn-sm text-danger">
               <Icon name="close" size={14} />
               {t("account.tagged.remove")}
-            </button>
+            </GlassButton>
           </li>
         ))}
       </ul>

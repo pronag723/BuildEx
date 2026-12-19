@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // The top of a channel. On a desktop: `# name`, the description, and on the
 // right the channel search, the sort and the channel's one primary action. On
 // a phone: a compact `← # name` bar, the search and sort on a second line, and
@@ -81,13 +84,13 @@ function ActionButton({ action, className = "" }) {
     </>
   );
   return action.href ? (
-    <Link href={action.href} className={`btn btn-primary btn-sm ${className}`}>
+    <GlassLink href={action.href} className={`btn btn-primary btn-sm ${className}`}>
       {inner}
-    </Link>
+    </GlassLink>
   ) : (
-    <button type="button" onClick={action.onClick} className={`btn btn-primary btn-sm ${className}`}>
+    <GlassButton type="button" onClick={action.onClick} className={`btn btn-primary btn-sm ${className}`}>
       {inner}
-    </button>
+    </GlassButton>
   );
 }
 

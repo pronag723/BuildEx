@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SmartText from "../../../lib/ui/SmartText";
@@ -120,7 +123,7 @@ function ThreadMenu({ items }) {
 
   return (
     <div ref={ref} className="relative flex-shrink-0">
-      <button
+      <GlassButton
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="btn btn-ghost btn-icon"
@@ -129,7 +132,7 @@ function ThreadMenu({ items }) {
         aria-expanded={open}
       >
         <Icon name="more" size={18} />
-      </button>
+      </GlassButton>
       {open && (
         <div role="menu" className="menu-panel popover-rise absolute right-0 top-11 z-30 w-60 p-1.5">
           {visible.map((item) => (
@@ -177,7 +180,7 @@ function AttachMenu({ disabled, canBrief, canPreview, onPhoto, onPreview, onBrie
 
   if (!canBrief && !canPreview) {
     return (
-      <button
+      <GlassButton
         type="button"
         onClick={onPhoto}
         disabled={disabled}
@@ -186,7 +189,7 @@ function AttachMenu({ disabled, canBrief, canPreview, onPhoto, onPreview, onBrie
         title={t("chat.sendPhoto")}
       >
         <Icon name="photo" size={20} />
-      </button>
+      </GlassButton>
     );
   }
 
@@ -210,7 +213,7 @@ function AttachMenu({ disabled, canBrief, canPreview, onPhoto, onPreview, onBrie
 
   return (
     <div ref={ref} className="relative flex-shrink-0">
-      <button
+      <GlassButton
         type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={disabled}
@@ -220,7 +223,7 @@ function AttachMenu({ disabled, canBrief, canPreview, onPhoto, onPreview, onBrie
         aria-expanded={open}
       >
         <Icon name="plus" size={20} />
-      </button>
+      </GlassButton>
       {open && (
         <div role="menu" className="menu-panel popover-rise absolute bottom-12 left-0 z-30 w-64 p-1.5">
           {item("photo", t("chat.attachPhoto"), t("chat.attachPhotoHint"), onPhoto)}
@@ -241,10 +244,10 @@ function BriefIntro({ peerName, onBrief }) {
     <div className="mx-auto max-w-sm py-6 text-center">
       <p className="text-sm font-semibold">{t("orders.intro.title", { name: peerName })}</p>
       <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{t("orders.intro.body")}</p>
-      <button type="button" onClick={onBrief} className="btn btn-primary btn-sm mt-4">
+      <GlassButton type="button" onClick={onBrief} className="btn btn-primary btn-sm mt-4">
         <Icon name="briefcase" size={15} />
         {t("orders.intro.cta")}
-      </button>
+      </GlassButton>
       <p className="mt-3 text-[11px] text-ink-3">{t("orders.intro.orWrite")}</p>
     </div>
   );
@@ -483,14 +486,14 @@ export default function MessageThread({
     <div className="flex flex-col h-full min-h-0">
       {/* Header */}
       <div className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-line/[0.08] px-3 sm:px-4">
-        <button
+        <GlassButton
           type="button"
           onClick={onBack}
           className="btn btn-ghost btn-icon -ml-1 lg:hidden"
           aria-label={t("chat.backToConversations")}
         >
           <Icon name="arrowLeft" size={19} />
-        </button>
+        </GlassButton>
         {isSupport ? (
           <SupportAvatar size={34} />
         ) : (
@@ -525,9 +528,9 @@ export default function MessageThread({
         </div>
 
         {!isSupport && peerHasProfile && profileHref && (
-          <Link href={profileHref} className="btn btn-ghost btn-sm hidden flex-shrink-0 font-medium sm:inline-flex">
+          <GlassLink href={profileHref} className="btn btn-ghost btn-sm hidden flex-shrink-0 font-medium sm:inline-flex">
             {t("chat.profile")}
-          </Link>
+          </GlassLink>
         )}
         <ThreadMenu items={menuItems} />
       </div>
@@ -746,7 +749,7 @@ export default function MessageThread({
             }
             className="input h-auto min-h-[2.75rem] max-h-[140px] flex-1 resize-none py-[0.6875rem] leading-snug"
           />
-          <button
+          <GlassButton
             type="button"
             onClick={submit}
             disabled={!draft.trim() || sending || !canWrite}
@@ -758,7 +761,7 @@ export default function MessageThread({
             ) : (
               <Icon name="send" size={18} />
             )}
-          </button>
+          </GlassButton>
         </div>
       </div>
 
@@ -787,22 +790,22 @@ export default function MessageThread({
               className="input mt-4 h-auto resize-none py-2.5"
             />
             <div className="mt-4 flex items-center justify-end gap-2">
-              <button
+              <GlassButton
                 type="button"
                 onClick={() => setReportOpen(false)}
                 disabled={reporting}
                 className="btn btn-ghost"
               >
                 {t("common.cancel")}
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
                 onClick={submitReport}
                 disabled={!reportReason.trim() || reporting}
                 className="btn btn-danger"
               >
                 {reporting ? t("chat.sending") : t("chat.sendReport")}
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>

@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { getSupabaseClient } from "../../../lib/supabase/client";
@@ -55,14 +58,14 @@ export default function OnboardingShell({
     <>
       <LanguageSwitcher />
       <ThemeToggle />
-      <button
+      <GlassButton
         type="button"
         onClick={handleCancel}
         disabled={cancelling}
         className="btn btn-ghost btn-sm"
       >
         {cancelling ? t("onboarding.shell.cancelling") : t("common.cancel")}
-      </button>
+      </GlassButton>
     </>
   );
 

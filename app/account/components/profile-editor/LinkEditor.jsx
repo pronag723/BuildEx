@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../../../lib/i18n/LanguageProvider";
 import { CONTACT_LINK_KEYS, contactLinkError, normalizeContactLink } from "../../../../lib/onboarding/contactLinks";
@@ -95,10 +98,10 @@ export default function LinkEditor({ link, taken, onSave, onCancel, className = 
           </button>
         )}
         <span className="flex-1" />
-        <button type="button" onClick={onCancel} disabled={saving} className="btn btn-secondary">
+        <GlassButton type="button" onClick={onCancel} disabled={saving} className="btn btn-secondary">
           {t("common.cancel")}
-        </button>
-        <button
+        </GlassButton>
+        <GlassButton
           type="button"
           onClick={() => submit({ type, value: normalizeContactLink(type, trimmed) })}
           disabled={!canSave || saving}
@@ -106,7 +109,7 @@ export default function LinkEditor({ link, taken, onSave, onCancel, className = 
         >
           {saving && <Spinner />}
           {existing ? t("account.editor.links.save") : t("account.editor.links.addButton")}
-        </button>
+        </GlassButton>
       </div>
       <EditError message={error} />
     </div>

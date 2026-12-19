@@ -1,7 +1,9 @@
 "use client";
 
+import { GlassLink } from "../../../../../lib/ui/GlassAction";
+
+
 import { useState } from "react";
-import Link from "next/link";
 import CatalogNavbar from "../../../components/CatalogNavbar";
 import CatalogMobileMenu from "../../../components/CatalogMobileMenu";
 import { useT } from "../../../../../lib/i18n/LanguageProvider";
@@ -23,9 +25,9 @@ export default function BuilderNotFound({ provider = "builder" }) {
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
             {isStudio ? t("profile.notFound.studioBody") : t("profile.notFound.body")}
           </p>
-          <Link href="/" className="btn btn-secondary mt-6">
+          <GlassLink href="/" className="btn btn-secondary mt-6">
             {isStudio ? t("profile.notFound.studioCta") : t("profile.notFound.cta")}
-          </Link>
+          </GlassLink>
         </div>
       </main>
     </div>

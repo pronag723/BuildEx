@@ -1,5 +1,7 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -272,7 +274,7 @@ export default function CatalogPage() {
           {/* ── Search + filters ────────────────────────────────────────── */}
           <div className="flex gap-2">
             <CatalogSearch query={query} onQueryChange={handleQueryChange} />
-            <button
+            <GlassButton material="clear" pull={false}
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
               className={`btn btn-secondary h-11 px-3.5 sm:px-4 ${
@@ -289,7 +291,7 @@ export default function CatalogPage() {
                   {activeFilterCount}
                 </span>
               )}
-            </button>
+            </GlassButton>
           </div>
 
           {/* ── Experience shortcuts ────────────────────────────────────────
@@ -347,9 +349,9 @@ export default function CatalogPage() {
 
             <div className="flex flex-shrink-0 items-center gap-1">
               {hasNarrowing && (
-                <button type="button" onClick={handleClearAll} className="btn btn-ghost btn-sm">
+                <GlassButton type="button" onClick={handleClearAll} className="btn btn-ghost btn-sm">
                   {t("catalog.clearAll")}
-                </button>
+                </GlassButton>
               )}
               <CatalogSort sort={sort} onSortChange={handleSortChange} />
             </div>

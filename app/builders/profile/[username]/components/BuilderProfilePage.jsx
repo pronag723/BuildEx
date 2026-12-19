@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../../lib/ui/GlassAction";
+
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -480,14 +483,14 @@ export default function BuilderProfilePage({ builder }) {
 
       {!isOwner && showBar && (
         <div className="safe-bottom fixed inset-x-0 bottom-0 z-[60] border-t border-line/10 bg-canvas/90 px-4 pt-3 backdrop-blur-md lg:hidden">
-          <button
+          <GlassButton
             type="button"
             onClick={contactBuilder}
             className="btn btn-primary btn-lg mx-auto flex w-full max-w-lg"
           >
             <Icon name="chat" size={17} />
             {t("profile.contactBuilder")}
-          </button>
+          </GlassButton>
         </div>
       )}
 

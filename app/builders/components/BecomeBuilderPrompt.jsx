@@ -1,7 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { useIsBuilder } from "../../../lib/auth/useIsBuilder";
 import { BUILDER_ONBOARDING_START } from "../../../lib/onboarding/state";
@@ -76,21 +77,21 @@ export function BecomeBuilderBanner({ onDismiss }) {
         <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{t("catalog.builderPrompt.body")}</p>
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 sm:mt-0 sm:flex-shrink-0">
-        <Link href={BUILDER_ONBOARDING_START} className="btn btn-primary btn-sm">
+        <GlassLink href={BUILDER_ONBOARDING_START} className="btn btn-primary btn-sm">
           {t("catalog.builderPrompt.cta")}
-        </Link>
-        <button type="button" onClick={onDismiss} className="btn btn-ghost btn-sm">
+        </GlassLink>
+        <GlassButton type="button" onClick={onDismiss} className="btn btn-ghost btn-sm">
           {t("catalog.builderPrompt.dismiss")}
-        </button>
+        </GlassButton>
       </div>
-      <button
+      <GlassButton
         type="button"
         onClick={onDismiss}
         className="btn btn-ghost btn-icon absolute right-1.5 top-1.5 !h-8 !w-8 sm:top-1/2 sm:-translate-y-1/2"
         aria-label={t("catalog.builderPrompt.hide")}
       >
         <Icon name="close" size={15} />
-      </button>
+      </GlassButton>
     </section>
   );
 }
@@ -104,10 +105,10 @@ export function BecomeBuilderInline() {
         <span className="font-semibold text-ink">{t("catalog.builderPrompt.inlineLead")}</span>{" "}
         {t("catalog.builderPrompt.inlineBody")}
       </p>
-      <Link href={BUILDER_ONBOARDING_START} className="btn btn-secondary btn-sm flex-shrink-0">
+      <GlassLink material="clear" href={BUILDER_ONBOARDING_START} className="btn btn-secondary btn-sm flex-shrink-0">
         {t("catalog.builderPrompt.cta")}
         <Icon name="arrowRight" size={14} />
-      </Link>
+      </GlassLink>
     </div>
   );
 }

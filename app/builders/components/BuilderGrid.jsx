@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { Fragment } from "react";
 import BuilderCard from "./BuilderCard";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -52,9 +55,9 @@ export default function BuilderGrid({ builders, loading = false, hasNarrowing = 
         {hasNarrowing && (
           <>
             <p className="mx-auto mt-1.5 max-w-xs text-sm text-ink-2">{t("catalog.emptyBody")}</p>
-            <button type="button" onClick={onClearAll} className="btn btn-secondary btn-sm mt-5">
+            <GlassButton type="button" onClick={onClearAll} className="btn btn-secondary btn-sm mt-5">
               {t("catalog.clearFilters")}
-            </button>
+            </GlassButton>
           </>
         )}
       </div>

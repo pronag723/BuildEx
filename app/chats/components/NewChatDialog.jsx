@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -81,9 +84,9 @@ export default function NewChatDialog({ open, onClose, onPick }) {
       >
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">
           <h2 className="flex-1 text-base font-semibold">{t("chat.newChat.title")}</h2>
-          <button type="button" onClick={onClose} className="btn btn-ghost btn-icon" aria-label={t("common.close")}>
+          <GlassButton type="button" onClick={onClose} className="btn btn-ghost btn-icon" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
-          </button>
+          </GlassButton>
         </div>
         <div className="px-4">
           <label className="input flex items-center gap-2 focus-within:border-accent/60">

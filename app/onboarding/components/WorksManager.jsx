@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useState } from "react";
 import { publicAsset } from "../../home/utils";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -87,26 +90,26 @@ export default function WorksManager({ userId, onChange }) {
                 </p>
               </div>
               <div className="flex flex-shrink-0 items-center gap-0.5">
-                <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveUp")}>
+                <GlassButton type="button" onClick={() => move(index, -1)} disabled={index === 0} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveUp")}>
                   <Icon name="chevronLeft" size={15} className="rotate-90" />
-                </button>
-                <button type="button" onClick={() => move(index, 1)} disabled={index === works.length - 1} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveDown")}>
+                </GlassButton>
+                <GlassButton type="button" onClick={() => move(index, 1)} disabled={index === works.length - 1} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveDown")}>
                   <Icon name="chevronRight" size={15} className="rotate-90" />
-                </button>
-                <button type="button" onClick={() => setEditing(work)} className="btn btn-secondary btn-sm">
+                </GlassButton>
+                <GlassButton type="button" onClick={() => setEditing(work)} className="btn btn-secondary btn-sm">
                   <Icon name="pencil" size={14} />
                   <span className="hidden sm:inline">{t("common.edit")}</span>
-                </button>
+                </GlassButton>
               </div>
             </li>
           ))}
         </ul>
       )}
 
-      <button type="button" onClick={() => setEditing("new")} className="btn btn-secondary w-full">
+      <GlassButton type="button" onClick={() => setEditing("new")} className="btn btn-secondary w-full">
         <Icon name="plus" size={16} />
         {t("account.works.add")}
-      </button>
+      </GlassButton>
 
       {error && <div role="alert" className="auth-banner auth-banner-error">{error}</div>}
 

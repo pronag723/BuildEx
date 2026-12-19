@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -32,10 +35,10 @@ export default function ReportDialog({ open, title, onClose, onSubmit }) {
           className="input mt-4 h-auto resize-none py-2.5"
         />
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
+          <GlassButton type="button" onClick={onClose} disabled={busy} className="btn btn-ghost">
             {t("common.cancel")}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
             disabled={!reason.trim() || busy}
             onClick={async () => {
@@ -47,7 +50,7 @@ export default function ReportDialog({ open, title, onClose, onSubmit }) {
             className="btn btn-danger"
           >
             {t("community.report.send")}
-          </button>
+          </GlassButton>
         </div>
       </div>
     </div>,

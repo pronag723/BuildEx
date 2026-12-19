@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../../lib/icons";
@@ -98,10 +101,10 @@ export default function OwnerSidebar({ links, editingType, linkEditor, onEditLin
           <span className="flex h-10 min-w-0 flex-1 items-center truncate rounded-[10px] border border-line/[0.08] bg-line/[0.04] px-3 text-[13.5px] text-ink-2">
             <span className="truncate">{shownUrl}</span>
           </span>
-          <button type="button" onClick={copy} className="btn btn-secondary h-10 flex-shrink-0 px-3" aria-live="polite">
+          <GlassButton type="button" onClick={copy} className="btn btn-secondary h-10 flex-shrink-0 px-3" aria-live="polite">
             <Icon name={copied ? "check" : "copy"} size={15} strokeWidth={copied ? 2.6 : 2} className={copied ? "text-accent-ink" : ""} />
             {copied ? t("account.editor.profileLink.copied") : t("account.editor.profileLink.copy")}
-          </button>
+          </GlassButton>
         </div>
         <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-3">{t("account.editor.profileLink.hint")}</p>
       </div>

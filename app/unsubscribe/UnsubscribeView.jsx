@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor, GlassButton } from "../../lib/ui/GlassAction";
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BuildEx — one-click unsubscribe from message emails
 // Opened from the link at the bottom of every message email:
@@ -51,9 +54,9 @@ export default function UnsubscribeView() {
   }, [run]);
 
   const settingsLink = (
-    <a href={withBase("/account/?section=danger")} className="btn btn-secondary">
+    <GlassAnchor href={withBase("/account/?section=danger")} className="btn btn-secondary">
       {t("notifications.unsubscribe.settings")}
-    </a>
+    </GlassAnchor>
   );
 
   if (state === "working") {
@@ -97,27 +100,27 @@ export default function UnsubscribeView() {
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           {state === "unsubscribed" && (
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run("resubscribe")}>
+            <GlassButton type="button" className="btn btn-primary" disabled={busy} onClick={() => run("resubscribe")}>
               {busy && <span className="h-3.5 w-3.5 rounded-full border-2 border-accent-fg/30 border-t-accent-fg animate-spin" />}
               {t("notifications.unsubscribe.undo")}
-            </button>
+            </GlassButton>
           )}
           {state === "resubscribed" && (
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run("unsubscribe")}>
+            <GlassButton type="button" className="btn btn-secondary" disabled={busy} onClick={() => run("unsubscribe")}>
               {busy && <span className="h-3.5 w-3.5 rounded-full border-2 border-line/20 border-t-ink animate-spin" />}
               {t("notifications.unsubscribe.unsubscribeAgain")}
-            </button>
+            </GlassButton>
           )}
           {state === "error" && (
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(lastActionRef.current)}>
+            <GlassButton type="button" className="btn btn-primary" disabled={busy} onClick={() => run(lastActionRef.current)}>
               {t("common.tryAgain")}
-            </button>
+            </GlassButton>
           )}
           {settingsLink}
           {ok && (
-            <a href={withBase("/")} className="btn btn-ghost">
+            <GlassAnchor href={withBase("/")} className="btn btn-ghost">
               {t("notifications.unsubscribe.browse")}
-            </a>
+            </GlassAnchor>
           )}
         </div>
       </div>

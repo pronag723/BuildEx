@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "./GlassAction";
+
+
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n/LanguageProvider";
@@ -35,13 +38,13 @@ export default function ConfirmDialog({ open, title, body, confirmLabel, busy = 
           </div>
         )}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost">
+          <GlassButton type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost">
             {t("common.cancel")}
-          </button>
-          <button ref={confirmRef} type="button" onClick={onConfirm} disabled={busy} className="btn btn-danger">
+          </GlassButton>
+          <GlassButton ref={confirmRef} type="button" onClick={onConfirm} disabled={busy} className="btn btn-danger">
             {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
             {confirmLabel}
-          </button>
+          </GlassButton>
         </div>
       </div>
     </div>,

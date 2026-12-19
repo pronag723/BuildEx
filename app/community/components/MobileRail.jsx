@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // The phone's navigation screen, like mobile Discord: a narrow column of
 // rounded "space" tiles on the left (home, Showcase, Looking for a builder,
 // Discussions, Mine), and on the right the space's title, a search field and
@@ -7,7 +10,6 @@
 // squarer corners.
 
 import { useState } from "react";
-import Link from "next/link";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../lib/icons";
@@ -62,9 +64,9 @@ export function MobileChannelList({ space, active, onGo }) {
         <div className="mt-6 rounded-xl border border-dashed border-line/15 px-4 py-8 text-center">
           <p className="text-sm font-medium">{t("community.shell.mineGuestTitle")}</p>
           <p className="mt-1 text-xs text-ink-3">{t("community.shell.mineGuestBody")}</p>
-          <Link href={`/login?redirect=${encodeURIComponent("/community")}`} className="btn btn-primary btn-sm mt-4">
+          <GlassLink href={`/login?redirect=${encodeURIComponent("/community")}`} className="btn btn-primary btn-sm mt-4">
             {t("community.shell.signIn")}
-          </Link>
+          </GlassLink>
         </div>
       ) : (
         <>

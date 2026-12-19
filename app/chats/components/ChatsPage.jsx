@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import { useRequireAuth } from "../../../lib/auth/useRequireAuth";
@@ -773,7 +776,7 @@ export default function ChatsPage() {
                 >
                   {compact ? (
                     <div className="flex h-14 flex-shrink-0 items-center justify-center border-b border-line/[0.08]">
-                      <button
+                      <GlassButton
                         type="button"
                         onClick={() => setNewChatOpen(true)}
                         className="btn btn-ghost btn-icon"
@@ -781,12 +784,12 @@ export default function ChatsPage() {
                         aria-label={t("chat.newChat.title")}
                       >
                         <Icon name="newChat" size={19} />
-                      </button>
+                      </GlassButton>
                     </div>
                   ) : (
                     <div className="flex h-14 flex-shrink-0 items-center gap-2 px-4">
                       <h1 className="flex-1 text-base font-semibold">{t("nav.messages")}</h1>
-                      <button
+                      <GlassButton
                         type="button"
                         onClick={() => setNewChatOpen(true)}
                         className="btn btn-ghost btn-icon -mr-1.5"
@@ -794,7 +797,7 @@ export default function ChatsPage() {
                         aria-label={t("chat.newChat.title")}
                       >
                         <Icon name="newChat" size={19} />
-                      </button>
+                      </GlassButton>
                     </div>
                   )}
                   <ConversationList
@@ -881,10 +884,10 @@ export default function ChatsPage() {
                           cta: <span className="font-medium text-ink">{t("profile.contactBuilder")}</span>,
                         })}
                       </p>
-                      <button type="button" onClick={() => setNewChatOpen(true)} className="btn btn-secondary btn-sm mt-4">
+                      <GlassButton type="button" onClick={() => setNewChatOpen(true)} className="btn btn-secondary btn-sm mt-4">
                         <Icon name="newChat" size={15} />
                         {t("chat.newChat.title")}
-                      </button>
+                      </GlassButton>
                     </div>
                   )}
                 </section>

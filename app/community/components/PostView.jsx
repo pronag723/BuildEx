@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 // One Showcase post, opened in the channel column: the gallery (arrow keys
 // and thumbnails), the caption, the author with a link to their
 // profile if they are a builder, and the comments — which are forum replies,
@@ -138,8 +141,8 @@ function EditPost({ post, onCancel, onSave }) {
     <div className="space-y-3">
       <textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, POST_CAPTION_MAX))} rows={4} className="input h-auto resize-y py-2.5 leading-relaxed" />
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost btn-sm">{t("common.cancel")}</button>
-        <button
+        <GlassButton type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost btn-sm">{t("common.cancel")}</GlassButton>
+        <GlassButton
           type="button"
           disabled={busy || !caption.trim()}
           onClick={async () => {
@@ -150,7 +153,7 @@ function EditPost({ post, onCancel, onSave }) {
           className="btn btn-primary btn-sm"
         >
           {t("common.save")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -164,10 +167,10 @@ function EditReply({ initialBody, onCancel, onSave }) {
     <div className="space-y-2">
       <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, 5000))} rows={4} className="input h-auto resize-y py-2.5 leading-relaxed" />
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost btn-sm">{t("common.cancel")}</button>
-        <button type="button" disabled={busy || !body.trim()} onClick={async () => { setBusy(true); await onSave(body.trim()); setBusy(false); }} className="btn btn-primary btn-sm">
+        <GlassButton type="button" onClick={onCancel} disabled={busy} className="btn btn-ghost btn-sm">{t("common.cancel")}</GlassButton>
+        <GlassButton type="button" disabled={busy || !body.trim()} onClick={async () => { setBusy(true); await onSave(body.trim()); setBusy(false); }} className="btn btn-primary btn-sm">
           {t("common.save")}
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -244,7 +247,7 @@ export default function PostView({ postId, onBack, onLoaded }) {
         {backControl}
         <div className="rounded-xl border border-dashed border-line/15 px-6 py-14 text-center">
           <p className="text-sm font-medium">{t("community.post.missing")}</p>
-          <button type="button" onClick={onBack} className="btn btn-secondary btn-sm mt-4">{backLabel}</button>
+          <GlassButton type="button" onClick={onBack} className="btn btn-secondary btn-sm mt-4">{backLabel}</GlassButton>
         </div>
       </div>
     );
@@ -406,17 +409,17 @@ export default function PostView({ postId, onBack, onLoaded }) {
                 placeholder={t("community.post.commentPlaceholder")}
                 className="input h-auto max-h-48 min-h-[2.75rem] flex-1 resize-y py-2.5 leading-snug"
               />
-              <button type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 flex-shrink-0">
+              <GlassButton type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 flex-shrink-0">
                 {t("community.post.comment")}
-              </button>
+              </GlassButton>
             </div>
           </>
         ) : (
           <div className="flex items-center gap-3">
             <p className="flex-1 text-sm text-ink-2">{t("community.post.signInToComment")}</p>
-            <Link href={`/login?redirect=${encodeURIComponent(`/community?s=showcase&t=${post.id}`)}`} className="btn btn-primary btn-sm">
+            <GlassLink href={`/login?redirect=${encodeURIComponent(`/community?s=showcase&t=${post.id}`)}`} className="btn btn-primary btn-sm">
               {t("community.requests.signIn")}
-            </Link>
+            </GlassLink>
           </div>
         )}
       </div>

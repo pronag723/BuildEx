@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { serverMessage } from "../../../lib/i18n/serverText.mjs";
@@ -56,10 +59,10 @@ function TierForm({ initial, onSave, onCancel, saving }) {
       </div>
       {!daysOk && <p className="text-xs text-warn">{t("account.prices.daysOrder")}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={() => onSave(form)} disabled={!valid || saving} className="btn btn-primary btn-sm">
+        <GlassButton type="button" onClick={() => onSave(form)} disabled={!valid || saving} className="btn btn-primary btn-sm">
           {t("account.prices.save")}
-        </button>
-        <button type="button" onClick={onCancel} className="btn btn-ghost btn-sm">{t("common.cancel")}</button>
+        </GlassButton>
+        <GlassButton type="button" onClick={onCancel} className="btn btn-ghost btn-sm">{t("common.cancel")}</GlassButton>
       </div>
     </div>
   );
@@ -138,18 +141,18 @@ export default function PriceTiersEditor({ userId, onChange }) {
               </p>
             </div>
             <div className="flex flex-shrink-0 items-center gap-0.5">
-              <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveUp")}>
+              <GlassButton type="button" onClick={() => move(index, -1)} disabled={index === 0} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveUp")}>
                 <Icon name="chevronLeft" size={15} className="rotate-90" />
-              </button>
-              <button type="button" onClick={() => move(index, 1)} disabled={index === tiers.length - 1} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveDown")}>
+              </GlassButton>
+              <GlassButton type="button" onClick={() => move(index, 1)} disabled={index === tiers.length - 1} className="btn btn-ghost btn-icon btn-sm disabled:opacity-30" aria-label={t("account.works.moveDown")}>
                 <Icon name="chevronRight" size={15} className="rotate-90" />
-              </button>
-              <button type="button" onClick={() => setEditing(tier.id)} className="btn btn-ghost btn-icon btn-sm" aria-label={t("common.edit")}>
+              </GlassButton>
+              <GlassButton type="button" onClick={() => setEditing(tier.id)} className="btn btn-ghost btn-icon btn-sm" aria-label={t("common.edit")}>
                 <Icon name="pencil" size={15} />
-              </button>
-              <button type="button" onClick={() => remove(tier)} className="btn btn-ghost btn-icon btn-sm text-danger" aria-label={t("account.prices.delete")}>
+              </GlassButton>
+              <GlassButton type="button" onClick={() => remove(tier)} className="btn btn-ghost btn-icon btn-sm text-danger" aria-label={t("account.prices.delete")}>
                 <Icon name="trash" size={15} />
-              </button>
+              </GlassButton>
             </div>
           </div>
         )
@@ -158,10 +161,10 @@ export default function PriceTiersEditor({ userId, onChange }) {
         <TierForm initial={emptyForm} onSave={save} onCancel={() => setEditing(null)} saving={saving} />
       ) : (
         tiers.length < PRICE_TIERS_MAX && (
-          <button type="button" onClick={() => setEditing("new")} className="btn btn-secondary w-full">
+          <GlassButton type="button" onClick={() => setEditing("new")} className="btn btn-secondary w-full">
             <Icon name="plus" size={16} />
             {t("account.prices.add")}
-          </button>
+          </GlassButton>
         )
       )}
       <p className="text-xs text-ink-3">{t("account.prices.hint")}</p>

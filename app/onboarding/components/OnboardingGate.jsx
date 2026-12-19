@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassAnchor, GlassButton } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "../../../lib/supabase/client";
@@ -206,16 +209,16 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
         <h1 className="text-lg font-semibold">{t("onboarding.gate.errorTitle")}</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">{error}</p>
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-          <a href={withBase("/account")} className="btn btn-primary">
+          <GlassAnchor href={withBase("/account")} className="btn btn-primary">
             {t("onboarding.gate.backToAccount")}
-          </a>
-          <button
+          </GlassAnchor>
+          <GlassButton
             type="button"
             onClick={() => window.location.reload()}
             className="btn btn-secondary"
           >
             {t("common.tryAgain")}
-          </button>
+          </GlassButton>
         </div>
       </div>
     );

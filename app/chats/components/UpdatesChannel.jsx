@@ -1,7 +1,9 @@
 "use client";
 
+import { GlassAnchor, GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
+
+
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import SmartText from "../../../lib/ui/SmartText";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -41,14 +43,14 @@ export function AnnouncementCard({ post }) {
       {link && (
         <div className="mt-3">
           {internal ? (
-            <Link href={link} className="btn btn-secondary btn-sm">
+            <GlassLink href={link} className="btn btn-secondary btn-sm">
               {post.link_label || t("chat.updates.open")}
-            </Link>
+            </GlassLink>
           ) : (
-            <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+            <GlassAnchor href={link} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
               {post.link_label || t("chat.updates.open")}
               <Icon name="external" size={13} />
-            </a>
+            </GlassAnchor>
           )}
         </div>
       )}
@@ -83,14 +85,14 @@ export default function UpdatesChannel({ muted, onToggleMute, onBack, onRead }) 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-line/[0.08] px-3 sm:px-4">
-        <button
+        <GlassButton
           type="button"
           onClick={onBack}
           className="btn btn-ghost btn-icon -ml-1 lg:hidden"
           aria-label={t("chat.backToConversations")}
         >
           <Icon name="arrowLeft" size={19} />
-        </button>
+        </GlassButton>
         <UpdatesAvatar size={34} />
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm font-semibold leading-tight">

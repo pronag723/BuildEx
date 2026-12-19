@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../lib/ui/GlassAction";
+
+
 import { useTheme } from "../../lib/ui/useTheme";
 import { Icon } from "../../lib/icons";
 import { useT } from "../../lib/i18n/LanguageProvider";
@@ -12,7 +15,7 @@ export default function ThemeToggle() {
   const t = useT();
 
   return (
-    <button
+    <GlassButton
       type="button"
       onClick={toggleTheme}
       className="btn btn-ghost btn-icon"
@@ -20,6 +23,6 @@ export default function ThemeToggle() {
       title={t("common.toggleTheme")}
     >
       {theme && <Icon name={isLight ? "moon" : "sun"} size={17} />}
-    </button>
+    </GlassButton>
   );
 }

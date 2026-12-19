@@ -1,5 +1,8 @@
 "use client";
 
+import { GlassButton } from "../../../../../lib/ui/GlassAction";
+
+
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { publicAsset } from "../../../../home/utils";
 import { useT } from "../../../../../lib/i18n/LanguageProvider";
@@ -422,9 +425,9 @@ export default function WorksMosaic({
       </div>
 
       {!editable && remaining > 0 && (
-        <button type="button" onClick={onLoadMore} disabled={loadingMore} className="btn btn-secondary mt-5 w-full">
+        <GlassButton type="button" onClick={onLoadMore} disabled={loadingMore} className="btn btn-secondary mt-5 w-full">
           {loadingMore ? t("profile.works.loading") : t("profile.works.showMore", { count: remaining })}
-        </button>
+        </GlassButton>
       )}
     </div>
   );

@@ -2977,3 +2977,70 @@ a.social-link-row:hover {
     animation: none !important;
   }
 }
+
+/* Liquid Glass: preserve our theme tokens and button geometry. The upstream
+   canvas draws the lens when available; the CSS below is the first-paint,
+   disabled and no-WebGL fallback, not an imitation of the canvas shader. */
+:where(.bx-glass) {
+  position: relative;
+  isolation: isolate;
+}
+
+.btn.bx-glass, .btn:not([data-glass-host]) {
+  border-radius: 9999px;
+}
+
+.bx-glass:not([data-glass-ready]), .btn:not([data-glass-host]) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 0 rgb(0 0 0 / 0.09);
+}
+
+.bx-glass--clear.btn:not([data-glass-ready]),
+.btn-secondary:not([data-glass-host]), .btn-ghost:not([data-glass-host]) {
+  background: rgb(var(--surface) / 0.77);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* The lens reports its own tone independently of the page's theme. */
+.bx-glass--clear[data-glass-ready][data-glass-tone="dark"]:not([data-glass-keep-tone]) { color: #fff; }
+.bx-glass--clear[data-glass-ready][data-glass-tone="light"]:not([data-glass-keep-tone]) { color: #151515; }
+
+/* The glass spring already scales its host; don't compound the legacy press
+   transform. Keep the existing press feedback in browsers without WebGL2. */
+button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
+
+/* The quick filters live in an overflow-x scrolling strip: use a lightweight
+   CSS glass treatment here rather than clipping the WebGL lens and its shadow. */
+.tag-toggle, .filter-chip {
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgb(var(--line) / 0.07), transparent 70%), rgb(var(--surface) / 0.90);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.tag-toggle[aria-pressed="true"], .tag-toggle[aria-checked="true"],
+.filter-chip[aria-pressed="true"], .filter-chip[aria-checked="true"] {
+  background: linear-gradient(155deg, rgb(var(--accent) / 0.22), rgb(var(--accent) / 0.09));
+}
+@media (prefers-reduced-motion: reduce) {
+  .bx-glass, .tag-toggle, .filter-chip { transition: none; }
+  button.bx-glass:not(:disabled):active, .quick-filters .tag-toggle:not(:disabled):active { transform: none; }
+}
+
+/* Custom icon and choice controls use the same material cues without mounting
+   a WebGL surface on every card, list row, slider, thumbnail or text link.
+   Keep native layout, focus, selection states and hit targets. */
+:where(button:not([data-glass-host]):not([aria-hidden="true"]):not(.edit-zone):not(.mosaic-tile-body):not(.upload-tile):not(.carousel-progress-indicator):not([role="tab"]):not([role="switch"]):not([role="option"])) {
+  background-image: linear-gradient(155deg, rgb(var(--line) / 0.045), transparent 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10);
+}
+:where(button:not([data-glass-host]):not(:disabled):not([aria-disabled="true"]):not([aria-hidden="true"]):not(.edit-zone):not(.mosaic-tile-body):not(.upload-tile)) {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+@media (hover: hover) {
+  :where(button:not([data-glass-host]):not(:disabled):not([aria-disabled="true"]):not([aria-hidden="true"]):not(.edit-zone):not(.mosaic-tile-body):not(.upload-tile):not(.carousel-progress-indicator):not([role="tab"]):not([role="switch"]):not([role="option"]):hover) {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.10);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button:not([data-glass-host]), .btn, .tag-toggle, .filter-chip) { transition: none; }
+}
