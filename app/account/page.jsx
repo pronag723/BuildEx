@@ -7,6 +7,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRequireAuth } from "../../lib/auth/useRequireAuth";
 import { useScrollLock } from "../../lib/useScrollLock";
+import ChatWallpaperSettings from "./components/ChatWallpaperSettings";
 import { useAuth } from "../../lib/auth/AuthContext";
 import { getSupabaseClient } from "../../lib/supabase/client";
 import {
@@ -691,6 +692,7 @@ function AccountPageInner() {
               <SectionTabs section={section} setSection={selectSection} className="" />
             </div>
             <div className="section-enter mt-5 max-w-3xl space-y-4">
+              <ChatWallpaperSettings />
               <EmailNotificationsSection />
               <AccountActionsSection />
               {/* Works other builders credited this builder on. */}
@@ -728,6 +730,7 @@ function AccountPageInner() {
 
             {section === "danger" && (
               <div className="section-enter space-y-4">
+                <ChatWallpaperSettings />
                 <EmailNotificationsSection />
                 <AccountActionsSection />
               </div>

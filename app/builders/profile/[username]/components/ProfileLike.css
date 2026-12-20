@@ -1,0 +1,50 @@
+.profile-like {
+  --like-ease: cubic-bezier(.23, 1, .32, 1);
+  display: inline-flex;
+  flex: none;
+  pointer-events: none;
+}
+[aria-pressed="true"] > .profile-like { color: rgb(var(--heart)); }
+.profile-like svg { overflow: visible; }
+.profile-like-number { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .profile-like[data-motion="on"] svg { animation: like-beat 580ms var(--like-ease); }
+  .profile-like[data-motion="on"] .profile-heart {
+    stroke-dasharray: 1;
+    animation: like-draw 400ms var(--like-ease) both;
+  }
+  .profile-ray {
+    opacity: 0;
+    stroke-dasharray: 1;
+    animation: like-branch 380ms 150ms var(--like-ease) both;
+  }
+  .profile-like[data-motion="off"] svg { animation: like-fold 300ms var(--like-ease); }
+  .profile-like[data-motion="off"] .profile-heart { animation: like-empty 300ms var(--like-ease); }
+  .profile-like-number[data-motion] { animation: like-count 300ms cubic-bezier(.23,1,.32,1); }
+  .profile-like-number[data-motion="off"] { --start: -45%; }
+}
+@keyframes like-draw {
+  from { stroke-dashoffset: 1; fill-opacity: .12; }
+  65% { fill-opacity: .35; }
+  to { stroke-dashoffset: 0; fill-opacity: 1; }
+}
+@keyframes like-branch {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  35% { stroke-dashoffset: 0; opacity: 1; }
+  to { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes like-beat {
+  0%,100% { transform: scale(1); }
+  15% { transform: scale(.84); }
+  48% { transform: scale(1.24); }
+  76% { transform: scale(.97); }
+}
+@keyframes like-fold { 35% { transform: scale(.78); } }
+@keyframes like-empty {
+  from { fill: rgb(var(--heart)); fill-opacity: 1; stroke: rgb(var(--heart)); }
+  to { fill: rgb(var(--heart)); fill-opacity: 0; stroke: currentColor; }
+}
+@keyframes like-count {
+  from { transform: translateY(var(--start,45%)); opacity: .2; }
+  to { transform: translateY(0); opacity: 1; }
+}

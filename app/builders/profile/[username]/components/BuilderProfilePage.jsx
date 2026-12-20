@@ -20,6 +20,7 @@ import { WORKS_PAGE_SIZE, fetchPriceTiers, fetchWork, fetchWorks, fetchWorksCoun
 import { fetchBuilderStats, fetchMyLikes, recordWorkView, toggleWorkLike } from "../../../../../lib/works/engagement";
 import ProfileHeader from "./ProfileHeader";
 import ProfileTabs, { PROFILE_TABS } from "./ProfileTabs";
+import QuickLook from "../../../components/QuickLook";
 import WorksMosaic, { WorksMosaicSkeleton } from "./WorksMosaic";
 import PriceList from "./PriceList";
 import ReviewsPanel from "./ReviewsPanel";
@@ -442,6 +443,8 @@ export default function BuilderProfilePage({ builder }) {
                 className="pt-4 lg:pt-5"
               >
                 {tab === "works" && (
+                  <>
+                    {works.length > 0 && <div className="mb-4"><QuickLook builder={builder} works={works} total={worksTotal} /></div>}
                   <WorksMosaic
                     works={works}
                     total={worksTotal}
@@ -450,6 +453,7 @@ export default function BuilderProfilePage({ builder }) {
                     onOpen={openWork}
                     onLoadMore={loadMore}
                   />
+                  </>
                 )}
                 {tab === "prices" && <PriceList tiers={tiers} />}
                 {tab === "reviews" && (

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
+import SwipeRow from "./SwipeRow";
+import DeleteChatPrompt from "./DeleteChatPrompt";
 import { publicAsset } from "../../home/utils";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -98,18 +101,39 @@ export default function ConversationList({
   onOpenUpdates,
   onOpenSupport,
   onStartWith,
-  compact = false,
+  compact = false, onFolderChange,
 }) {
   const t = useT();
   const [query, setQuery] = useState("");
+  const [archive, setArchive] = useState(false);
+  const [drawer, setDrawer] = useState(null);
+  const [pending, setPending] = useState(null);
+  const [saving, setSaving] = useState(null);
+  const [fold, setFold] = useState(null);
+  const archived = conversations.filter(c => c.archived);
+  async function save(chat, action) {
+    if (saving) return;
+    setSaving(chat.conversation_id);
+    setDrawer(null);
+    try {
+      await onFolderChange(chat, action, () => {
+        setPending(null);
+        setFold(chat.conversation_id);
+      });
+    } finally {
+      setPending(null);
+      setFold(null);
+      setSaving(null);
+    }
+  }
   const q = query.trim().toLowerCase().replace(/^@/, "");
 
   const knownIds = useMemo(
     () => new Set((conversations || []).map((c) => c.other_id).filter(Boolean)),
     [conversations]
   );
-  const { people, searching } = usePeopleSearch(compact ? "" : query, knownIds);
-  const visible = useMemo(() => (conversations || []).filter((c) => matches(c, q)), [conversations, q]);
+  const { people, searching } = usePeopleSearch(compact || archive ? "" : query, knownIds);
+  const visible = useMemo(() => (conversations || []).filter((c) => Boolean(c.archived) === archive && matches(c, q)), [conversations, q, archive]);
 
   if (loading) {
     return (
@@ -249,7 +273,17 @@ export default function ConversationList({
       )}
 
       <div className="bx-scroll min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
-        {!q && pinned}
+        {pending && <DeleteChatPrompt chat={pending} busy={Boolean(saving)} close={() => setPending(null)} confirm={() => save(pending, "delete")} />}
+        {(archive || archived.length > 0) && (
+          <button type="button" aria-label={t(archive ? "chat.inbox" : "chat.archive")}
+            className="mb-1 flex w-full items-center gap-3 rounded-xl bg-raised px-3 py-3 text-sm font-medium"
+            onClick={() => { setArchive(!archive); setDrawer(null); setQuery(""); }}>
+            {archive ? <Icon name="arrowLeft" size={18} /> : <Archive size={18} />}
+            {!compact && t(archive ? "chat.inbox" : "chat.archive")}
+            {!archive && <span className="ml-auto text-xs">{archived.length}</span>}
+          </button>
+        )}
+        {!archive && !q && pinned}
 
         {visible.map((c) => {
           const active = c.conversation_id === activeKey;
@@ -285,8 +319,22 @@ export default function ConversationList({
           }
 
           return (
+            <SwipeRow key={c.conversation_id} label={name} toggleLabel={t("chat.actions", { name })}
+              open={drawer === c.conversation_id}
+              onOpenChange={open => setDrawer(open ? c.conversation_id : null)}
+              disabled={Boolean(saving)} collapsing={fold === c.conversation_id}
+              actionColor="#c8171e" drawerColor="#404453" rowColor="rgb(var(--surface))"
+              textColor="rgb(var(--ink))" radius={16} height={66} actionWidth={76}
+              actions={[
+                { id: "delete", label: t("chat.deleteChat"), icon: <Trash2 size={19} /> },
+                { id: archive ? "restore" : "archive", label: t(archive ? "chat.restore" : "chat.toArchive"),
+                  icon: archive ? <ArchiveRestore size={19} /> : <Archive size={19} /> }
+              ]}
+              onAction={({ id }) => {
+                if (id === "delete") setPending(c);
+                else save(c, id);
+              }}>
             <button
-              key={c.conversation_id}
               type="button"
               onClick={() => onSelect(c)}
               aria-current={active ? "true" : undefined}
@@ -312,10 +360,12 @@ export default function ConversationList({
                 </div>
               </div>
             </button>
+            </SwipeRow>
           );
         })}
 
-        {!compact && q && (
+        {archive && !visible.length && <p className="p-4 text-center text-sm text-ink-3">{t("chat.archiveEmpty")}</p>}
+        {!archive && !compact && q && (
           <>
             {people.length > 0 && (
               <>
@@ -338,7 +388,7 @@ export default function ConversationList({
           </>
         )}
 
-        {!q && visible.length === 0 && !compact && (
+        {!archive && !q && visible.length === 0 && !compact && (
           <div className="px-6 py-10 text-center">
             <p className="text-sm font-medium">{t("chat.noConversations")}</p>
             <p className="mx-auto mt-1 max-w-[240px] text-xs leading-relaxed text-ink-3">

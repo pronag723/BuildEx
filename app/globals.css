@@ -3044,3 +3044,48 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   :where(button:not([data-glass-host]), .btn, .tag-toggle, .filter-chip) { transition: none; }
 }
+
+/* Two circular wave fronts at the margins keep the portfolio grid quiet. */
+.bx-catalog-paper {
+  --ivory-trail: 255 220 181;
+  --red-trail: 255 81 56;
+  --paper-base: 17 17 17;
+  --orbit:clamp(195px, 30vw, 540px);
+  --step:clamp(18px, 2.4vw, 42px);
+  --warm:rgb(var(--ivory-trail) / .22);
+  --ruby:rgb(var(--red-trail) / .24);
+  background-color:rgb(var(--paper-base));
+  background-image:
+    linear-gradient(to bottom, rgb(var(--paper-base)), transparent 16%, transparent 76%, rgb(var(--paper-base))),
+    radial-gradient(circle closest-side,transparent 28%,rgb(var(--paper-base)) 98%),
+    repeating-radial-gradient(circle closest-side,transparent 0 calc(var(--step) - 1.5px),var(--warm) calc(var(--step) - .8px),transparent var(--step)),
+    radial-gradient(circle closest-side,transparent 28%,rgb(var(--paper-base)) 98%),
+    repeating-radial-gradient(circle closest-side,transparent 0 calc(var(--step) - 1.5px),var(--ruby) calc(var(--step) - .8px),transparent var(--step));
+  background-size:100% 100%, var(--diameter) var(--diameter),var(--diameter) var(--diameter),
+    var(--diameter) var(--diameter),var(--diameter) var(--diameter);
+  --diameter:calc(2 * var(--orbit));
+  --left-orbit:left calc(-1.16 * var(--orbit)) top 30%;
+  --right-orbit:right calc(-1.22 * var(--orbit)) top 69%;
+  background-position:center,var(--left-orbit),var(--left-orbit),var(--right-orbit),var(--right-orbit);
+  background-repeat:no-repeat;
+}
+/* Quiet continuation of the home page light trails, fixed to the edges. */
+:root.light .bx-catalog-paper {
+  --paper-base:var(--canvas);
+  --ivory-trail:135 104 73;
+  --red-trail:184 71 48;
+  --edge-intensity:.09;
+}
+
+.bx-thread-pane { container-type:inline-size; }
+.bx-chat-paper {
+  --chat-art:var(--chat-portrait);
+  background: #151515 var(--chat-art) center / cover no-repeat;
+}
+@container (min-width: 580px) {
+  .bx-chat-paper { --chat-art:var(--chat-landscape); }
+}
+:root.light .bx-chat-paper {
+  background-image:linear-gradient(rgb(var(--canvas) / .86),rgb(var(--canvas) / .86)),var(--chat-art);
+  background-blend-mode:normal,screen;
+}

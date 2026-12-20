@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import { useRequireAuth } from "../../../lib/auth/useRequireAuth";
 import { useAuth } from "../../../lib/auth/AuthContext";
+import { wallpaperStyle } from "../../../lib/chat/wallpapers";
 import { useUnread } from "../../../lib/chat/UnreadContext";
 import { Icon } from "../../../lib/icons";
 import Toast from "../../components/Toast";
@@ -14,6 +15,7 @@ import { withBase } from "../../home/utils";
 import CatalogNavbar from "../../builders/components/CatalogNavbar";
 import CatalogMobileMenu from "../../builders/components/CatalogMobileMenu";
 import {
+  changeChatFolder,
   fetchAnnouncementsSummary,
   fetchMessages,
   getOrCreateConversation,
@@ -741,6 +743,37 @@ export default function ChatsPage() {
     [conversations, meId, openConversation, openDraft]
   );
 
+  async function handleFolderChange(chat, action, collapse) {
+    const id = chat.conversation_id;
+    try {
+      const { error } = await changeChatFolder(chat, action);
+      if (error) {
+        showNotice(t(error.message === "CHAT_CHANGED" ? "chat.chatChanged" : "chat.folderFailed"));
+        return;
+      }
+      collapse();
+      if (activeConvIdRef.current === id) {
+        setActiveConvId(null);
+        setActiveKind(null);
+        setActivePeer(null);
+        setActiveConversationMeta(null);
+        setMessages([]);
+        setMobileView("list");
+        replaceUrl(null);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        await new Promise(resolve => setTimeout(resolve, 210));
+      }
+      setConversations(rows => action === "delete"
+        ? rows.filter(row => row.conversation_id !== id || row.last_message_at !== chat.last_message_at)
+        : rows.map(row => row.conversation_id === id ? { ...row, archived: action === "archive" } : row));
+      refreshUnread();
+      showNotice(t(action === "delete" ? "chat.deleted" : action === "archive" ? "chat.archived" : "chat.restored"));
+    } catch {
+      showNotice(t("chat.folderFailed"));
+    }
+  }
+
   const directConversations = conversations.filter((c) => !isSupportConversation(c));
   const supportRow = conversations.find(isSupportConversation) || null;
   const showThreadPane = activeKind === "support" || activeKind === "updates" || Boolean(activePeer);
@@ -759,6 +792,7 @@ export default function ChatsPage() {
         <div className="mx-auto max-w-6xl">
           <div
             ref={containerRef}
+            style={wallpaperStyle(user)}
             className="flex h-[calc(100dvh-var(--header-h))] min-h-[360px] overflow-hidden bg-surface sm:h-[calc(100dvh-var(--header-h)-2.5rem)] sm:min-h-[480px] sm:rounded-xl sm:border sm:border-line/[0.09] sm:shadow-card"
           >
             {!authReady ? (
@@ -802,6 +836,7 @@ export default function ChatsPage() {
                   )}
                   <ConversationList
                     conversations={directConversations}
+                    onFolderChange={handleFolderChange}
                     loading={convLoading}
                     activeKey={activeKey}
                     onSelect={handleSelect}
@@ -831,7 +866,7 @@ export default function ChatsPage() {
                 <section
                   className={`${
                     showThreadPane && mobileView === "thread" ? "flex" : "hidden"
-                  } lg:flex flex-1 flex-col min-w-0 min-h-0`}
+                  } bx-thread-pane lg:flex flex-1 flex-col min-w-0 min-h-0`}
                 >
                   {activeKind === "updates" ? (
                     <UpdatesChannel
@@ -876,7 +911,7 @@ export default function ChatsPage() {
                       onSendPreview={activeKind === "direct" ? handleSendPreview : undefined}
                     />
                   ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
+                    <div className="bx-chat-paper flex-1 flex flex-col items-center justify-center text-center px-6">
                       <Icon name="chat" size={28} strokeWidth={1.5} className="mb-3 text-ink-3" />
                       <h2 className="text-base font-semibold">{t("chat.selectTitle")}</h2>
                       <p className="mt-1 max-w-xs text-sm leading-relaxed text-ink-2">

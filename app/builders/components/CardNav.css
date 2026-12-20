@@ -1,0 +1,67 @@
+.cn-toggle {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  gap:10px; height:40px; min-width:40px; padding:0 12px; border-radius:14px;
+  background:color-mix(in srgb,currentColor 8%,transparent);
+  font-size:14px; font-weight:600; transition:background .2s;
+}
+.cn-toggle:hover,.cn-toggle[aria-expanded=true] {background:color-mix(in srgb,currentColor 15%,transparent)}
+.cn-lines {width:18px;display:grid;gap:5px}
+.cn-lines::before,.cn-lines::after {content:"";height:2px;background:currentColor;border-radius:4px;transition:transform .35s}
+[aria-expanded=true] .cn-lines::before {transform:translateY(3.5px) rotate(45deg)}
+[aria-expanded=true] .cn-lines::after {transform:translateY(-3.5px) rotate(-45deg)}
+.cn-words {display:grid;height:20px;line-height:20px;overflow:hidden}
+.cn-words span {grid-area:1/1;transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.cn-words span:last-child {transform:translateY(100%)}
+[aria-expanded=true] .cn-words span:first-child {transform:translateY(-100%)}
+[aria-expanded=true] .cn-words span:last-child {transform:none}
+.cn-dot {position:absolute;right:2px;top:2px;width:8px;height:8px;background:#ff525c;border-radius:50%}
+.cn-layer {
+  position:fixed;inset:var(--header-h) 0 0;z-index:70;
+  visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s,visibility .24s;
+}
+.cn-layer[aria-hidden=false] {visibility:visible;opacity:1;pointer-events:auto}
+.cn-backdrop {position:absolute;inset:0;background:#09081052;backdrop-filter:blur(3px)}
+.cn-panel {
+  position:relative;width:min(960px,calc(100% - 24px));margin:8px auto 0;
+  max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;
+  padding:8px;border-radius:22px;background:rgb(var(--canvas) / .86);color:rgb(var(--ink));
+  backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px rgb(var(--line) / .12),0 24px 48px -20px #0009;
+  transform-origin:top;transform:scaleY(.88) translateY(-10px);
+  transition:transform .24s ease;
+}
+.cn-layer[aria-hidden=false] .cn-panel {transform:none;transition:transform .52s cubic-bezier(.22,1.22,.36,1)}
+.cn-cards {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.cn-card {
+  --tone:#9881ff;position:relative;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:space-between;gap:18px;padding:18px;min-height:176px;border-radius:15px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 21%,rgb(var(--canvas))),rgb(var(--ink) / .045));
+  box-shadow:inset 0 0 0 1px rgb(var(--line) / .1),inset 0 1px #ffffff18;
+  font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;
+  opacity:0;transform:translateY(26px) scale(.97);transition:opacity .16s,transform .22s,box-shadow .2s;
+}
+.cn-card[data-section=community] {--tone:#35c6a9}
+.cn-card[data-section=messages] {--tone:#599bff}
+.cn-card[data-section=about] {--tone:#eeac55}
+.cn-card[data-section=becomeBuilder] {--tone:#f07999}
+.cn-layer[aria-hidden=false] .cn-card {
+  opacity:1;transform:none;transition:transform .56s cubic-bezier(.22,1.12,.36,1) calc(var(--order)*120ms),
+  opacity .32s ease calc(var(--order)*120ms),box-shadow .2s;
+}
+.cn-card:is(:hover,:focus-visible,[aria-current]) {box-shadow:inset 0 0 0 1.5px var(--tone),inset 0 0 40px color-mix(in srgb,var(--tone) 14%,transparent)}
+.cn-glyph {position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgb(var(--canvas) / .55)}
+.cn-arrow {position:absolute;top:19px;right:16px;width:19px;height:19px;overflow:hidden}
+.cn-arrow svg {position:absolute;transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.cn-arrow svg:last-child {transform:translate(-100%,100%)}
+.cn-card:is(:hover,:focus-visible) .cn-arrow svg:first-child {transform:translate(100%,-100%)}
+.cn-card:is(:hover,:focus-visible) .cn-arrow svg:last-child {transform:none}
+@media(max-width:900px) {
+  .cn-words {display:none}
+  .cn-toggle {padding:0}
+  .cn-cards {grid-auto-flow:row}
+  .cn-card {flex-direction:row;align-items:center;justify-content:start;padding:12px 44px 12px 12px;min-height:76px;gap:14px}
+  .cn-arrow {top:calc(50% - 10px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cn-layer,.cn-layer *,.cn-toggle *,.cn-lines::before,.cn-lines::after {transition:none!important}
+}

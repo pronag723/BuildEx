@@ -103,7 +103,7 @@ export default function UpdatesChannel({ muted, onToggleMute, onBack, onRead }) 
         </div>
       </div>
 
-      <div ref={scrollRef} className="bx-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-5">
+      <div ref={scrollRef} className="bx-scroll bx-chat-paper min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-5">
         {posts === null ? (
           <div className="flex h-full items-center justify-center">
             <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />

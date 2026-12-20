@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { GlassButton, GlassLink } from "../../../../../lib/ui/GlassAction";
 
 import Avatar from "../../../../../lib/ui/Avatar";
@@ -14,10 +15,23 @@ import { experienceLabel, presenceLabel } from "./profileText";
 // One counter in the Instagram-style row: the number over its label. The label
 // is pluralised by the count but carries no number of its own.
 function Counter({ value, labelKey, className = "" }) {
+  const number = useRef(null);
+  const previous = useRef(value);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = value;
+    if (labelKey !== "profile.stats.likes" || before === value ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = number.current.animate?.([
+      { transform: `translateY(${value > before ? 35 : -35}%)`, opacity: .3, color: "rgb(var(--heart))" },
+      { transform: "translateY(0)", opacity: 1 }
+    ], { duration: 300, easing: "cubic-bezier(.23,1,.32,1)" });
+    return () => animation?.cancel();
+  }, [value, labelKey]);
   const t = useT();
   return (
     <div className={`flex flex-col items-center gap-0.5 lg:flex-row lg:items-baseline lg:gap-1.5 ${className}`}>
-      <span className="font-mark text-[1.2rem] font-bold leading-none text-ink lg:text-[1.125rem]">
+      <span ref={number} className="font-mark text-[1.2rem] font-bold leading-none text-ink lg:text-[1.125rem]">
         {formatCount(value, t.lang)}
       </span>
       <span className="text-xs text-ink-2 lg:text-[14.5px]">{t(labelKey, { count: value })}</span>

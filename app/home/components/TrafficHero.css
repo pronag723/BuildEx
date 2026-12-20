@@ -1,0 +1,59 @@
+.traffic-hero {
+  position:relative; isolation:isolate; overflow:hidden; background:#030303; color:#fafafa;
+  margin-top:calc(-1 * var(--header-h)); padding-top:var(--header-h);
+}
+.traffic-layout {
+  margin:auto; max-width:80rem; position:relative; padding:0 2rem;
+  min-height:clamp(480px,59svh,680px); display:flex; align-items:center; justify-content:space-between;
+}
+.traffic-art {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.traffic-art>g {filter:drop-shadow(0 0 5px #ff9a6755)}
+.traffic-car {animation:traffic-drive var(--duration) linear var(--offset) infinite}
+.traffic-car.away {animation-direction:reverse}
+@keyframes traffic-drive { to { stroke-dashoffset:-100 } }
+.traffic-copy {max-width:52%;padding:50px 0 72px}
+.traffic-copy h1 {font-size:clamp(44px,4.7vw,72px);line-height:1.04;font-weight:600;letter-spacing:-.055em;text-wrap:balance}
+.traffic-copy p {margin:22px 0 30px;max-width:380px;color:#b1b1b5;font-size:16px;line-height:1.6}
+.traffic-links {display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.traffic-links a {display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:600}
+.traffic-links a:first-child {padding:0 24px;border-radius:99px;background:#fafafa;color:#111;transition:background .2s}
+.traffic-links a:first-child:hover {background:rgb(var(--accent))}
+.traffic-links a:hover svg {transform:translate(2px,-2px)}
+.traffic-dial {position:relative;width:min(30%,350px);margin-top:11%;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000}
+.traffic-dial label {display:flex;justify-content:space-between;color:#bfbfc4;font-size:14px}
+.traffic-dial b {color:white}
+.traffic-dial input {appearance:none;position:absolute;left:0;top:24px;width:100%;height:30px;background:transparent;cursor:ew-resize;z-index:2}
+.traffic-dial input::-webkit-slider-thumb {appearance:none;width:3px;height:21px;background:#ff392e;box-shadow:0 0 9px #ff402755}
+.traffic-dial input::-moz-range-thumb {border:0;width:3px;height:21px;background:#ff392e}
+.traffic-scale {display:flex;justify-content:space-between;margin-top:8px;position:relative}
+.traffic-scale::before {content:"";position:absolute;top:6px;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#ffffff59 0 1px, transparent 1px 5%)}
+.traffic-scale button {position:relative;font-size:12px;color:#aaa;width:40px;margin:0 -20px;padding:24px 0 10px;text-align:center}
+.traffic-scale button::before {content:"";position:absolute;top:2px;left:50%;height:16px;width:1px;background:#898989}
+.traffic-scale button:is(:hover,[aria-pressed=true]) {color:white}
+.traffic-scale button[aria-pressed=true]::before {background:#ff392e}
+:root.light .catalog-root:has(.traffic-hero) .site-header[data-over-scene] {
+  --ink:245 245 245; --ink-2:214 214 214; --ink-3:180 180 180; --line:255 255 255; --surface:28 28 28; --raised:45 45 45;
+}
+:root.light .catalog-root:has(.traffic-hero) .site-header[data-over-scene="scrolled"] {background:rgb(5 5 5 / .72)}
+@media(max-width:800px){
+  .traffic-layout {flex-direction:column;align-items:start;min-height:545px;padding:0 24px 20px}
+  .traffic-copy {max-width:100%;padding:46px 0 130px}
+  .traffic-copy h1 {font-size:clamp(33px,8vw,52px)}
+  .traffic-copy p {font-size:15px;margin:16px 0 22px}
+  .traffic-links {gap:6px 16px}
+  .traffic-links a {font-size:13px}
+  .traffic-links a:first-child {padding:0 16px}
+  .traffic-art {top:27%;height:76%;left:-60%;width:180%;mask-image:linear-gradient(transparent 20%,#000 47%,#000 62%,#0003 75%,#0001 96%)}
+  .traffic-dial {width:min(94%,400px);align-self:center;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.traffic-car {animation-play-state:paused}}
+
+@media(min-width:801px) {
+  .traffic-art {mask-image:linear-gradient(180deg,transparent 31%,#0001 40%,#0008 53%,black 78%)}
+  .traffic-dial::before {
+    content:""; position:absolute; inset:-45px -35px; pointer-events:none; z-index:-1;
+    background:radial-gradient(ellipse at 38% 50%,#030303f5 0%,#030303bb 39%,transparent 71%);
+  }
+}
+.traffic-car {transition:stroke-dasharray .42s ease-out}
+@media(prefers-reduced-motion:reduce){.traffic-car {transition:none}}

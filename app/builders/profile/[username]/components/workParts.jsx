@@ -8,7 +8,8 @@ import { useT } from "../../../../../lib/i18n/LanguageProvider";
 import { daysRange, formatCount, formatPrice } from "../../../../../lib/works/format.mjs";
 import { Icon } from "../../../../../lib/icons";
 import Avatar from "../../../../../lib/ui/Avatar";
-import BurstIcon, { useBurst } from "../../../../../lib/ui/BurstIcon";
+import "./ProfileLike.css";
+import { useBurst } from "../../../../../lib/ui/BurstIcon";
 import { publicAsset } from "../../../../home/utils";
 
 const profileHref = (username) => `/builders/profile?u=${encodeURIComponent(username)}`;
@@ -96,10 +97,11 @@ export function discussLabel(tier, t) {
 export function LikeButton({ like, onToggle, className = "", size = 18, showCount = true }) {
   const t = useT();
   const { fx, play, end } = useBurst();
+  const motion = fx?.kind === (like.liked ? "on" : "off") ? fx.kind : undefined;
   // `onToggle` returns false when it refused (signed out, own work): no pop.
   const onClick = () => {
     const kind = like.liked ? "off" : "on";
-    if (onToggle() !== false) play(kind);
+    if (onToggle() !== false && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) play(kind);
   };
   return (
     <button
@@ -109,10 +111,21 @@ export function LikeButton({ like, onToggle, className = "", size = 18, showCoun
       aria-label={like.liked ? t("profile.viewer.unlike") : t("profile.viewer.like")}
       className={className}
     >
-      <BurstIcon name="heart" on={like.liked} fx={fx} onBurstEnd={end} size={size} />
+      <span className="profile-like" key={fx?.id ?? 0} data-motion={motion} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+          onAnimationEnd={event => { if (event.target === event.currentTarget) end(); }}>
+          <path className="profile-heart" pathLength="1" fill={like.liked ? "currentColor" : "none"}
+            d="M12 21C10 19 2 14 2 8.5A5.5 5.5 0 0 1 12 5.3A5.5 5.5 0 0 1 22 8.5C22 14 14 19 12 21Z" />
+          {motion === "on" && [0, 60, 120, 180, 240, 300].map(angle => (
+            <path key={angle} className="profile-ray" transform={`rotate(${angle} 12 12)`}
+              pathLength="1" strokeWidth="1.6" d="M12 0V-2Q12 -5 15 -6" />
+          ))}
+        </svg>
+      </span>
       {showCount && (
         <span className="tabular-nums">
-          <span key={like.likes} className={fx ? "count-tick" : ""}>
+          <span key={like.likes} className="profile-like-number" data-motion={motion}>
             {formatCount(like.likes, t.lang)}
           </span>
         </span>

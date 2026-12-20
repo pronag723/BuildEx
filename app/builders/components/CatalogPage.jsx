@@ -19,6 +19,7 @@ import { useScrollLock } from "../../../lib/useScrollLock";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../lib/icons";
 
+import HeroSection from "../../home/components/HeroSection";
 import CatalogNavbar from "./CatalogNavbar";
 import CatalogMobileMenu from "./CatalogMobileMenu";
 import CatalogSearch from "./CatalogSearch";
@@ -257,18 +258,20 @@ export default function CatalogPage() {
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="catalog-root">
-      <CatalogNavbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+      <CatalogNavbar overScene="hero" mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
       <CatalogMobileMenu mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
 
       <main>
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-6 sm:pb-24 sm:pt-10 lg:px-8">
+        <HeroSection catalog />
+        <div className="bx-catalog-paper">
+        <div id="builders" className="scroll-mt-[var(--header-h)] mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-6 sm:pb-24 sm:pt-10 lg:px-8">
           {/* ── Page header ─────────────────────────────────────────────── */}
-          <header className="mb-5 sm:mb-7">
-            <h1 className="feed-title">
+          <header className="sr-only">
+            <h2 className="feed-title">
               {t.rich("catalog.heading", {
                 accent: <span className="accent-word">{t("catalog.headingAccent")}</span>,
               })}
-            </h1>
+            </h2>
           </header>
 
           {/* ── Search + filters ────────────────────────────────────────── */}
@@ -373,6 +376,7 @@ export default function CatalogPage() {
               onLoadMore={() => setPageCount((p) => p + 1)}
             />
           )}
+        </div>
         </div>
       </main>
 

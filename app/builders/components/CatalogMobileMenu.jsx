@@ -10,9 +10,11 @@ import { useIsBuilder } from "../../../lib/auth/useIsBuilder";
 import { useUnread } from "../../../lib/chat/UnreadContext";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// The navigation below `lg`: a floating frosted-glass panel that drops from
-// under the header (which stays visible, with its menu button turned into a
-// close button). The page behind it is dimmed and blurred.
+import { useEffect } from "react";
+import { Icon } from "../../../lib/icons";
+import { ArrowUpRight } from "lucide-react";
+
+const icons = { builders: "grid", community: "users", messages: "chat", about: "book", becomeBuilder: "hammer" };
 export default function CatalogMobileMenu({ mobileMenuOpen, setMobileMenuOpen }) {
   const pathname = usePathname();
   const aboutSection = useActiveAboutSection();
@@ -23,42 +25,47 @@ export default function CatalogMobileMenu({ mobileMenuOpen, setMobileMenuOpen })
   const t = useT();
   const close = () => setMobileMenuOpen(false);
 
-  return (
-    <div
-      id="mobile-menu"
-      className={`mobile-menu fixed inset-x-0 bottom-0 top-[var(--header-h)] z-[70] lg:hidden ${
-        mobileMenuOpen ? "open" : ""
-      }`}
-      aria-hidden={!mobileMenuOpen}
-    >
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={close} />
-      <div className="mobile-menu-panel glass-panel relative mx-3 mt-2 max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl p-2.5">
-        <nav aria-label={t("common.mainNav")} className="flex flex-col gap-0.5">
-          {navItems.map((item) => {
-            const active = isNavActive(pathname, item.path, aboutSection);
-            return (
-              <Link
-                key={item.key}
-                href={item.path}
-                onClick={close}
-                tabIndex={mobileMenuOpen ? 0 : -1}
-                aria-current={active ? "page" : undefined}
-                className="glass-row justify-between"
-              >
-                <span className="flex items-center gap-2.5">
-                  {active && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
-                  {t(`nav.${item.key}`)}
-                </span>
-                {item.path === "/chats" && hasUnread && (
-                  <span className="h-2 w-2 rounded-full bg-red-500" aria-label={t("common.unreadMessages")} />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const escape = event => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setMobileMenuOpen(false);
+      document.getElementById("card-nav-toggle")?.focus();
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [mobileMenuOpen, setMobileMenuOpen]);
 
+  return (
+    <div id="mobile-menu" className="cn-layer" inert={!mobileMenuOpen} aria-hidden={!mobileMenuOpen}>
+      <div className="cn-backdrop" onClick={close} />
+      <div className="cn-panel">
+        <nav aria-label={t("common.mainNav")} className="cn-cards">
+          {navItems.map((item, index) => (
+            <Link
+              key={item.key}
+              href={item.path}
+              onClick={close}
+              aria-current={isNavActive(pathname, item.path, aboutSection) ? "page" : undefined}
+              className="cn-card"
+              data-section={item.key}
+              style={{ "--order": index }}
+            >
+              <span className="cn-glyph">
+                <Icon name={icons[item.key]} size={23} />
+                {item.key === "messages" && hasUnread && (
+                  <span className="cn-dot" aria-label={t("common.unreadMessages")} />
+                )}
+              </span>
+              <span>{t(`nav.${item.key}`)}</span>
+              <span className="cn-arrow" aria-hidden="true">
+                <ArrowUpRight size={19} /><ArrowUpRight size={19} />
+              </span>
+            </Link>
+          ))}
+        </nav>
         {status === "authenticated" && (
-          <div className="mt-2 flex flex-col gap-0.5 border-t border-line/10 pt-2">
+          <div className="mt-2 flex flex-col gap-0.5 border-t border-line/10 pt-2 lg:hidden">
             <AuthMobileControls onAfter={close} />
           </div>
         )}

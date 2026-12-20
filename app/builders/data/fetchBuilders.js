@@ -71,8 +71,8 @@ function mapPortfolio(rows, works) {
         String(a.created_at).localeCompare(String(b.created_at))
     )
     .map((w) => {
-      const url = rewriteStorageUrl(w.photos.slice().sort(byPosition)[0].url);
-      return { id: w.id, title: w.title || "Build", thumbnail: url, images: [url] };
+      const images = w.photos.slice().sort(byPosition).map((photo) => rewriteStorageUrl(photo.url));
+      return { id: w.id, title: w.title || "Build", thumbnail: images[0], images };
     });
   if (covers.length > 0) return covers;
 

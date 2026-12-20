@@ -1,65 +1,83 @@
 "use client";
 
-import { GlassLink } from "../../../lib/ui/GlassAction";
-
-import { Icon } from "../../../lib/icons";
+import { useId, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useT } from "../../../lib/i18n/LanguageProvider";
-import { publicAsset } from "../utils";
+import "./TrafficHero.css";
 
-// The castle behind the hero, by night or by day with the theme. Toggling the
-// theme plays the change of time of day (all CSS — see "The scene" in
-// globals.css). The sun and moon are cut out of the pictures so they can set
-// and rise, and the sky mask keeps them behind the forest and the towers.
-function HeroScene() {
-  const skyMask = `url(${publicAsset("/backgrounds/castle-sky-mask.png")})`;
+const speeds = ["1/15", "1/4", "1", "4", "15", "30"];
+const lengths = [2, 6, 18, 46, 75, 100];
+
+// Each lane approaches the same bend. Paired headlights travel toward the viewer.
+function Traffic({ speed }) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <div className="hero-scene" aria-hidden="true">
-      <div className="scene-stage">
-        <img className="scene-night" src={publicAsset("/backgrounds/castle-night.webp")} alt="" decoding="async" />
-        <div className="scene-glow" />
-        <img className="scene-day" src={publicAsset("/backgrounds/castle-day.webp")} alt="" decoding="async" />
-        <div className="scene-sky" style={{ maskImage: skyMask, WebkitMaskImage: skyMask }}>
-          <div className="scene-orbit scene-orbit-moon">
-            <div className="scene-rise">
-              <img className="scene-moon" src={publicAsset("/backgrounds/castle-moon.png")} alt="" />
-            </div>
-          </div>
-          <div className="scene-orbit scene-orbit-sun">
-            <div className="scene-rise">
-              <img className="scene-sun" src={publicAsset("/backgrounds/castle-sun.png")} alt="" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="scene-shade scene-shade-night" />
-      <div className="scene-shade scene-shade-day" />
-    </div>
+    <svg className="traffic-art" aria-hidden="true" viewBox="0 0 1240 570" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id={uid} x1="0" x2="0.35" y1="0" y2="1">
+          <stop stopColor="white" stopOpacity="0" />
+          <stop offset=".22" stopColor="white" stopOpacity=".45" />
+          <stop offset="1" stopColor="white" />
+        </linearGradient>
+        <mask id={uid+"-fade"}><rect width="1240" height="570" fill={`url(#${uid})`} /></mask>
+      </defs>
+      <g mask={`url(#${uid}-fade)`}>
+        {Array.from({ length: 12 }, (_, i) => {
+          const red = i >= 6;
+          const lane = i % 6;
+          const x = red ? 865 + lane * 40 : 294 + lane * 91 - lane * lane * 4;
+          const bend = red ? 805 + lane * 12 : 671 + lane * 21;
+          const y = 221 + i * 4;
+          const d = `M300 ${y - 58} C395 ${y + 61} 560 ${y - 25} ${bend} ${y + 44} C${bend + 92} ${y + 102} ${(bend+x)/2 + 55} 422 ${x} 615`;
+          return (
+            <g key={i} stroke={red ? "#ff4431" : "#ffdaac"} fill="none" strokeLinecap="round"
+              style={{ "--duration": (6 + (i*7%5)*.8)+"s", "--offset": (-i*1.73)+"s" }}>
+              <path d={d} strokeWidth="14" opacity={.018 + speed*.009} />
+              <path d={d} strokeWidth="5" opacity={.03 + speed*.022} />
+              <path d={d} strokeWidth="1.4" opacity={.13 + speed*.095} />
+              <g className={red ? "traffic-car away" : "traffic-car"} strokeDasharray={`${lengths[speed]} ${100-lengths[speed]}`}>
+                <path d={d} pathLength="100" strokeWidth="6" opacity=".21" />
+                <path d={d} pathLength="100" strokeWidth="1.65" stroke={red ? "#ff7159" : "#fff3da"} />
+              </g>
+            </g>
+          );
+        })}
+      </g>
+    </svg>
   );
 }
 
-export default function HeroSection() {
+export default function HeroSection({ catalog = false }) {
   const t = useT();
-
+  const [speed, setSpeed] = useState(3);
+  const target = catalog ? "#builders" : "/#builders";
+  const seconds = t.lang === "ru" ? "с" : "s";
+  const value = speeds[speed] + " " + seconds;
   return (
-    <section id="hero" className="hero on-scene">
-      <HeroScene />
-      <div className="hero-copy relative z-[1] mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h1 className="hero-title">
-          <span>{t("about.hero.titleLine1")}</span>
-          <span>{t("about.hero.titleLine2")}</span>
-          <span className="accent-word">{t("about.hero.titleAccent")}</span>
-        </h1>
-        <div className="hero-actions">
-          <GlassLink material="clear" tint={0.45} blur={6} href="/" className="btn btn-outline btn-lg">
-            <Icon name="arrowRight" size={18} strokeWidth={2} />
-            {t("about.browseBuilders")}
-          </GlassLink>
+    <section id="hero" className="traffic-hero on-scene">
+      <Traffic speed={speed} />
+      <div className="traffic-layout">
+        <div className="traffic-copy">
+          <h1 className="font-mark">{t("about.hero.titleLine1")} {t("about.hero.titleLine2")}<br />{t("about.hero.titleAccent")}</h1>
+          <p>{t("about.hero.caption")}</p>
+          <div className="traffic-links">
+            <Link href={target}>{t("about.browseBuilders")}</Link>
+            <Link href={catalog ? "/about" : "#how-it-works"}>{t("about.how.heading")} <ArrowUpRight size={16} /></Link>
+          </div>
+        </div>
+        <div className="traffic-dial">
+          <label><span>{t("about.hero.shutter")}</span><b>{value}</b>
+            <input type="range" min="0" max="5" value={speed} aria-valuetext={value}
+              aria-label={t("about.hero.shutter")} onChange={e => setSpeed(Number(e.target.value))} />
+          </label>
+          <div className="traffic-scale">
+            {speeds.map((item, index) => (
+              <button type="button" key={item} aria-pressed={index === speed} onClick={() => setSpeed(index)}>{item}</button>
+            ))}
+          </div>
         </div>
       </div>
-
-      <a href="#how-it-works" className="hero-next" aria-label={t("about.hero.scrollAria")}>
-        <Icon name="chevronDown" size={20} strokeWidth={2} />
-      </a>
     </section>
   );
 }

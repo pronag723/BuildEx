@@ -15,7 +15,7 @@
 // the address when the viewer landed here directly.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -23,6 +23,7 @@ import { withBase } from "../../home/utils";
 import CatalogNavbar from "../../builders/components/CatalogNavbar";
 import CatalogMobileMenu from "../../builders/components/CatalogMobileMenu";
 import { CHANNELS, DEFAULT_CHANNEL, channelForKind, channelHref, hasTopics, readLocation, useIsDesktop, useMediaQuery } from "./channels";
+import { animateIcons } from './iconPop.mjs';
 import CommunitySidebar from "./CommunitySidebar";
 import MobileRail from "./MobileRail";
 import ChannelHeader from "./ChannelHeader";
@@ -176,6 +177,9 @@ export default function CommunityPage() {
     if (!start || !p || desktop) return;
     if (p.clientX - start.x > SWIPE && Math.abs(p.clientY - start.y) < 60) goBack();
   };
+
+  // Include community dialogs rendered via portals. Stop observing on route exit.
+  useLayoutEffect(() => animateIcons(), []);
 
   const channel = loc.channel || (desktop ? DEFAULT_CHANNEL : null);
   const topic = loc.topic;

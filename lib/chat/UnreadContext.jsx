@@ -50,7 +50,7 @@ export function UnreadProvider({ children }) {
     () =>
       (conversations || []).reduce(
         (sum, c) =>
-          c.conversation_id === activeConvId || c.is_muted
+          c.conversation_id === activeConvId || c.archived || c.is_muted
             ? sum
             : sum + (Number(c.unread_count) || 0),
         0

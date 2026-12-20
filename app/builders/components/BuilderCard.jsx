@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import QuickLook from "./QuickLook";
 import Link from "next/link";
 import { publicAsset } from "../../home/utils";
 import { useFavorites } from "../../../lib/favorites/FavoritesContext";
@@ -61,15 +62,14 @@ export default function BuilderCard({ builder }) {
     "flex items-center justify-center rounded-lg bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70";
 
   return (
-    <Link
-      href={`/builders/profile?u=${encodeURIComponent(builder.username)}`}
-      className="builder-card card group flex flex-col overflow-hidden"
+    <article
+      className="builder-card relative card group flex flex-col overflow-hidden"
     >
+      <Link aria-label={builder.display_name} className="absolute inset-0 z-[1]" href={`/builders/profile?u=${encodeURIComponent(builder.username)}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
       {/* ── Portfolio strip ─────────────────────────────────────────────── */}
       <div
         className="group/media card-carousel relative aspect-[4/3] flex-shrink-0 overflow-hidden bg-raised"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+
       >
         {count === 0 ? (
           <div className="block-grid flex h-full w-full items-center justify-center px-2 text-center text-xs text-ink-3">
@@ -193,6 +193,8 @@ export default function BuilderCard({ builder }) {
           </div>
         </div>
 
+        {buildCount > 0 && <QuickLook builder={builder} works={builder.portfolio} />}
+
         {experience && (
           <p className="flex items-center gap-1.5 truncate text-xs text-ink-3">
             <Icon name="briefcase" size={13} className="flex-shrink-0" />
@@ -209,6 +211,6 @@ export default function BuilderCard({ builder }) {
           </div>
         )}
       </div>
-    </Link>
+    </article>
   );
 }
