@@ -1,5 +1,6 @@
 "use client";
 
+import BrandName from "./BrandName";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useT } from "../../lib/i18n/LanguageProvider";
@@ -16,7 +17,7 @@ import { useSlidingIndicator } from "../../lib/ui/useSlidingIndicator";
 export function Wordmark({ className = "" }) {
   return (
     <span className={`wordmark ${className}`}>
-      build<span className="text-accent">ex</span>
+      <BrandName />
     </span>
   );
 }

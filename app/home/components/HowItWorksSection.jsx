@@ -16,7 +16,7 @@ export default function HowItWorksSection() {
         <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-10">
           {steps.map((step, i) => (
             <li key={step.key} className="border-t border-line/15 pt-5">
-              <span className="font-mark text-sm font-semibold tabular-nums text-accent-ink">
+              <span className="font-mark text-sm font-semibold tabular-nums text-ink">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-3 text-base font-semibold">{t(`about.how.steps.${step.key}.title`)}</h3>

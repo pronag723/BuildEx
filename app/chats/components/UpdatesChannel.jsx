@@ -1,5 +1,6 @@
 "use client";
 
+import JumpToLatest from "./JumpToLatest";
 import { GlassAnchor, GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
@@ -27,7 +28,7 @@ export function AnnouncementCard({ post }) {
   const link = (post.link_url || "").trim();
   const internal = link.startsWith("/");
   return (
-    <article className="card max-w-xl p-4">
+    <article className="card bx-announcement max-w-xl p-4">
       {isEvent && (
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="tag">{t("chat.updates.event")}</span>
@@ -97,13 +98,14 @@ export default function UpdatesChannel({ muted, onToggleMute, onBack, onRead }) 
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm font-semibold leading-tight">
             <span className="truncate">{t("chat.updates.name")}</span>
-            <Icon name="verified" size={14} className="flex-shrink-0 text-ink-2" />
+            <Icon name="verified" size={14} filled strokeWidth={2.2} stroke="white" className="flex-shrink-0 text-[#209cff]" />
           </p>
           <p className="truncate text-xs text-ink-3">{t("chat.updates.subtitle")}</p>
         </div>
       </div>
 
-      <div ref={scrollRef} className="bx-scroll bx-chat-paper min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-5">
+      <div className="bx-chat-paper relative flex min-h-0 flex-1 flex-col">
+      <div ref={scrollRef} className="bx-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-5">
         {posts === null ? (
           <div className="flex h-full items-center justify-center">
             <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
@@ -131,6 +133,8 @@ export default function UpdatesChannel({ muted, onToggleMute, onBack, onRead }) 
             );
           })
         )}
+      </div>
+      <JumpToLatest scrollRef={scrollRef} />
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-3 border-t border-line/[0.08] px-4 py-3">

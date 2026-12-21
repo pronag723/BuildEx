@@ -1,5 +1,6 @@
 "use client";
 
+import BrandName from "../../components/BrandName";
 import { GlassLink } from "../../../lib/ui/GlassAction";
 
 
@@ -201,7 +202,7 @@ function Console() {
       </aside>
       <div className="min-w-0">
         <header className="mb-5">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-ink-3">BuildEx / {t("admin.title")}</p>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-ink-3"><BrandName /> / {t("admin.title")}</p>
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("admin.sections." + section)}</h2>
           <p className="mt-1 text-sm text-ink-2">{t("admin.board." + section)}</p>
         </header>

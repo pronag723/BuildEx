@@ -16,7 +16,7 @@ function FilterCheckbox({ label, checked, onChange }) {
       <span
         className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
           checked
-            ? "border-accent bg-accent text-accent-fg"
+            ? "border-ink bg-ink text-canvas"
             : "border-line/25 group-hover:border-line/45"
         }`}
       >
@@ -63,7 +63,7 @@ export default function CatalogFilters({
             aria-pressed={favoritesOnly}
             className={`flex h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 text-left text-sm transition-colors ${
               favoritesOnly
-                ? "border-accent/55 bg-accent/10 text-ink"
+                ? "border-line/55 bg-line/10 text-ink"
                 : "border-line/10 text-ink-2 hover:border-line/25 hover:text-ink"
             }`}
           >

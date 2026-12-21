@@ -24,7 +24,7 @@ function ClaimList({ positive, title, items }) {
               name={positive ? "check" : "close"}
               size={16}
               strokeWidth={2}
-              className={`mt-0.5 flex-shrink-0 ${positive ? "text-accent-ink" : "text-danger"}`}
+              className={`mt-0.5 flex-shrink-0 ${positive ? "text-ink" : "text-danger"}`}
             />
             <span>{item}</span>
           </li>
@@ -53,12 +53,12 @@ export default function WhyBuildExSection() {
             partner link and rel="sponsored" so it reads as an ad, not as us
             vouching for anyone — that would contradict the list above. */}
         <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 lg:ml-[calc((100%-4rem)/3+4rem)]">
-          <span className="text-sm font-semibold uppercase tracking-wide text-accent-ink">{t("about.why.partnerLabel")}</span>
+          <span className="text-sm font-semibold uppercase tracking-wide text-ink">{t("about.why.partnerLabel")}</span>
           <a
             href={PARTNER_URL}
             target="_blank"
             rel="sponsored noopener noreferrer"
-            className="inline-flex items-center gap-2 text-lg font-semibold text-ink hover:text-accent-ink"
+            className="inline-flex items-center gap-2 text-lg font-semibold text-ink hover:underline"
           >
             {t("about.why.partnerName")}
             <Icon name="external" size={18} />

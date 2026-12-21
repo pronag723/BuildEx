@@ -76,7 +76,7 @@ export default function FiltersMobileModal({
           </GlassButton>
         </div>
 
-        <div className="catalog-sidebar flex-1 overflow-y-auto px-5 py-2">
+        <div className="catalog-sidebar filter-rings flex-1 overflow-y-auto px-5 py-2">
           <CatalogFilters {...filterProps} />
         </div>
 
@@ -86,7 +86,7 @@ export default function FiltersMobileModal({
               {t("catalog.clearAll")}
             </GlassButton>
           )}
-          <GlassButton type="button" onClick={onClose} className="btn btn-primary btn-lg flex-1">
+          <GlassButton type="button" onClick={onClose} tint={0.42} className="btn btn-primary btn-lg flex-1 filter-results-glass">
             {t("catalog.showResults", { count: resultCount })}
           </GlassButton>
         </div>

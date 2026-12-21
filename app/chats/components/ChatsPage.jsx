@@ -1,4 +1,5 @@
 "use client";
+import {Groups,GroupThread,useGroups} from "./ChatGroups";
 
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
@@ -6,8 +7,9 @@ import { GlassButton } from "../../../lib/ui/GlassAction";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import { useRequireAuth } from "../../../lib/auth/useRequireAuth";
+import { getSupabaseClient } from "../../../lib/supabase/client";
 import { useAuth } from "../../../lib/auth/AuthContext";
-import { wallpaperStyle } from "../../../lib/chat/wallpapers";
+import { selectedWallpaper, wallpaperStyle } from "../../../lib/chat/wallpapers";
 import { useUnread } from "../../../lib/chat/UnreadContext";
 import { Icon } from "../../../lib/icons";
 import Toast from "../../components/Toast";
@@ -287,6 +289,20 @@ export default function ChatsPage() {
     [replaceUrl]
   );
 
+  const [groups,refreshGroups]=useGroups(meId);
+  const [groupId,setGroupId]=useState(null);
+  const openGroup=useCallback(id=>{
+    setNewChatOpen(false);
+    setGroupId(id);
+    setIsDraft(false);
+    setActiveKind("group");
+    setActivePeer(null);
+    setActiveConversationMeta(null);
+    setActiveConvId(null);
+    setMessages([]);
+    setMobileView("thread");
+    replaceUrl("group-"+id);
+  },[replaceUrl]);
   const openUpdates = useCallback(() => {
     setIsDraft(false);
     setActiveKind("updates");
@@ -351,7 +367,7 @@ export default function ChatsPage() {
         const existing = rows.find((x) => x.other_id === peer.id);
         if (existing) openConversation(existing.conversation_id, peerFromConversation(existing), existing);
         else openDraft(peer);
-      } else if (c === UPDATES_KEY) {
+      } else if(c?.startsWith("group-")){openGroup(c.slice(6))} else if (c === UPDATES_KEY) {
         openUpdates();
       } else if (c === SUPPORT_KEY) {
         openSupport(rows);
@@ -365,7 +381,7 @@ export default function ChatsPage() {
     return () => {
       cancelled = true;
     };
-  }, [status, meId, openConversation, openDraft, openSupport, openUpdates, loadSummary, showNotice]);
+  }, [status, meId, openGroup, openConversation, openDraft, openSupport, openUpdates, loadSummary, showNotice]);
 
   // ── Load + subscribe to the active conversation's messages ──────────────────
   useEffect(() => {
@@ -743,7 +759,21 @@ export default function ChatsPage() {
     [conversations, meId, openConversation, openDraft]
   );
 
+  const pinnedIds = Array.isArray(user?.user_metadata?.chat_pins) ? user.user_metadata.chat_pins : [];
+
+  async function updatePins(id, pin) {
+    const next = pinnedIds.filter(value => value !== id);
+    if (pin) next.unshift(id);
+    try {
+      const { error } = await getSupabaseClient().auth.updateUser({ data: { chat_pins: next } });
+      if (error) throw error;
+    } catch {
+      showNotice(t("chat.pinFailed"));
+    }
+  }
+
   async function handleFolderChange(chat, action, collapse) {
+    if (action === "pin" || action === "unpin") return updatePins(chat.conversation_id, action === "pin");
     const id = chat.conversation_id;
     try {
       const { error } = await changeChatFolder(chat, action);
@@ -751,6 +781,7 @@ export default function ChatsPage() {
         showNotice(t(error.message === "CHAT_CHANGED" ? "chat.chatChanged" : "chat.folderFailed"));
         return;
       }
+      if (action === "delete" && pinnedIds.includes(id)) await updatePins(id, false);
       collapse();
       if (activeConvIdRef.current === id) {
         setActiveConvId(null);
@@ -776,8 +807,8 @@ export default function ChatsPage() {
 
   const directConversations = conversations.filter((c) => !isSupportConversation(c));
   const supportRow = conversations.find(isSupportConversation) || null;
-  const showThreadPane = activeKind === "support" || activeKind === "updates" || Boolean(activePeer);
-  const activeKey = activeKind === "updates" ? UPDATES_KEY : activeKind === "support" ? SUPPORT_KEY : activeConvId;
+  const showThreadPane = activeKind === 'group' || activeKind === "support" || activeKind === "updates" || Boolean(activePeer);
+  const activeKey = activeKind === 'group' ? groupId : activeKind === "updates" ? UPDATES_KEY : activeKind === "support" ? SUPPORT_KEY : activeConvId;
   const compact = isDesktop && listWidth < LIST_COMPACT_BELOW;
 
   // ── Auth gating: keep the chrome, show a spinner until we know who's here ───
@@ -788,10 +819,11 @@ export default function ChatsPage() {
       <CatalogNavbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
       <CatalogMobileMenu mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
 
-      <main className="sm:px-5 sm:py-5">
-        <div className="mx-auto max-w-6xl">
+      <main className="sm:py-5">
+        <div className="w-full">
           <div
             ref={containerRef}
+            data-wallpaper={selectedWallpaper(user)}
             style={wallpaperStyle(user)}
             className="flex h-[calc(100dvh-var(--header-h))] min-h-[360px] overflow-hidden bg-surface sm:h-[calc(100dvh-var(--header-h)-2.5rem)] sm:min-h-[480px] sm:rounded-xl sm:border sm:border-line/[0.09] sm:shadow-card"
           >
@@ -834,7 +866,9 @@ export default function ChatsPage() {
                       </GlassButton>
                     </div>
                   )}
-                  <ConversationList
+                  <Groups.Provider value={groups}><ConversationList onGroup={openGroup}
+                    pinnedIds={pinnedIds}
+                    actionWidth={isDesktop ? Math.min(78, Math.floor((listWidth - 18) / 3)) : 78}
                     conversations={directConversations}
                     onFolderChange={handleFolderChange}
                     loading={convLoading}
@@ -848,7 +882,7 @@ export default function ChatsPage() {
                     onStartWith={handleStartWith}
                     compact={compact}
                   />
-                </aside>
+                </Groups.Provider></aside>
 
                 {/* ── Drag divider (Telegram-style, desktop only) ──────────── */}
                 <div
@@ -868,7 +902,7 @@ export default function ChatsPage() {
                     showThreadPane && mobileView === "thread" ? "flex" : "hidden"
                   } bx-thread-pane lg:flex flex-1 flex-col min-w-0 min-h-0`}
                 >
-                  {activeKind === "updates" ? (
+                  {activeKind === "group" ? (<Groups.Provider value={groups}><GroupThread key={groupId} group={groups.find(g=>g.id===groupId)} me={meId} refresh={refreshGroups} back={()=>{setActiveKind(null);setMobileView("list");replaceUrl(null)}}/></Groups.Provider>) : activeKind === "updates" ? (
                     <UpdatesChannel
                       muted={Boolean(updatesSummary?.muted)}
                       onToggleMute={handleToggleUpdatesMute}
@@ -932,7 +966,7 @@ export default function ChatsPage() {
         </div>
       </main>
 
-      <NewChatDialog open={newChatOpen} onClose={closeNewChat} onPick={handleStartWith} />
+      <Groups.Provider value={groups}><NewChatDialog contacts={directConversations} onCreated={id=>{refreshGroups();openGroup(id)}} open={newChatOpen} onClose={closeNewChat} onPick={handleStartWith} /></Groups.Provider>
       <BriefBuilder
         open={Boolean(briefDialog)}
         mode={briefDialog?.mode}

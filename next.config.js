@@ -2,6 +2,7 @@
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig = {
+  env: { NEXT_PUBLIC_SITE_BUILD: new Date().toISOString() },
   output: "export",
   // GitHub Pages serves directory URLs (e.g. /builders/) by looking for
   // <route>/index.html. Without trailingSlash, Next emits builders.html while

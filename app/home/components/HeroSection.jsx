@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { getSupabaseClient } from '../../../lib/supabase/client';
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Users, Activity, CalendarDays } from "lucide-react";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import "./TrafficHero.css";
 
@@ -48,6 +49,120 @@ function Traffic({ speed }) {
   );
 }
 
+function useCardDrag() {
+  const list = useRef(null);
+  const drag = useRef(null);
+
+  function stop() {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    cancelAnimationFrame(current.frame);
+    current.card.removeAttribute("data-dragging");
+    if (current.card.hasPointerCapture(current.id)) current.card.releasePointerCapture(current.id);
+  }
+
+  useEffect(() => {
+    const root = list.current;
+    function reset() {
+      stop();
+      for (const card of root.children) card.style.removeProperty("translate");
+    }
+    const observer = new ResizeObserver(reset);
+    observer.observe(root);
+    window.addEventListener("resize", reset);
+    return () => {
+      stop();
+      observer.disconnect();
+      window.removeEventListener("resize", reset);
+    };
+  }, []);
+
+  function start(e) {
+    if (e.button !== 0 || !e.isPrimary || drag.current) return;
+    const card = e.currentTarget;
+    card.setPointerCapture(e.pointerId);
+    card.dataset.dragging = "";
+    const rect = card.getBoundingClientRect();
+    const [left, top] = (card.style.translate || "0px 0px").split(" ").map(parseFloat);
+    const d = drag.current = {
+      card, id: e.pointerId, x: e.clientX, y: e.clientY,
+      originX: e.clientX + window.scrollX - left,
+      originY: e.clientY + window.scrollY - (top || 0)
+    };
+    const baseX = rect.left + window.scrollX - left;
+    const baseY = rect.top + window.scrollY - (top || 0);
+    const header = document.querySelector(".site-header")?.offsetHeight || 0;
+    function draw() {
+      if (drag.current !== d) return;
+      const edge = 48;
+      const dy = Math.max(0, d.y - innerHeight + edge) - Math.max(0, edge - d.y);
+      if (dy) window.scrollBy({top: Math.sign(dy) * Math.min(16, Math.ceil(Math.abs(dy)/3)), behavior: "instant"});
+      const x = Math.max(4-baseX, Math.min(document.documentElement.clientWidth-rect.width-baseX-4, d.x+scrollX-d.originX));
+      const y = Math.max(header+6-baseY, Math.min(document.documentElement.scrollHeight-rect.height-baseY-6, d.y+scrollY-d.originY));
+      card.style.translate = x+"px "+y+"px";
+      d.frame = requestAnimationFrame(draw);
+    }
+    d.frame = requestAnimationFrame(draw);
+  }
+  return {list, handlers: {
+    onPointerDown: start,
+    onPointerMove(e) {
+      if (drag.current?.id === e.pointerId) {
+        drag.current.x = e.clientX;
+        drag.current.y = e.clientY;
+      }
+    },
+    onLostPointerCapture: stop,
+    onDoubleClick: e => e.currentTarget.style.removeProperty("translate")
+  }};
+}
+
+function SiteStats() {
+  const {list, handlers} = useCardDrag();
+  const { lang } = useT();
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (!client) return;
+    let active = true;
+    async function refresh() {
+      if (document.hidden) return;
+      const { data, error } = await client.rpc("home_site_totals");
+      if (active && !error) setStats(data);
+    }
+    refresh();
+    const timer = setInterval(refresh, 120000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const ru = lang === "ru";
+  const locale = ru ? "ru-RU" : "en-GB";
+  const number = n => n == null ? "—" : n.toLocaleString(locale);
+  const updated = new Date(process.env.NEXT_PUBLIC_SITE_BUILD).toLocaleDateString(locale, {
+    day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC"
+  });
+  const items = [
+    [Users, ru ? "Билдеры" : "Builders", number(stats?.builders)],
+    [Activity, ru ? "Визиты" : "Visits", number(stats?.visits)],
+    [CalendarDays, ru ? "Обновление" : "Updated", updated]
+  ];
+  return (
+    <dl ref={list} className="traffic-stats">
+      {items.map(([Icon, label, value]) => (
+        <div key={label} {...handlers} title={ru ? "Перетащите · Двойной щелчок вернёт на место" : "Drag to move · Double-click to reset"}>
+          <dt><Icon size={14} aria-hidden="true" />{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function HeroSection({ catalog = false }) {
   const t = useT();
   const [speed, setSpeed] = useState(3);
@@ -56,7 +171,7 @@ export default function HeroSection({ catalog = false }) {
   const value = speeds[speed] + " " + seconds;
   return (
     <section id="hero" className="traffic-hero on-scene">
-      <Traffic speed={speed} />
+      <div className="traffic-art-frame"><Traffic speed={speed} /></div>
       <div className="traffic-layout">
         <div className="traffic-copy">
           <h1 className="font-mark">{t("about.hero.titleLine1")} {t("about.hero.titleLine2")}<br />{t("about.hero.titleAccent")}</h1>
@@ -67,6 +182,7 @@ export default function HeroSection({ catalog = false }) {
           </div>
         </div>
         <div className="traffic-dial">
+          {catalog && <SiteStats />}
           <label><span>{t("about.hero.shutter")}</span><b>{value}</b>
             <input type="range" min="0" max="5" value={speed} aria-valuetext={value}
               aria-label={t("about.hero.shutter")} onChange={e => setSpeed(Number(e.target.value))} />

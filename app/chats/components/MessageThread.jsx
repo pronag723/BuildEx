@@ -1,5 +1,7 @@
 "use client";
+import Composer from "./Composer";
 
+import JumpToLatest from "./JumpToLatest";
 import { ChatName } from "../../../lib/ui/ProfileColors";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
@@ -318,6 +320,7 @@ export default function MessageThread({
 }) {
   const t = useT();
   const isSupport = mode === "support";
+  const [flight, setFlight] = useState(0);
   const [draft, setDraft] = useState("");
   const [lightboxUrl, setLightboxUrl] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -376,7 +379,8 @@ export default function MessageThread({
   // consolation for a message you have to retype.
   async function submit() {
     const body = draft.trim();
-    if (!body || sending) return;
+    if (!body || sending || !canWrite) return;
+    setFlight((n) => n + 1);
     setDraft("");
     if (taRef.current) taRef.current.style.height = "auto";
     const { error } = (await onSend(body)) || {};
@@ -539,7 +543,8 @@ export default function MessageThread({
       {!isSupport && <OrderStrip order={openOrder} />}
 
       {/* Messages */}
-      <div ref={scrollRef} className="bx-scroll bx-chat-paper flex-1 overflow-y-auto px-3 py-5 space-y-1 min-h-0 sm:px-5">
+      <div className="bx-chat-paper relative flex min-h-0 flex-1 flex-col">
+      <div ref={scrollRef} className="bx-scroll flex-1 overflow-y-auto px-3 py-5 space-y-1 min-h-0 sm:px-5">
         {!loading && !isSupport && <SafetyNotice />}
         {loading ? (
           <div className="h-full flex items-center justify-center">
@@ -648,8 +653,8 @@ export default function MessageThread({
                   )}
                   {imageUrl ? (
                     <div
-                      className={`max-w-[78%] sm:max-w-[60%] p-1 rounded-[14px] overflow-hidden ${
-                        mine ? "bg-accent rounded-br-[4px]" : "bg-raised rounded-bl-[4px]"
+                      className={`bx-message max-w-[78%] sm:max-w-[60%] p-1 rounded-[14px] overflow-hidden ${
+                        mine ? "bg-[#45454a] rounded-br-[4px]" : "bg-raised rounded-bl-[4px]"
                       }`}
                     >
                       <button
@@ -670,7 +675,7 @@ export default function MessageThread({
                       {m.body && (
                         <p
                           className={`px-2 pt-1.5 text-sm whitespace-pre-wrap break-words ${
-                            mine ? "text-accent-fg" : "text-ink"
+                            mine ? "text-white" : "text-ink"
                           }`}
                         >
                           <SmartText>{m.body}</SmartText>
@@ -678,7 +683,7 @@ export default function MessageThread({
                       )}
                       <span
                         className={`block px-2 pb-1 text-[10px] mt-0.5 text-right ${
-                          mine ? "text-accent-fg/60" : "text-ink-3"
+                          mine ? "text-white/60" : "text-ink-3"
                         }`}
                       >
                         {formatTime(m.created_at, t.lang)}
@@ -686,16 +691,16 @@ export default function MessageThread({
                     </div>
                   ) : (
                     <div
-                      className={`max-w-[80%] sm:max-w-[70%] px-3.5 py-2 rounded-[14px] text-sm leading-relaxed whitespace-pre-wrap break-words ${
+                      className={`bx-message max-w-[80%] sm:max-w-[70%] px-3.5 py-2 rounded-[14px] text-sm leading-relaxed whitespace-pre-wrap break-words ${
                         mine
-                          ? "bg-accent text-accent-fg rounded-br-[4px]"
+                          ? "bg-[#45454a] text-white rounded-br-[4px]"
                           : "bg-raised text-ink rounded-bl-[4px]"
                       }`}
                     >
                       <SmartText>{m.body}</SmartText>
                       <span
                         className={`block text-[10px] mt-0.5 text-right tabular-nums ${
-                          mine ? "text-accent-fg/60" : "text-ink-3"
+                          mine ? "text-white/60" : "text-ink-3"
                         }`}
                       >
                         {formatTime(m.created_at, t.lang)}
@@ -707,6 +712,8 @@ export default function MessageThread({
             );
           })
         )}
+      </div>
+      <JumpToLatest scrollRef={scrollRef} />
       </div>
 
       {/* Composer */}
@@ -737,32 +744,15 @@ export default function MessageThread({
             onPreview={() => setPreviewOpen(true)}
             onBrief={onOpenBrief}
           />
-          <textarea
-            ref={taRef}
-            value={draft}
+          <Composer draft={draft} flight={flight} sending={sending} canWrite={canWrite} submit={submit}
+            taRef={taRef}
             onChange={autoGrow}
             onKeyDown={onKeyDown}
             onPaste={onPaste}
-            disabled={!canWrite}
-            rows={1}
             placeholder={
               isSupport ? t("chat.support.placeholder") : t("chat.composerPlaceholder", { name: peerName })
             }
-            className="input h-auto min-h-[2.75rem] max-h-[140px] flex-1 resize-none py-[0.6875rem] leading-snug"
-          />
-          <GlassButton
-            type="button"
-            onClick={submit}
-            disabled={!draft.trim() || sending || !canWrite}
-            className="btn btn-primary h-11 w-11 flex-shrink-0 p-0"
-            aria-label={t("chat.sendMessage")}
-          >
-            {sending ? (
-              <span className="h-4 w-4 rounded-full border-2 border-accent-fg/30 border-t-accent-fg animate-spin" />
-            ) : (
-              <Icon name="send" size={18} />
-            )}
-          </GlassButton>
+            />
         </div>
       </div>
 

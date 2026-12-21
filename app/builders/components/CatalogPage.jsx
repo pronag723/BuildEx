@@ -1,5 +1,6 @@
 "use client";
 
+import BrandName from "../../components/BrandName";
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -290,7 +291,7 @@ export default function CatalogPage() {
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
               className={`btn btn-secondary h-11 px-3.5 sm:px-4 ${
-                activeFilterCount > 0 ? "!border-accent/50" : ""
+                activeFilterCount > 0 ? "!border-red-500/50" : ""
               }`}
               aria-label={t("catalog.openFilters")}
               aria-expanded={mobileFiltersOpen}
@@ -299,7 +300,7 @@ export default function CatalogPage() {
               <Icon name="filters" size={16} />
               <span className="hidden xs:inline">{t("catalog.filters")}</span>
               {activeFilterCount > 0 && (
-                <span className="min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-accent text-accent-fg text-[11px] font-semibold flex items-center justify-center">
+                <span className="min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[#e52e3e] text-white text-[11px] font-semibold flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}
@@ -407,7 +408,7 @@ export default function CatalogPage() {
           visible (no sr-only / display:none) or the verification can lapse. */}
       <SiteFooter
         intro={t.rich("catalog.intro", {
-          brand: <strong className="font-semibold text-ink-2">BuildEx</strong>,
+          brand: <strong className="font-semibold text-ink-2"><BrandName /></strong>,
           about: <Link href="/about/" className="underline underline-offset-2 hover:text-ink">{t("catalog.introAbout")}</Link>,
           privacy: <Link href="/legal/privacy/" className="underline underline-offset-2 hover:text-ink">{t("catalog.introPrivacy")}</Link>,
         })}

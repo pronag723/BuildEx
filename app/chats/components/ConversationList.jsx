@@ -1,8 +1,10 @@
 "use client";
+import {Groups,GroupDots} from "./ChatGroups";
+import {useContext} from "react";
 
 import { ChatName } from "../../../lib/ui/ProfileColors";
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Trash2, Pin, PinOff } from "lucide-react";
 import SwipeRow from "./SwipeRow";
 import DeleteChatPrompt from "./DeleteChatPrompt";
 import { publicAsset } from "../../home/utils";
@@ -73,7 +75,7 @@ export function PersonRow({ person, onSelect, action }) {
   const name = person.display_name || person.username || t("common.member");
   return (
     <button type="button" onClick={() => onSelect(person)} className={rowClass(false)}>
-      <PresenceAvatar
+      <GroupDots id={person.id}/><PresenceAvatar
         src={person.avatar_url ? publicAsset(person.avatar_url) : null}
         name={name}
         size={40}
@@ -92,7 +94,7 @@ export function PersonRow({ person, onSelect, action }) {
 }
 
 export default function ConversationList({
-  conversations,
+  conversations, onGroup,
   loading,
   activeKey,
   onSelect,
@@ -102,7 +104,7 @@ export default function ConversationList({
   onOpenUpdates,
   onOpenSupport,
   onStartWith,
-  compact = false, onFolderChange,
+  compact = false, onFolderChange, pinnedIds = [], actionWidth = 78,
 }) {
   const t = useT();
   const [query, setQuery] = useState("");
@@ -111,6 +113,7 @@ export default function ConversationList({
   const [pending, setPending] = useState(null);
   const [saving, setSaving] = useState(null);
   const [fold, setFold] = useState(null);
+  const groups=useContext(Groups);
   const archived = conversations.filter(c => c.archived);
   async function save(chat, action) {
     if (saving) return;
@@ -134,8 +137,15 @@ export default function ConversationList({
     [conversations]
   );
   const { people, searching } = usePeopleSearch(compact || archive ? "" : query, knownIds);
-  const visible = useMemo(() => (conversations || []).filter((c) => Boolean(c.archived) === archive && matches(c, q)), [conversations, q, archive]);
+  const visible = useMemo(() => {
+    const rows = (conversations || []).filter(c => Boolean(c.archived) === archive && matches(c, q));
+    if (archive || !pinnedIds.length) return rows;
+    const rank = new Map(pinnedIds.map((id, i) => [id, i]));
+    const order = row => rank.get(row.conversation_id) ?? pinnedIds.length;
+    return rows.sort((a, b) => order(a) - order(b));
+  }, [conversations, q, archive, pinnedIds]);
 
+  const matchesGroup=archive?[]:groups.filter(g=>g.title.toLowerCase().includes(q));
   if (loading) {
     return (
       <div className="flex-1 space-y-1 p-2" aria-hidden="true">
@@ -200,7 +210,7 @@ export default function ConversationList({
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
               <span className="truncate text-sm font-semibold">{t("chat.updates.name")}</span>
-              <Icon name="verified" size={14} className="flex-shrink-0 text-ink-2" />
+              <Icon name="verified" size={14} filled strokeWidth={2.2} stroke="white" className="flex-shrink-0 text-[#209cff]" />
               {updates?.latestAt && (
                 <span className="ml-auto flex-shrink-0 text-[11px] tabular-nums text-ink-3">
                   {relativeStamp(updates.latestAt, t.lang)}
@@ -250,7 +260,7 @@ export default function ConversationList({
     <div className="flex min-h-0 flex-1 flex-col">
       {!compact && (
         <div className="flex-shrink-0 px-3 pb-2 pt-1">
-          <label className="input flex h-9 items-center gap-2 px-3 focus-within:border-line/60">
+          <label className="bx-chat-search input flex h-9 items-center gap-2 px-3 focus-within:border-line/60">
             <Icon name="search" size={15} className="flex-shrink-0 text-ink-3" />
             <input
               value={query}
@@ -286,7 +296,12 @@ export default function ConversationList({
         )}
         {!archive && !q && pinned}
 
+        {matchesGroup.map(g=><button type="button" className={rowClass(activeKey===g.id)} key={g.id} onClick={()=>onGroup(g.id)} title={g.title}>
+<span className="grid size-10 shrink-0 place-items-center rounded-xl font-semibold" style={{backgroundColor:g.color+"22",color:g.color}}>{g.title.slice(0,1).toUpperCase()}</span>
+{!compact&&<><span className="flex-1 truncate text-sm font-semibold">{g.title}</span><span className="text-xs text-ink-3">{g.members.length}</span></>}
+</button>)}
         {visible.map((c) => {
+          const isPinned = !archive && pinnedIds.includes(c.conversation_id);
           const active = c.conversation_id === activeKey;
           // A conversation partner may be hiring rather than building, so never
           // fall back to "Builder" — their @handle, then a neutral word.
@@ -307,7 +322,8 @@ export default function ConversationList({
                   active ? "bg-raised" : "hover:bg-line/[0.06]"
                 }`}
               >
-                <PresenceAvatar src={avatarSrc} name={name} size={44} lastSeenAt={c.other_last_seen_at} />
+                <GroupDots id={c.other_id}/><PresenceAvatar src={avatarSrc} name={name} size={44} lastSeenAt={c.other_last_seen_at} />
+                {isPinned && <Pin size={13} className="absolute left-1 top-1 rounded-full bg-surface text-ink" />}
                 {unread > 0 && (
                   <UnreadBadge
                     count={unread}
@@ -325,11 +341,13 @@ export default function ConversationList({
               onOpenChange={open => setDrawer(open ? c.conversation_id : null)}
               disabled={Boolean(saving)} collapsing={fold === c.conversation_id}
               actionColor="#c8171e" drawerColor="#404453" rowColor="rgb(var(--surface))"
-              textColor="rgb(var(--ink))" radius={16} height={66} actionWidth={76}
+              textColor="rgb(var(--ink))" radius={16} height={66} actionWidth={archive ? 76 : actionWidth}
               actions={[
                 { id: "delete", label: t("chat.deleteChat"), icon: <Trash2 size={19} /> },
                 { id: archive ? "restore" : "archive", label: t(archive ? "chat.restore" : "chat.toArchive"),
-                  icon: archive ? <ArchiveRestore size={19} /> : <Archive size={19} /> }
+                  icon: archive ? <ArchiveRestore size={19} /> : <Archive size={19} /> },
+                ...(archive ? [] : [{ id: isPinned ? "unpin" : "pin", label: t(isPinned ? "chat.unpin" : "chat.pin"),
+                  color: "#2474ce", icon: isPinned ? <PinOff size={19} /> : <Pin size={19} /> }])
               ]}
               onAction={({ id }) => {
                 if (id === "delete") setPending(c);
@@ -341,13 +359,14 @@ export default function ConversationList({
               aria-current={active ? "true" : undefined}
               className={rowClass(active)}
             >
-              <PresenceAvatar src={avatarSrc} name={name} size={44} lastSeenAt={c.other_last_seen_at} />
+              <GroupDots id={c.other_id}/><PresenceAvatar src={avatarSrc} name={name} size={44} lastSeenAt={c.other_last_seen_at} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "font-medium"}`}><ChatName id={c.other_id}>{name}</ChatName></span>
                   {c.other_is_builder && (
                     <span className="tag h-[18px] flex-shrink-0 px-1.5 text-[10px]">{t("chat.builderTag")}</span>
                   )}
+                  {isPinned && <Pin size={13} aria-label={t("chat.pinned")} className="shrink-0 text-ink-2" />}
                   {c.is_muted && <Icon name="bellOff" size={12} className="flex-shrink-0 text-ink-3" />}
                   <span className="ml-auto flex-shrink-0 text-[11px] tabular-nums text-ink-3">
                     {relativeStamp(c.last_message_at, t.lang)}
@@ -378,7 +397,7 @@ export default function ConversationList({
                 ))}
               </>
             )}
-            {visible.length === 0 && people.length === 0 && !searching && (
+            {!matchesGroup.length && visible.length === 0 && people.length === 0 && !searching && (
               <div className="px-4 py-10 text-center">
                 <p className="text-sm font-medium">{t("chat.newChat.noneTitle")}</p>
                 <p className="mx-auto mt-1 max-w-[240px] text-xs leading-relaxed text-ink-3">
@@ -389,7 +408,7 @@ export default function ConversationList({
           </>
         )}
 
-        {!archive && !q && visible.length === 0 && !compact && (
+        {!archive && !q && !matchesGroup.length && visible.length === 0 && !compact && (
           <div className="px-6 py-10 text-center">
             <p className="text-sm font-medium">{t("chat.noConversations")}</p>
             <p className="mx-auto mt-1 max-w-[240px] text-xs leading-relaxed text-ink-3">

@@ -41,7 +41,7 @@ export function UpdatesAvatar({ size = 44 }) {
   return (
     <Tile size={size}>
       <span className="wordmark leading-none text-ink" style={{ fontSize: Math.round(size * 0.34) }}>
-        bx
+        b<span className="text-[#ff414b]">x</span>
       </span>
     </Tile>
   );
@@ -50,7 +50,7 @@ export function UpdatesAvatar({ size = 44 }) {
 export function SupportAvatar({ size = 44 }) {
   return (
     <Tile size={size}>
-      <Icon name="support" size={Math.round(size * 0.45)} />
+      <Icon name="support" className="text-[#309cff]" size={Math.round(size * 0.45)} />
     </Tile>
   );
 }
