@@ -56,7 +56,7 @@ export default function LinkEditor({ link, taken, onSave, onCancel, className = 
               onClick={() => setType(key)}
               className={`h-9 truncate rounded-[9px] border px-1.5 text-[12.5px] font-semibold transition-colors ${
                 on
-                  ? "border-accent/50 bg-accent/[0.14] text-accent-ink"
+                  ? "border-line/50 bg-line/[0.14] text-ink"
                   : "border-line/[0.08] bg-raised text-ink-2 hover:text-ink"
               }`}
             >

@@ -39,8 +39,8 @@ export function ListingStats() {
   return (
     <section className="mt-5 rounded-2xl border border-line/15 p-4">
       <h2 className="flex items-center gap-2 font-semibold"><ChartNoAxesColumn size={18} />{t("profile.tools.stats")}</h2>
-      {stats === false ?
-        <button type="button" className="mt-2 text-sm underline" onClick={() => retry(n => n + 1)}>{t("profile.tools.error")} · {t("profile.tools.retry")}</button> :
+      {stats === false &&
+        <button type="button" className="mt-2 text-sm underline" onClick={() => retry(n => n + 1)}>{t("profile.tools.error")} · {t("profile.tools.retry")}</button>}
         <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {["today", "week", "month", "total"].map(key => (
             <div key={key} className="rounded-xl bg-line/[0.05] px-3 py-2">
@@ -48,7 +48,7 @@ export function ListingStats() {
               <dd className="mt-1 text-xl font-semibold tabular-nums">{stats?.[key]?.toLocaleString(t.lang) ?? "—"}</dd>
             </div>
           ))}
-        </dl>}
+        </dl>
       <p className="mt-2 text-xs text-ink-3">{t("profile.tools.explanation")}</p>
     </section>
   );
@@ -64,7 +64,7 @@ const styles = {
 export function Calendar({ id, editable = false }) {
   const t = useT();
   const label = key => t("profile.tools." + key);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(editable);
   const [offset, setOffset] = useState(0);
   const [marks, setMarks] = useState(null);
   const [saving, setSaving] = useState(false);

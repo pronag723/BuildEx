@@ -175,8 +175,8 @@ export default function UpdatesSection() {
             <textarea
               value={form.body}
               onChange={(e) => setForm((f) => ({ ...f, body: e.target.value.slice(0, BODY_MAX) }))}
-              rows={6}
-              className="input h-auto resize-y py-2.5 leading-relaxed"
+              rows={1}
+              className="input update-body py-2.5 leading-relaxed"
             />
           </label>
 

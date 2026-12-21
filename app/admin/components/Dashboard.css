@@ -1,0 +1,138 @@
+.mod-board {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  --accent: var(--ink);
+  --accent-ink: var(--ink);
+  --on-accent: var(--canvas);
+}
+.mod-sidebar, .mod-detail, .mod-empty, .mod-board .card {
+  border-radius: 20px;
+  border: 1px solid rgb(var(--line) / .11);
+  background: linear-gradient(145deg,rgb(var(--line) / .055),transparent 80%),rgb(var(--surface));
+  box-shadow: inset 0 1px 0 rgb(var(--line) / .05);
+}
+.mod-sidebar { padding: 10px; }
+.mod-sidebar nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+.mod-sidebar button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:12px 4px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:500;
+  color:rgb(var(--ink-2));
+  transition:background .18s,color .18s;
+}
+.mod-board :is(.mod-pill,.mod-refresh,.mod-sidebar button:hover),
+.mod-board button[class*="border-accent"]:not([aria-pressed=false]) {
+  color:rgb(var(--ink));
+  border-color:rgb(var(--line) / .18);
+  background:linear-gradient(165deg,rgb(var(--line) / .12),rgb(var(--line) / .025));
+  box-shadow:inset 0 1px 1px #ffffff24;
+  backdrop-filter:blur(16px);
+}
+.mod-board .mod-sidebar button[aria-current],
+.mod-board button.mod-pill[aria-pressed=true],
+.mod-board .mod-refresh:hover,
+.mod-board button[class*="bg-accent"]:not([aria-pressed=false]):not(:disabled) {
+  color:#141518;
+  background:linear-gradient(155deg,#fff,#e4e6ebeb);
+  border-color:#fff9;
+  box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #0001,0 3px 12px #0002;
+}
+.mod-loading { display:grid;gap:16px }
+.mod-empty { display:grid;justify-items:center;gap:14px;padding:38px 16px;text-align:center;color:rgb(var(--ink-2));font-size:14px }
+.mod-empty > span:first-child { padding:12px;border-radius:16px;background:rgb(var(--line) / .07);color:rgb(var(--ink)) }
+.mod-trend { display:grid;gap:18px;align-items:center }
+.mod-detail { padding:18px;min-width:0 }
+.mod-bar { background:linear-gradient(to bottom,rgb(var(--ink)),rgb(var(--ink) / .47)); }
+.mod-traffic .card { min-width:0 }
+@media(min-width: 840px) {
+  .mod-trend {grid-template-columns:minmax(0,1fr) 248px}
+}
+@media(min-width: 1200px) {
+  .mod-board {grid-template-columns:218px minmax(0,1fr)}
+  .mod-sidebar {position:sticky;top:calc(var(--header-h) + 18px)}
+  .mod-sidebar nav {grid-template-columns:1fr}
+  .mod-sidebar button {justify-content:flex-start;padding:12px 14px;gap:12px;font-size:14px}
+}
+@media(max-width: 560px) {
+  .mod-sidebar button {flex-direction:column;font-size:11px;overflow-wrap:anywhere}
+  .mod-sidebar {padding:6px}
+  .mod-board .mod-pill {padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mod-loading .skeleton {animation:none}
+}
+.mod-report-layout {
+  display:grid;
+  grid-template-columns: 156px minmax(0,1fr);
+  align-items:start;
+  gap:16px;
+}
+.mod-report-layout .mod-report-picker {display:none}
+.mod-reports .mod-pill {
+  text-align:left;
+  min-height:40px;
+  padding:8px 11px;
+  border-radius:12px;
+}
+.mod-reports {
+  display:grid;
+  position:sticky;
+  top:calc(var(--header-h) + 12px);
+  max-height:calc(100dvh - var(--header-h) - 24px);
+  overflow-y:auto;
+  gap:6px;
+  padding:10px;
+  border-radius:20px;
+  background:rgb(var(--line) / .04);
+  border:1px solid rgb(var(--line) / .1);
+}
+.mod-line {
+  position:relative;
+  cursor:crosshair;
+  touch-action:pan-y;
+  background:repeating-linear-gradient(to top,rgb(var(--line) / .085) 0 1px,transparent 1px 33%);
+}
+.mod-guide {
+  position:absolute;
+  inset-block:0;
+  border-left:1px dashed rgb(var(--line) / .45);
+  pointer-events:none;
+}
+.mod-guide span {
+  position:absolute;
+  width:9px;
+  height:9px;
+  transform:translate(-55%,-50%);
+  background:rgb(var(--ink));
+  border-radius:50%;
+  box-shadow:0 0 0 5px rgb(var(--line) / .14);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mod-line svg {animation:traffic-reveal .48s ease-out}
+  @keyframes traffic-reveal { from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)} }
+}
+@media(max-width:679px) {
+  .mod-report-layout {grid-template-columns:minmax(0,1fr)}
+  .mod-reports {display:none}
+  .mod-report-layout .mod-report-picker {display:block;width:100%;border-radius:16px}
+}
+@media(min-width:680px) and (max-width:960px) {
+  .mod-trend {grid-template-columns:minmax(0,1fr)}
+}
+
+textarea.update-body {
+  width: 100%;
+  min-width: 0;
+  field-sizing: content;
+  height: auto;
+  min-height: 2.5rem;
+  max-height: 45vh;
+  resize: none;
+  overflow-y: auto;
+}

@@ -108,19 +108,19 @@ export function BioEditor({ bio, onSave, onCancel }) {
   }, []);
 
   return (
-    <div className="edit-panel mt-1 max-w-[680px]">
+    <div className="edit-panel bio-panel mt-1 max-w-[680px]">
       <label htmlFor="editor-bio" className="mb-1.5 block text-xs font-medium text-ink-2">
         {t("account.editor.bio.label")}
       </label>
       <textarea
         ref={ref}
         id="editor-bio"
-        rows={5}
+        rows={1}
         value={draft}
         onChange={(e) => setDraft(e.target.value.slice(0, BIO_MAX))}
         maxLength={BIO_MAX}
         placeholder={t("account.editor.bio.placeholder")}
-        className="onb-input onb-textarea min-h-[7.5rem] resize-none lg:min-h-[6.5rem] lg:resize-y"
+        className="onb-input onb-textarea"
       />
       <div className="mt-2.5 flex items-center justify-between gap-3">
         <span className="text-xs tabular-nums text-ink-3">

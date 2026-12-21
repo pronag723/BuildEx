@@ -1,0 +1,56 @@
+.profile-dock {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 350px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 6px;
+  border-radius: 23px;
+  background: linear-gradient(165deg,#ffffff1c,#ffffff04),rgb(var(--canvas) / .77);
+  box-shadow: inset 0 0 0 1px rgb(var(--line) / .16),inset 0 1px 1px #ffffff38,0 8px 22px #0001;
+  backdrop-filter: blur(22px) saturate(1.5);
+}
+.profile-dock::before {
+  content: "";
+  position: absolute;
+  inset: 6px auto 6px 6px;
+  width: calc((100% - 12px) / 3);
+  transform: translateX(calc(var(--active-tab) * 100%));
+  border-radius: 17px;
+  background: linear-gradient(155deg,#fffffffa,#dce1e8e0);
+  box-shadow: inset 0 1px 2px white,inset 0 -2px 6px #0001,0 3px 12px #0002;
+  transition: transform .36s cubic-bezier(.2,1.15,.35,1);
+  z-index: -1;
+}
+.profile-dock [role=tab] {
+  position: relative;
+  display: flex;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 17px;
+  color: rgb(var(--ink-2));
+  font-size: 14px;
+  font-weight: 600;
+  transition: color .2s;
+}
+.profile-dock [role=tab]:hover { color: rgb(var(--ink)); }
+.profile-dock [aria-selected=true][role=tab] { color: #141518; }
+.profile-dock [aria-selected=true]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.profile-dock-icon { display: flex; transform-origin: center bottom; }
+@media (max-width: 520px) {
+  .profile-dock [role=tab] { flex-direction: column; font-size: 12px; gap: 3px; height: 60px; padding-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-dock::before, .profile-dock [role=tab] { transition: none; }
+}

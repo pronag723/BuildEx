@@ -338,7 +338,7 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
         </div>
       ) : reviews.length === 0 ? (
         <div className="block-grid flex min-h-[8rem] items-center justify-center rounded-xl px-6 text-center text-sm text-ink-3">
-          {t("profile.reviews.empty")}
+          {t(isOwner ? "profile.reviews.emptyOwn" : "profile.reviews.empty")}
         </div>
       ) : (
         <>

@@ -101,7 +101,7 @@ export default function PortfolioViewer({ builder, works, total = works.length, 
         {items.length >= 3 ? (
           <CircularCarousel key={page} items={items} carouselLabel={t("card.portfolioImages")}
             preset="cylinder" intro="rise" cardWidth={288} aspectRatio={1} speed={14}
-            autoplay={selected ? "off" : "drift"} captions fadeColor="#030303" onItemClick={select} />
+            autoplay={selected ? "off" : "drift"} captions fadeColor="#080808" onItemClick={select} />
         ) : items.map(item => (
           <button key={item.src} type="button" className="pv-single" onClick={() => select(item)}>
             <img src={item.src} alt={item.alt} /><span>{item.title}</span>

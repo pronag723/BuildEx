@@ -23,11 +23,11 @@
 :root {
   color-scheme: dark;
 
-  --hero-black: 3 3 3;
+  --hero-black: 8 8 8;
   --glass-white: 247 249 252;
   --canvas: var(--hero-black);
   --surface: var(--hero-black);
-  --raised: 10 10 10;
+  --raised: 15 15 15;
 
   --ink: 237 237 235;
   --ink-2: 163 163 160;
@@ -136,7 +136,7 @@ body {
 }
 
 ::selection {
-  background: rgb(var(--accent) / 0.3);
+  background: rgb(var(--line) / 0.3);
 }
 
 a {
@@ -151,7 +151,7 @@ button {
 
 /* One focus ring for the whole site. Fields draw their own, below. */
 :where(a, button, [role="button"], [role="tab"], [role="option"], summary):focus-visible {
-  outline: 2px solid rgb(var(--accent) / 0.8);
+  outline: 2px solid rgb(var(--line) / 0.8);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -354,8 +354,8 @@ select option {
   }
 
   .input:focus {
-    border-color: rgb(var(--accent) / 0.6);
-    box-shadow: 0 0 0 3px rgb(var(--accent) / 0.15);
+    border-color: rgb(var(--line) / 0.6);
+    box-shadow: 0 0 0 3px rgb(var(--line) / 0.15);
   }
 
   /* ── One-time code (login) ────────────────────────────────────────────── */
@@ -400,8 +400,8 @@ select option {
   }
 
   .otp-cell.is-active {
-    border-color: rgb(var(--accent) / 0.6);
-    box-shadow: 0 0 0 3px rgb(var(--accent) / 0.15);
+    border-color: rgb(var(--line) / 0.6);
+    box-shadow: 0 0 0 3px rgb(var(--line) / 0.15);
   }
 
   .otp-cell.is-error {
@@ -473,7 +473,7 @@ select option {
 
   .tag-toggle[aria-pressed="true"] {
     background: rgb(var(--accent) / 0.12);
-    border-color: rgb(var(--accent) / 0.55);
+    border-color: rgb(var(--line) / 0.55);
     color: rgb(var(--accent-ink));
   }
 
@@ -1403,7 +1403,7 @@ a.social-tile:active {
 
 .edit-zone:focus-visible,
 .edit-row:focus-visible {
-  outline: 2px solid rgb(var(--accent) / 0.6);
+  outline: 2px solid rgb(var(--line) / 0.6);
   outline-offset: 4px;
 }
 
@@ -1449,7 +1449,7 @@ a.social-tile:active {
 
 /* An inline editor opened in place of the block it edits. */
 .edit-panel {
-  border: 1px solid rgb(var(--accent) / 0.45);
+  border: 1px solid rgb(var(--line) / 0.45);
   border-radius: 14px;
   background: rgb(var(--surface));
   padding: 0.75rem;
@@ -1489,7 +1489,7 @@ a.social-tile:active {
 
 /* Custom sliders and the colour square (lib/ui/Slider.jsx, ColorPicker.jsx). */
 .ui-slider:focus-visible {
-  box-shadow: 0 0 0 2px rgb(var(--accent) / 0.6);
+  box-shadow: 0 0 0 2px rgb(var(--line) / 0.6);
 }
 
 /* A work's photo fading in when the viewer moves to it. */
@@ -1687,8 +1687,8 @@ a.social-link-row:hover {
 }
 
 .onb-input:focus {
-  border-color: rgb(var(--accent) / 0.6);
-  box-shadow: 0 0 0 3px rgb(var(--accent) / 0.15);
+  border-color: rgb(var(--line) / 0.6);
+  box-shadow: 0 0 0 3px rgb(var(--line) / 0.15);
 }
 
 .onb-input.is-error {
@@ -1761,7 +1761,7 @@ a.social-link-row:hover {
 
 .chip.is-active {
   background: rgb(var(--accent) / 0.1);
-  border-color: rgb(var(--accent) / 0.6);
+  border-color: rgb(var(--line) / 0.6);
   color: rgb(var(--ink));
 }
 
@@ -1837,8 +1837,8 @@ a.social-link-row:hover {
 }
 
 .platform-select-trigger.is-open {
-  border-color: rgb(var(--accent) / 0.6);
-  box-shadow: 0 0 0 3px rgb(var(--accent) / 0.15);
+  border-color: rgb(var(--line) / 0.6);
+  box-shadow: 0 0 0 3px rgb(var(--line) / 0.15);
 }
 
 .platform-select-glyph {
@@ -3096,4 +3096,49 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
 }
 :root.light :is(.btn-primary,.btn-outline,button.bg-accent,a.bg-accent):focus-visible {
   outline-color:#303238;
+}
+
+.edit-panel.bio-panel {
+  border-color: rgb(var(--line) / .16);
+}
+#editor-bio, #tier-description {
+  min-height: 2.5rem;
+  height: auto;
+  max-height: 12rem;
+  field-sizing: content;
+  resize: none;
+  padding-block: .5rem;
+  caret-color: currentColor;
+}
+#editor-bio:focus {
+  outline: none;
+  border-color: rgb(var(--line) / .48);
+  box-shadow: 0 0 0 3px rgb(var(--line) / .08);
+}
+.identity-glass {
+  display: inline-flex;
+  align-items: center;
+  color: white;
+  background: linear-gradient(145deg, #ffffff2b, #ffffff09), #10101066;
+  border: 1px solid #ffffff36;
+  box-shadow: inset 0 1px 1px #ffffff38, 0 3px 10px #0002;
+  backdrop-filter: blur(14px);
+}
+:root.light .identity-glass { background-color: #222b; }
+
+.edit-panel, .edit-panel.bio-panel {
+  background: linear-gradient(145deg, rgb(var(--line) / .075), rgb(var(--line) / .02)), rgb(var(--surface) / .78);
+  border-color: rgb(var(--line) / .2);
+  box-shadow: inset 0 1px 0 #ffffff20;
+  backdrop-filter: blur(18px);
+}
+:is(.edit-panel .onb-input, .onb-input[id^="tier-"]):not(.is-error) {
+  background: linear-gradient(160deg, rgb(var(--line) / .11), rgb(var(--line) / .025));
+  border-color: rgb(var(--line) / .2);
+  box-shadow: inset 0 1px 1px #ffffff20;
+  backdrop-filter: blur(14px);
+}
+:is(.edit-panel .onb-input, .onb-input[id^="tier-"]):not(.is-error):focus {
+  border-color: rgb(var(--line) / .55);
+  box-shadow: inset 0 1px 1px #ffffff38, 0 0 0 3px rgb(var(--line) / .09);
 }

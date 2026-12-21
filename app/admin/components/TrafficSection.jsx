@@ -38,6 +38,7 @@ import {
 } from "./shared";
 
 // Labels: `admin.traffic.periods.<key>`.
+const REPORTS = ["overview","sources","campaigns","landing","devices","langs","signups","all"].map(key => ({ key }));
 const PERIODS = [
   { key: "7", days: 7 },
   { key: "30", days: 30 },
@@ -98,6 +99,10 @@ function bucketLabel(day, step, lang) {
 
 export default function TrafficSection() {
   const t = useT();
+  const [group, setGroup] = useState("overview");
+  const [chart, setChart] = useState("line");
+  const show = key => group === "all" || group === key;
+  const [refresh, setRefresh] = useState(0);
   const [period, setPeriod] = useState("30");
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -105,7 +110,7 @@ export default function TrafficSection() {
 
   const days = PERIODS.find((p) => p.key === period)?.days ?? 30;
 
-  const load = useCallback(() => {
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -118,9 +123,7 @@ export default function TrafficSection() {
     return () => {
       cancelled = true;
     };
-  }, [days]);
-
-  useEffect(() => load(), [load]);
+  }, [days, refresh]);
 
   return (
     <div className="space-y-5">
@@ -131,50 +134,61 @@ export default function TrafficSection() {
           onChange={setPeriod}
           label={(key) => t(`admin.traffic.periods.${key}`)}
         />
-        <RefreshButton onClick={load} title={t("admin.reports.reload")} />
+        <RefreshButton onClick={() => setRefresh(n => n + 1)} title={t("admin.reports.reload")} />
       </div>
 
-      <ErrorLine>{error}</ErrorLine>
+      <div className="mod-report-layout">
+        <nav className="mod-reports" aria-label={t("admin.sections.traffic")}>
+          <PillTabs items={REPORTS} value={group} onChange={setGroup} label={key => t("admin.board." + key)} />
+        </nav>
+        <select className="mod-report-picker input" aria-label={t("admin.sections.traffic")}
+          value={group} onChange={event => setGroup(event.target.value)}>
+          {REPORTS.map(({ key }) => <option key={key} value={key}>{t("admin.board." + key)}</option>)}
+        </select>
+        <div className="min-w-0 space-y-4">
+          <ErrorLine>{error}</ErrorLine>
 
-      {loading && !summary ? (
-        <Spinner />
-      ) : summary ? (
-        <div className={`space-y-5 transition-opacity ${loading ? "opacity-60" : ""}`}>
-          <TrackingNote summary={summary} />
-          <Kpis summary={summary} period={period} />
-          <TrendCard summary={summary} period={period} />
-          <div className="grid gap-5 lg:grid-cols-2">
-            <ChannelsCard rows={summary.channels || []} />
-            <SourcesCard rows={summary.sources || []} />
-          </div>
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
-            <CampaignsCard rows={summary.campaigns || []} />
-            <LinkMaker />
-          </div>
-          <div className="grid gap-5 lg:grid-cols-3">
-            <LandingCard rows={summary.landing || []} />
-            <ShareCard
-              title={t("admin.traffic.devices.title")}
-              rows={(summary.devices || []).map((r) => ({
-                key: r.key,
-                label: t(`admin.traffic.devices.${r.key}`),
-                visits: r.visits,
-              }))}
-            />
-            <ShareCard
-              title={t("admin.traffic.langs.title")}
-              rows={(summary.langs || []).map((r) => ({
-                key: r.key,
-                label: r.key === "unknown" ? t("admin.traffic.devices.unknown") : r.key.toUpperCase(),
-                visits: r.visits,
-              }))}
-            />
-          </div>
-          <RecentSignups rows={summary.recent_signups || []} />
+          {loading ? (
+            <Spinner />
+          ) : summary ? (
+            <div className="space-y-5 mod-traffic">
+              {show("overview") && <>
+                <TrackingNote summary={summary} />
+                <Kpis summary={summary} period={period} />
+                <TrendCard summary={summary} period={period} chart={chart} setChart={setChart} />
+              </>}
+              {show("sources") && <div className="grid gap-5 lg:grid-cols-2">
+                <ChannelsCard rows={summary.channels || []} />
+                <SourcesCard rows={summary.sources || []} />
+              </div>}
+              {show("campaigns") && <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+                <CampaignsCard rows={summary.campaigns || []} />
+                <LinkMaker />
+              </div>}
+              {show("landing") && <LandingCard rows={summary.landing || []} />}
+              {show("devices") && <ShareCard
+                  title={t("admin.traffic.devices.title")}
+                  rows={(summary.devices || []).map((r) => ({
+                    key: r.key,
+                    label: t(`admin.traffic.devices.${r.key}`),
+                    visits: r.visits,
+                  }))}
+                />}
+              {show("langs") && <ShareCard
+                  title={t("admin.traffic.langs.title")}
+                  rows={(summary.langs || []).map((r) => ({
+                    key: r.key,
+                    label: r.key === "unknown" ? t("admin.traffic.devices.unknown") : r.key.toUpperCase(),
+                    visits: r.visits,
+                  }))}
+                />}
+              {show("signups") && <RecentSignups rows={summary.recent_signups || []} />}
+            </div>
+          ) : (
+            !error && <EmptyState>{t("admin.traffic.empty")}</EmptyState>
+          )}
         </div>
-      ) : (
-        !error && <EmptyState>{t("admin.traffic.empty")}</EmptyState>
-      )}
+      </div>
     </div>
   );
 }
@@ -282,18 +296,25 @@ function Kpis({ summary, period }) {
 
 // ─── Over time ──────────────────────────────────────────────────────────────
 
-function TrendCard({ summary, period }) {
+function TrendCard({ summary, period, chart, setChart }) {
   const t = useT();
   const series = summary.series || [];
   const step = summary.step || 1;
   const [hover, setHover] = useState(null);
-  const point = hover != null ? series[hover] : null;
+  const [selected, setSelected] = useState(series.length - 1);
+  const index = hover ?? selected;
+  const point = series[index];
+  const populated = series.some(p => p.visits || p.signups);
   const totals = summary.totals || {};
 
   return (
     <Card>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-sm font-semibold text-ink">{t("admin.traffic.trend.title")}</h2>
+        <div className="flex gap-1">
+          <PillTabs items={[{key:"line"}, {key:"bars"}]} value={chart} onChange={setChart}
+            label={key => t("admin.board." + key)} />
+        </div>
         {/* The readout: the hovered bucket, or the whole window. */}
         <p className="text-[12px] tabular-nums text-ink-2" aria-live="polite">
           <span className="text-ink-3">
@@ -308,26 +329,29 @@ function TrendCard({ summary, period }) {
         </p>
       </div>
 
-      {series.length === 0 ? (
-        <p className="py-6 text-center text-sm text-ink-3">{t("admin.traffic.nothing")}</p>
+      {!populated ? (
+        <EmptyState>{t("admin.traffic.nothing")}</EmptyState>
       ) : (
-        <div onMouseLeave={() => setHover(null)}>
-          <BarStrip
+        <div className="mod-trend">
+        <div className="min-w-0" onMouseLeave={() => setHover(null)}>
+          <SeriesPlot chart={chart}
             label={t("admin.traffic.trend.visits")}
             series={series}
             field="visits"
             height={104}
-            hover={hover}
+            hover={index}
             onHover={setHover}
+            onSelect={setSelected}
           />
           <div className="h-4" />
-          <BarStrip
+          <SeriesPlot chart={chart}
             label={t("admin.traffic.trend.signups")}
             series={series}
             field="signups"
             height={56}
-            hover={hover}
+            hover={index}
             onHover={setHover}
+            onSelect={setSelected}
           />
           <div className="mt-1.5 flex justify-between text-[10px] tabular-nums text-ink-3">
             <span>{dayLabel(series[0].day, t.lang)}</span>
@@ -357,21 +381,39 @@ function TrendCard({ summary, period }) {
             </tbody>
           </table>
         </div>
+        <aside className="mod-detail">
+          <label htmlFor="traffic-day" className="text-sm font-semibold">{t("admin.board.detail")}</label>
+          <select id="traffic-day" className="input mt-3 w-full" value={index}
+            onChange={e => { setSelected(Number(e.target.value)); setHover(null); }}>
+            {series.map((p,i) => <option key={p.day} value={i}>{bucketLabel(p.day,step,t.lang)}</option>)}
+          </select>
+          <dl className="mt-4 space-y-3 text-sm">
+            {["visits","signups","share"].map(field => (
+              <div key={field} className="flex justify-between gap-2">
+                <dt className="text-ink-2">{t(field === "share" ? "admin.board.share" : "admin.traffic.trend." + field)}</dt>
+                <dd className="font-semibold tabular-nums">{field === "share" ? fmtPct(rate(point.visits, totals.visits), t.lang) : fmtNum(point[field], t.lang)}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+        </div>
       )}
     </Card>
   );
 }
 
-function BarStrip({ label, series, field, height, hover, onHover }) {
+function SeriesPlot({ chart, label, series, field, height, hover, onHover, onSelect }) {
   const t = useT();
-  const max = Math.max(1, ...series.map((p) => p[field] || 0));
+  const max = Math.max(0, ...series.map((p) => p[field] || 0));
   return (
     <div aria-hidden="true">
       <div className="mb-1 flex items-baseline justify-between text-[11px]">
         <span className="font-medium text-ink-2">{label}</span>
         <span className="tabular-nums text-ink-3">{t("admin.traffic.trend.max", { n: fmtNum(max, t.lang) })}</span>
       </div>
-      <div className="flex items-end gap-[2px] border-b border-line/15" style={{ height }}>
+      {chart === "line" ? (
+        <LinePlot {...{ series, field, max, hover, onHover, onSelect }} height={Math.max(90, height)} />
+      ) : <div className="flex items-end gap-[2px] border-b border-line/15" style={{ height }}>
         {series.map((p, i) => {
           const value = p[field] || 0;
           const h = value > 0 ? Math.max(3, Math.round((value / max) * height)) : 0;
@@ -379,20 +421,52 @@ function BarStrip({ label, series, field, height, hover, onHover }) {
           return (
             <div
               key={p.day}
-              className="flex h-full min-w-0 flex-1 cursor-default items-end"
+              className="flex h-full min-w-0 flex-1 cursor-pointer items-end"
               onMouseEnter={() => onHover(i)}
-              onClick={() => onHover(i)}
+              onClick={() => { onHover(null); onSelect(i); }}
             >
               <div
-                className={`w-full rounded-t-[4px] bg-accent transition-opacity duration-100 ${
-                  dim ? "opacity-35" : hover === i ? "opacity-100" : "opacity-80"
+                className={`w-full rounded-t-[4px] mod-bar transition-opacity duration-100 ${
+                  dim ? "opacity-60" : hover === i ? "opacity-100" : "opacity-80"
                 }`}
                 style={{ height: h }}
               />
             </div>
           );
         })}
-      </div>
+      </div>}
+    </div>
+  );
+}
+
+function LinePlot({ series, field, max, height, hover, onHover, onSelect }) {
+  const count = series.length;
+  const x = i => count === 1 ? 500 : 1000 * i / (count - 1);
+  const y = i => height - 6 - (height - 12) * (series[i][field] || 0) / (max || 1);
+  const path = series.map((_, i) => (i ? "L" : "M") + x(i) + " " + y(i)).join(" ");
+  const gradient = "traffic-fill-" + field;
+  function nearest(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return Math.max(0, Math.min(count - 1, Math.round((event.clientX - rect.left) / rect.width * (count - 1))));
+  }
+  return (
+    <div className="mod-line" style={{ height }}
+      onPointerMove={event => onHover(nearest(event))}
+      onPointerCancel={() => onHover(null)}
+      onClick={event => { onSelect(nearest(event)); onHover(null); }}>
+      <svg viewBox={"0 0 1000 " + height} preserveAspectRatio="none" width="100%" height="100%">
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".26" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={path + " L1000 " + height + " L0 " + height + " Z"} fill={"url(#" + gradient + ")"} />
+        <path d={path} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="mod-guide" style={{ left: x(hover) / 10 + "%" }}>
+        <span style={{ top: y(hover) }} />
+      </span>
     </div>
   );
 }
@@ -403,7 +477,7 @@ function ShareBar({ ratio }) {
   return (
     <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line/[0.08]">
       <div
-        className="h-full rounded-full bg-accent/80"
+        className="h-full rounded-full bg-ink/75"
         style={{ width: `${Math.max(ratio > 0 ? 2 : 0, Math.round(ratio * 100))}%` }}
       />
     </div>

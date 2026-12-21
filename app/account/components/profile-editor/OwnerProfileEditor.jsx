@@ -24,6 +24,7 @@ import ConfirmDialog from "../../../../lib/ui/ConfirmDialog";
 import YearPicker from "../../../../lib/ui/YearPicker";
 import { fetchBuilderById } from "../../../builders/data/fetchBuilders";
 import SocialLinks from "../../../builders/components/SocialLinks";
+import Passport from "../Passport";
 import ProfileHeader from "../../../builders/profile/[username]/components/ProfileHeader";
 import ProfileTabs from "../../../builders/profile/[username]/components/ProfileTabs";
 import ReviewsPanel from "../../../builders/profile/[username]/components/ReviewsPanel";
@@ -48,12 +49,20 @@ const pinnedId = (works) => (works || []).find((w) => w.pinned)?.id || null;
 
 function Presence({ builder, className = "" }) {
   const t = useT();
+  const { user } = useAuth();
   const presence = presenceLabel(builder.online, builder.last_seen_at, t);
-  if (!presence) return null;
+  const joined = user?.created_at && new Date(user.created_at);
   return (
-    <span className={`items-center gap-1.5 text-[13px] lg:text-[13.5px] ${builder.online ? "text-accent-ink" : "text-ink-2"} ${className}`}>
-      <span className={`h-[7px] w-[7px] rounded-full ${builder.online ? "bg-accent" : "bg-line/30"}`} aria-hidden="true" />
-      {presence}
+    <span className={className + " flex-wrap items-center gap-2 text-xs"}>
+      {presence && <span className="identity-glass gap-1.5 rounded-full px-2.5 py-1">
+        <span className={builder.online ? "h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_7px_white]" : "hidden"} aria-hidden="true" />
+        {presence}
+      </span>}
+      {joined && Number.isFinite(joined.getTime()) && (
+        <span className="identity-glass rounded-full px-2.5 py-1">
+          {t("profile.passport.since")} {joined.toLocaleDateString(t.lang, { dateStyle: "medium", timeZone: "UTC" })}
+        </span>
+      )}
     </span>
   );
 }
@@ -541,7 +550,9 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
 
         <div className="section-enter mt-3.5 grid grid-cols-1 items-start gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0">
-            <ProfileHeader builder={builder} editor={header} />
+            <Passport builder stats={stats}>
+              <ProfileHeader builder={builder} editor={header} />
+            </Passport>
 
             {userId && !arranging && <div key={userId}><ListingStats /><Calendar id={userId} editable /></div>}
             <ProfileTabs
@@ -593,7 +604,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
                     />
                   ) : (
                     <div className="flex flex-col items-center gap-2.5 rounded-[18px] border border-dashed border-line/20 px-5 py-7 text-center">
-                      <span className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-accent/[0.12] text-accent-ink">
+                      <span className="identity-glass h-[52px] w-[52px] justify-center rounded-[14px]">
                         <Icon name="image" size={24} />
                       </span>
                       <h2 className="text-base font-semibold">{t("account.editor.works.emptyTitle")}</h2>
@@ -613,8 +624,8 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
 
               {tab === "reviews" && (
                 <>
-                  <p className="mb-2 flex max-w-[680px] gap-2.5 rounded-[14px] border border-line/[0.08] bg-surface px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
-                    <Icon name="lock" size={16} className="mt-0.5 flex-shrink-0 text-ink-3" />
+                  <p className="mx-auto mb-2 flex max-w-[680px] items-center justify-center gap-2.5 text-center rounded-[14px] border border-line/[0.08] bg-surface px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
+                    <Icon name="lock" size={16} className="flex-shrink-0 text-ink-3" />
                     {t("account.editor.reviews.note")}
                   </p>
                   <ReviewsPanel

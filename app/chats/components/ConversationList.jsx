@@ -250,7 +250,7 @@ export default function ConversationList({
     <div className="flex min-h-0 flex-1 flex-col">
       {!compact && (
         <div className="flex-shrink-0 px-3 pb-2 pt-1">
-          <label className="input flex h-9 items-center gap-2 px-3 focus-within:border-accent/60">
+          <label className="input flex h-9 items-center gap-2 px-3 focus-within:border-line/60">
             <Icon name="search" size={15} className="flex-shrink-0 text-ink-3" />
             <input
               value={query}

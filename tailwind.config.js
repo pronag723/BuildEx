@@ -21,6 +21,7 @@ module.exports = {
       screens: {
         xs: "420px"
       },
+      backgroundColor: { black: token("hero-black") },
       colors: {
         canvas: token("canvas"),
         surface: token("surface"),

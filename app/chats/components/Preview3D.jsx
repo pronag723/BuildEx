@@ -84,8 +84,8 @@ export function PreviewComposer({ open, onClose, onSend, profile = false }) {
         import("fflate"),
       ]);
       const model = decodePreview(bytes, gunzipSync);
-      const thumb = await renderThumbnail(THREE, model, { background: themeColor("--surface", "#030303") });
-      setResult({ bytes, meta, thumb, thumbUrl: URL.createObjectURL(thumb) });
+      const thumb = await renderThumbnail(THREE, model, { background: themeColor("--surface", "#080808") });
+      setResult({ bytes, meta, model, thumb, thumbUrl: URL.createObjectURL(thumb) });
       setState("ready");
     } catch (e) {
       // Too big or too spread out: offer to preview just an area of it.
@@ -219,7 +219,7 @@ export function PreviewComposer({ open, onClose, onSend, profile = false }) {
         {(state === "ready" || state === "sending") && result && (
           <div className="mt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={result.thumbUrl} alt={t("chat.preview.thumbAlt")} className="aspect-[16/10] w-full rounded-xl border border-line/[0.09] object-cover" />
+            {profile ? <DraftModel result={result} /> : <img src={result.thumbUrl} alt={t("chat.preview.thumbAlt")} className="aspect-[16/10] w-full rounded-xl border border-line/[0.09] object-cover" />}
             <p className="mt-2 text-xs text-ink-2">
               {t("chat.preview.dims", { size: sizeLine(result.meta.size), blocks: formatCount(result.meta.blocks, t.lang) })}
             </p>
@@ -302,7 +302,7 @@ export function Viewer3D({ meta, onClose }) {
         ]);
         if (disposed || !mountRef.current) return;
         const ctrl = mountViewer(THREE, OrbitControls, mountRef.current, model, {
-          background: themeColor("--canvas", "#030303"),
+          background: themeColor("--canvas", "#080808"),
         });
         ctrlRef.current = ctrl;
         setHeight(ctrl.height);
@@ -413,5 +413,40 @@ export function Viewer3D({ meta, onClose }) {
       </footer>
     </div>,
     document.body
+  );
+}
+
+function DraftModel({ result }) {
+  const t = useT();
+  const mount = useRef(null);
+  const [controls, setControls] = useState(null);
+  useEffect(() => {
+    let viewer;
+    let active = true;
+    Promise.all([import("three"), import("three/examples/jsm/controls/OrbitControls.js"), import("../../../lib/preview/viewer")])
+      .then(([THREE, { OrbitControls }, { mountViewer }]) => {
+        if (!active) return;
+        viewer = mountViewer(THREE, OrbitControls, mount.current, result.model, {
+          background: themeColor("--surface", "#080808"),
+        });
+        setControls(viewer);
+      })
+      .catch(() => { if (active) setControls(false); });
+    return () => {
+      active = false;
+      viewer?.dispose();
+    };
+  }, [result.model]);
+
+  return (
+    <div className="relative overflow-hidden rounded-xl border border-line/10">
+      <div ref={mount} className="aspect-[16/10] w-full cursor-grab active:cursor-grabbing" />
+      {!controls && <img src={result.thumbUrl} alt={t("chat.preview.thumbAlt")} className="absolute inset-0 h-full w-full object-contain" />}
+      {controls && <div className="absolute bottom-2 right-2 flex gap-1 rounded-full bg-black/70 p-1 text-white backdrop-blur-md">
+        <button type="button" className="p-2" aria-label={t("chat.preview.zoomOut")} onClick={() => controls.zoom(1.25)}><Icon name="minus" size={16} /></button>
+        <button type="button" className="p-2" aria-label={t("chat.preview.zoomIn")} onClick={() => controls.zoom(0.8)}><Icon name="plus" size={16} /></button>
+        <button type="button" className="px-2 text-xs" onClick={() => controls.reset()}>{t("chat.preview.reset")}</button>
+      </div>}
+    </div>
   );
 }

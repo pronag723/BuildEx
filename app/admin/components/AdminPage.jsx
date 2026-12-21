@@ -65,6 +65,7 @@ import { useScrollLock } from "../../../lib/useScrollLock";
 import SmartText from "../../../lib/ui/SmartText";
 import { useColors, VerifiedMark } from "../../../lib/ui/ProfileColors";
 import { getSupabaseClient as moderationClient } from "../../../lib/supabase/client";
+import "./Dashboard.css";
 import CatalogNavbar from "../../builders/components/CatalogNavbar";
 import CatalogMobileMenu from "../../builders/components/CatalogMobileMenu";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -133,7 +134,7 @@ export default function AdminPage() {
       <CatalogMobileMenu mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
 
       <main className="flex-1 px-4 pb-20 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-[1440px] mx-auto">
           {!ready ? <Spinner /> : !isAdmin ? <NotAuthorized /> : <Console />}
         </div>
       </main>
@@ -181,40 +182,29 @@ function Console() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-[1.625rem] font-semibold tracking-[-0.02em]">{t("admin.title")}</h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {t("admin.subtitle")}
-        </p>
-      </header>
-
-      <nav
-        className="flex gap-1 overflow-x-auto border-b border-line/[0.08] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        role="tablist"
-      >
-        {SECTIONS.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            role="tab"
-            aria-selected={section === s.key}
-            onClick={() => {
-              if (s.key === "chats") setChatSearch("");
-              setSection(s.key);
-            }}
-            className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-sm font-medium transition-colors ${
-              section === s.key
-                ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent"
-                : "text-ink-2 hover:text-ink"
-            }`}
-          >
-            <Icon name={s.icon} size={15} />
-            {t(`admin.sections.${s.key}`)}
-          </button>
-        ))}
-      </nav>
-
+    <div className="mod-board">
+      <aside className="mod-sidebar">
+        <h1 className="flex items-center gap-2 px-2 py-3 text-sm font-semibold">
+          <Icon name="verified" size={18} />{t("admin.title")}
+        </h1>
+        <nav aria-label={t("admin.title")}>
+          {SECTIONS.map(s => (
+            <button type="button" key={s.key} aria-current={section === s.key ? "page" : undefined}
+              onClick={() => {
+                if (s.key === "chats") setChatSearch("");
+                setSection(s.key);
+              }}>
+              <Icon name={s.icon} size={17} />{t("admin.sections." + s.key)}
+            </button>
+          ))}
+        </nav>
+      </aside>
+      <div className="min-w-0">
+        <header className="mb-5">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-ink-3">BuildEx / {t("admin.title")}</p>
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("admin.sections." + section)}</h2>
+          <p className="mt-1 text-sm text-ink-2">{t("admin.board." + section)}</p>
+        </header>
       {section === "builders" && <BuildersSection />}
       {section === "chats" && <ChatsSection key={chatSearch} initialSearch={chatSearch} />}
       {section === "reports" && <ReportsSection />}
@@ -224,6 +214,7 @@ function Console() {
       {section === "support" && <SupportSection initialConversation={initial.conversation} />}
       {section === "updates" && <UpdatesSection />}
       {section === "community" && <CommunitySection />}
+      </div>
     </div>
   );
 }
@@ -366,7 +357,7 @@ function BuilderRow({ builder: b, onPatch }) {
 
   return (
     <article
-      className={`overflow-hidden rounded-[22px] border bg-[#030303]/90 transition-all duration-200 ${
+      className={`overflow-hidden rounded-[22px] border bg-black/90 transition-all duration-200 ${
         b.is_hidden
           ? "border-amber-400/40"
           : expanded
@@ -455,7 +446,7 @@ function BuilderRow({ builder: b, onPatch }) {
               rows={2}
               maxLength={2000}
               placeholder={t("admin.builders.reasonPlaceholder")}
-              className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-accent/50 resize-none"
+              className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-line/50 resize-none"
             />
             <div className="flex items-center gap-2">
               <button
@@ -762,7 +753,7 @@ function WorkRow({ work: w, onPatch }) {
             rows={2}
             maxLength={2000}
             placeholder={t("admin.builders.reasonPlaceholder")}
-            className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-accent/50 resize-none"
+            className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-line/50 resize-none"
           />
           <div className="flex items-center gap-2">
             <button
@@ -935,7 +926,7 @@ function ReportCard({ report: r, onResolved }) {
         : "border-line/10 bg-line/[0.04] text-ink-2";
 
   return (
-    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#030303]/90">
+    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-black/90">
       <div className="px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span
@@ -1021,7 +1012,7 @@ function ReportCard({ report: r, onResolved }) {
               rows={2}
               maxLength={2000}
               placeholder={t("admin.reports.notePlaceholder")}
-              className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-accent/50 resize-none"
+              className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-line/50 resize-none"
             />
             <ErrorLine>{error}</ErrorLine>
             <div className="flex items-center gap-2 flex-wrap">
@@ -1353,7 +1344,7 @@ function ReviewHideControls({ reviewId, hidden, onHidden }) {
             rows={2}
             maxLength={2000}
             placeholder={t("admin.builders.reasonPlaceholder")}
-            className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-accent/50 resize-none"
+            className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-line/50 resize-none"
           />
           <div className="flex items-center gap-2">
             <button
@@ -1412,7 +1403,7 @@ function ReviewReportCard({ report: r, onResolved, onHidden }) {
         : "border-line/10 bg-line/[0.04] text-ink-2";
 
   return (
-    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#030303]/90">
+    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-black/90">
       <div className="px-4 py-4 sm:px-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span
@@ -1472,7 +1463,7 @@ function ReviewReportCard({ report: r, onResolved, onHidden }) {
               rows={2}
               maxLength={2000}
               placeholder={t("admin.reports.notePlaceholder")}
-              className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-accent/50 resize-none"
+              className="bx-scroll w-full rounded-xl bg-raised border border-line/10 px-3 py-2 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-line/50 resize-none"
             />
             <ErrorLine>{error}</ErrorLine>
             <div className="flex items-center gap-2 flex-wrap">
@@ -1504,7 +1495,7 @@ function ReviewReportCard({ report: r, onResolved, onHidden }) {
 function AdminReviewCard({ review: r, onHidden }) {
   const t = useT();
   return (
-    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#030303]/90">
+    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-black/90">
       <div className="px-4 py-4 sm:px-5 space-y-3">
         {r.open_reports > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-warn">

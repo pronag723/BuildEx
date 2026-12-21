@@ -383,7 +383,7 @@ export default function WorksMosaic({
                     data-nodrag="1"
                     onClick={() => onRemove?.(work)}
                     aria-label={t("account.editor.works.remove", { title: label })}
-                    className="mosaic-pop absolute -left-[7px] -top-[7px] z-[3] flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#030303] text-[#EDEDEB] shadow-[0_2px_6px_rgb(0_0_0/0.5)] lg:-left-2 lg:-top-2 lg:h-7 lg:w-7"
+                    className="mosaic-pop absolute -left-[7px] -top-[7px] z-[3] flex h-[26px] w-[26px] items-center justify-center rounded-full bg-black text-[#EDEDEB] shadow-[0_2px_6px_rgb(0_0_0/0.5)] lg:-left-2 lg:-top-2 lg:h-7 lg:w-7"
                     style={{ animationDelay: `${(i * 0.03).toFixed(2)}s` }}
                   >
                     <Icon name="minus" size={12} strokeWidth={3} />
@@ -396,7 +396,7 @@ export default function WorksMosaic({
                     aria-label={t(work.pinned ? "account.editor.works.unpin" : "account.editor.works.pin", { title: label })}
                     title={t(work.pinned ? "account.editor.works.unpin" : "account.editor.works.pin", { title: label })}
                     className={`mosaic-pop absolute -right-[7px] -top-[7px] z-[3] flex h-[26px] w-[26px] items-center justify-center rounded-full shadow-[0_2px_6px_rgb(0_0_0/0.5)] lg:-right-2 lg:-top-2 lg:h-7 lg:w-7 ${
-                      work.pinned ? "bg-accent text-accent-fg" : "bg-[#030303] text-[#EDEDEB]"
+                      work.pinned ? "bg-accent text-accent-fg" : "bg-black text-[#EDEDEB]"
                     }`}
                     style={{ animationDelay: `${(i * 0.03).toFixed(2)}s` }}
                   >

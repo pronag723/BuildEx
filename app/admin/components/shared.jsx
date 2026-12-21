@@ -48,9 +48,17 @@ export function errText(error, fallbackKey) {
 }
 
 export function Spinner({ small = false }) {
+  const t = useT();
   return (
-    <div className={`flex items-center justify-center ${small ? "py-6" : "py-24"}`}>
-      <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+    <div role="status" className="mod-loading">
+      <span className="sr-only">{t("admin.board.loading")}</span>
+      {!small && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}
+      </div>}
+      <div className="card space-y-4 p-5">
+        {[65, 92, 75, 48].slice(0, small ? 2 : 4).map(width =>
+          <div key={width} className="skeleton h-4 rounded-full" style={{ width: width + "%" }} />)}
+      </div>
     </div>
   );
 }
@@ -60,7 +68,7 @@ export function Spinner({ small = false }) {
 export function SearchBox({ value, onChange, placeholder, label }) {
   const t = useT();
   return (
-    <label className="input flex h-11 items-center gap-2 focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px_rgb(var(--accent)/0.15)]">
+    <label className="input flex h-11 items-center gap-2 focus-within:border-line/60 focus-within:shadow-[0_0_0_3px_rgb(var(--line)/0.15)]">
       <Icon name="search" size={16} className="text-ink-3" />
       <input
         value={value}
@@ -97,7 +105,8 @@ export function Avatar({ url, name, size = 40 }) {
 
 export function EmptyState({ children }) {
   return (
-    <div className="rounded-xl border border-dashed border-line/15 p-8 text-center text-sm text-ink-3">
+    <div className="mod-empty" role="status">
+      <span><Icon name="grid" size={20} /></span>
       {children}
     </div>
   );
@@ -138,7 +147,7 @@ export function PillTabs({ items, value, onChange, label }) {
       type="button"
       onClick={() => onChange(item.key)}
       aria-pressed={value === item.key}
-      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+      className={`mod-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
         value === item.key
           ? "border-accent bg-accent/15 text-accent-ink"
           : "border-line/10 text-ink-2 hover:border-accent/40 hover:bg-line/5"
@@ -156,7 +165,7 @@ export function RefreshButton({ onClick, title }) {
       onClick={onClick}
       title={title}
       aria-label={title}
-      className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-full border border-line/10 text-ink-2 hover:text-accent-ink hover:border-accent/40 transition-all"
+      className="mod-refresh ml-auto inline-flex items-center justify-center w-8 h-8 rounded-full border border-line/10 text-ink-2 hover:text-accent-ink hover:border-accent/40 transition-all"
     >
       <Icon name="refresh" size={14} />
     </button>

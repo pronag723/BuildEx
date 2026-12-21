@@ -52,7 +52,7 @@ export default function EditableAvatar({ userId, src, name, onUploaded, onError 
         disabled={busy}
         aria-label={busy ? t("account.editor.avatar.uploading") : t("account.editor.avatar.change")}
         aria-busy={busy}
-        className="relative block rounded-[22px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/60 lg:rounded-[30px]"
+        className="relative block rounded-[22px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line/60 lg:rounded-[30px]"
       >
         <Avatar
           src={src}

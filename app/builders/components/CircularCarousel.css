@@ -1,5 +1,5 @@
 .circular-carousel {
-  --cc-fade: #000000;
+  --cc-fade: rgb(var(--hero-black));
   --cc-radius: 12px;
   --cc-inner: 0.4;
   position: relative;
@@ -119,7 +119,7 @@
 }
 
 .circular-carousel__inner {
-  background: #000000;
+  background: rgb(var(--hero-black));
   opacity: var(--cc-inner);
 }
 

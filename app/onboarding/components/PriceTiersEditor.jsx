@@ -41,7 +41,7 @@ function TierForm({ initial, onSave, onCancel, saving }) {
       </div>
       <div>
         <label className="onb-label mb-1 block" htmlFor="tier-description">{t("account.prices.description")}</label>
-        <textarea id="tier-description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value.slice(0, 300) }))} placeholder={t("account.prices.descriptionPlaceholder")} className="onb-input onb-textarea min-h-[4.5rem]" />
+        <textarea id="tier-description" rows={1} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value.slice(0, 300) }))} placeholder={t("account.prices.descriptionPlaceholder")} className="onb-input onb-textarea" />
       </div>
       <div className="grid grid-cols-3 gap-2">
         <div>

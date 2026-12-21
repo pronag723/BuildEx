@@ -126,7 +126,7 @@ export default function ColorPicker({ value, onChange, className = "" }) {
           maxLength={7}
           spellCheck="false"
           aria-label={t("account.editor.bg.hex")}
-          className="h-[30px] w-[78px] flex-shrink-0 rounded-lg border border-line/10 bg-raised px-2 font-mono text-[12.5px] font-semibold uppercase text-ink-2 outline-none focus:border-accent/60"
+          className="h-[30px] w-[78px] flex-shrink-0 rounded-lg border border-line/10 bg-raised px-2 font-mono text-[12.5px] font-semibold uppercase text-ink-2 outline-none focus:border-line/60"
         />
       </div>
     </div>

@@ -89,7 +89,7 @@ export default function NewChatDialog({ open, onClose, onPick }) {
           </GlassButton>
         </div>
         <div className="px-4">
-          <label className="input flex items-center gap-2 focus-within:border-accent/60">
+          <label className="input flex items-center gap-2 focus-within:border-line/60">
             <Icon name="search" size={16} className="flex-shrink-0 text-ink-3" />
             <input
               ref={inputRef}
