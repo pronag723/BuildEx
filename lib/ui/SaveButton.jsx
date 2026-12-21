@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlassButton } from "./GlassAction";
 import BurstIcon, { useBurst } from "./BurstIcon";
 
@@ -30,6 +30,7 @@ export default function SaveButton({
   const [pending, setPending] = useState(null);
   const { fx, play, cancel, end } = useBurst();
 
+  const saving = useRef(false);
   const shown = pending ?? saved;
 
   useEffect(() => {
@@ -41,14 +42,21 @@ export default function SaveButton({
       e.preventDefault();
       e.stopPropagation();
     }
+    if (saving.current || e.detail > 1) return;
+    saving.current = true;
     const next = !shown;
     setPending(next);
     play(next ? "on" : "off");
 
-    const result = await onToggle?.();
-    if (!result?.ok) {
-      setPending(null);
-      cancel();
+    let ok = false;
+    try {
+      ok = Boolean((await onToggle?.())?.ok);
+    } finally {
+      saving.current = false;
+      if (!ok) {
+        setPending(null);
+        cancel();
+      }
     }
   };
 

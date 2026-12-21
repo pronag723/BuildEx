@@ -25,6 +25,8 @@ import CatalogMobileMenu from "./CatalogMobileMenu";
 import CatalogSearch from "./CatalogSearch";
 import CatalogSort from "./CatalogSort";
 import FiltersMobileModal from "./FiltersMobileModal";
+import BuilderComparison from "./BuilderComparison";
+import { Columns2 } from "lucide-react";
 import BuilderGrid from "./BuilderGrid";
 import { BecomeBuilderBanner, BecomeBuilderInline, useBuilderPrompt } from "./BecomeBuilderPrompt";
 import PaginationControls from "./PaginationControls";
@@ -102,6 +104,7 @@ export default function CatalogPage() {
   const { favoriteIds, canFavorite } = useFavorites();
 
   // ── Live builder feed ────────────────────────────────────────────────────────
+  const [comparison, setComparison] = useState(null);
   const [builders, setBuilders] = useState([]);
   const [buildersLoading, setBuildersLoading] = useState(true);
 
@@ -277,6 +280,12 @@ export default function CatalogPage() {
           {/* ── Search + filters ────────────────────────────────────────── */}
           <div className="flex gap-2">
             <CatalogSearch query={query} onQueryChange={handleQueryChange} />
+            <button type="button" className="btn btn-primary h-11 px-3" aria-haspopup="dialog"
+              aria-label={t("catalog.compare.title")} title={t("catalog.compare.title")}
+              disabled={builders.length < 2}
+              onClick={() => setComparison(filteredBuilders[0] || builders[0])}>
+              <Columns2 size={17} /><span className="hidden md:inline">{t("catalog.compare.title")}</span>
+            </button>
             <GlassButton material="clear" pull={false}
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
@@ -361,7 +370,11 @@ export default function CatalogPage() {
           </div>
 
           {/* ── Builder grid ────────────────────────────────────────────── */}
+          {comparison && <BuilderComparison builders={builders} first={comparison}
+            second={filteredBuilders.find(b => b.id !== comparison.id)}
+            close={() => setComparison(null)} />}
           <BuilderGrid
+            onCompare={builders.length > 1 ? setComparison : null}
             builders={visibleBuilders}
             loading={buildersLoading}
             hasNarrowing={hasNarrowing}

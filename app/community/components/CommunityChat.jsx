@@ -1,5 +1,6 @@
 "use client";
 
+import { ChatName } from "../../../lib/ui/ProfileColors";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
@@ -292,7 +293,7 @@ export default function CommunityChat({ onBack }) {
                         )}
                         {!grouped && (
                           <p className="flex items-baseline gap-2">
-                            <span className={`truncate text-sm font-semibold ${mine ? "text-accent-ink" : "text-ink"}`}>{name(m.author)}</span>
+                            <span className={`truncate text-sm font-semibold ${mine ? "text-accent-ink" : "text-ink"}`}><ChatName id={m.author?.id}>{name(m.author)}</ChatName></span>
                             {m.author?.isBuilder && <span className="text-[11px] text-ink-3">{t("community.chat.builder")}</span>}
                             <time className="flex-shrink-0 text-[11px] text-ink-3" dateTime={m.createdAt}>{timeOf(m.createdAt, t.lang)}</time>
                           </p>

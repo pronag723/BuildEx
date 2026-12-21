@@ -33,7 +33,7 @@ function CardSkeleton() {
 // phone, two on desktop — and only when more cards follow it.
 const INLINE_AFTER = 6;
 
-export default function BuilderGrid({ builders, loading = false, hasNarrowing = false, onClearAll, inline = null }) {
+export default function BuilderGrid({ builders, onCompare, loading = false, hasNarrowing = false, onClearAll, inline = null }) {
   const t = useT();
 
   if (loading) {
@@ -70,7 +70,7 @@ export default function BuilderGrid({ builders, loading = false, hasNarrowing = 
     <div className={GRID}>
       {builders.map((builder, i) => (
         <Fragment key={builder.username}>
-          <BuilderCard builder={builder} />
+          <BuilderCard builder={builder} onCompare={onCompare} />
           {inline && i === INLINE_AFTER - 1 && builders.length > INLINE_AFTER && inline}
         </Fragment>
       ))}

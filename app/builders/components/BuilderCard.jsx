@@ -1,5 +1,6 @@
 "use client";
 
+import { useColors, cardStyle, Nameplate } from "../../../lib/ui/ProfileColors";
 import { useRef, useState } from "react";
 import QuickLook from "./QuickLook";
 import Link from "next/link";
@@ -15,8 +16,11 @@ import { experienceLabel } from "../profile/[username]/components/profileText";
 // carries no separate "View profile" button: what it spends its space on is
 // the work (a swipeable strip of their portfolio) and the few facts a client
 // scans for — who they are, how much they have shown, how long they have built.
-export default function BuilderCard({ builder }) {
+export default function BuilderCard({ builder, onCompare }) {
   const t = useT();
+  const colors = useColors(builder.id);
+  const countReviews = builder.reviewsCount ?? 0;
+  const rating = builder.ratingAvg?.toLocaleString(t.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const previews = builder.portfolio.slice(0, 6);
   const count = previews.length;
   const buildCount = builder.portfolio.length;
@@ -63,6 +67,7 @@ export default function BuilderCard({ builder }) {
 
   return (
     <article
+      style={cardStyle(colors)}
       className="builder-card relative card group flex flex-col overflow-hidden"
     >
       <Link aria-label={builder.display_name} className="absolute inset-0 z-[1]" href={`/builders/profile?u=${encodeURIComponent(builder.username)}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
@@ -173,7 +178,7 @@ export default function BuilderCard({ builder }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
               <p className="min-w-0 truncate text-sm font-semibold leading-tight sm:text-[15px]">
-                {builder.display_name}
+                <Nameplate colors={colors}>{builder.display_name}</Nameplate>
               </p>
               <Icon
                 name="arrowRight"
@@ -195,6 +200,13 @@ export default function BuilderCard({ builder }) {
 
         {buildCount > 0 && <QuickLook builder={builder} works={builder.portfolio} />}
 
+        {onCompare && (
+          <button type="button" className="relative z-10 rounded-xl border border-line/15 px-2 py-2 text-sm font-medium hover:bg-line/10"
+            onClick={() => onCompare(builder)} aria-haspopup="dialog">
+            {t("catalog.compare.short")}
+          </button>
+        )}
+
         {experience && (
           <p className="flex items-center gap-1.5 truncate text-xs text-ink-3">
             <Icon name="briefcase" size={13} className="flex-shrink-0" />
@@ -210,6 +222,13 @@ export default function BuilderCard({ builder }) {
             <p className="line-clamp-2 text-[13px] leading-relaxed text-ink-2">{builder.bio}</p>
           </div>
         )}
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line/10 pt-3 text-xs text-ink-2">
+          <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-ink">
+            <Icon name="star" size={14} filled={!!rating} className={rating ? "text-amber-400" : "text-ink-3"} />
+            {rating ?? "—"} <span className="font-normal text-ink-3">/ 5</span>
+          </span>
+          <span>{countReviews ? `${countReviews} ${t("profile.stats.reviews", { count: countReviews })}` : t("card.noReviews")}</span>
+        </footer>
       </div>
     </article>
   );

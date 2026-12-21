@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfileMark } from "../../../../../lib/ui/ProfileColors";
 import { useEffect, useRef } from "react";
 import { GlassButton, GlassLink } from "../../../../../lib/ui/GlassAction";
 
@@ -128,7 +129,7 @@ export default function ProfileHeader({
         {/* Name row with Save / Share — desktop only; the phone has its own below. */}
         <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 lg:flex">
           <h1 className="break-words text-[1.75rem] font-semibold leading-tight tracking-[-0.02em]">
-            {builder.display_name}
+            {builder.display_name}<ProfileMark id={builder.id} />
           </h1>
           <span className="text-[15px] text-ink-3">@{builder.username}</span>
           <div className="ml-auto flex gap-2">
@@ -147,7 +148,7 @@ export default function ProfileHeader({
 
       <div className="col-span-2 mt-3.5 min-w-0 lg:col-span-1 lg:col-start-2 lg:mt-3">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 lg:hidden">
-          <h1 className="break-words text-[1.125rem] font-semibold tracking-[-0.01em]">{builder.display_name}</h1>
+          <h1 className="break-words text-[1.125rem] font-semibold tracking-[-0.01em]">{builder.display_name}<ProfileMark id={builder.id} /></h1>
           <span className="text-sm text-ink-3">@{builder.username}</span>
         </div>
 

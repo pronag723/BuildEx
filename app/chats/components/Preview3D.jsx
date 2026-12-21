@@ -16,7 +16,7 @@ import { loadPreviewModel, previewFileUrl } from "../../../lib/preview/api";
 // full-screen viewer. three.js and the voxels load only when someone makes a
 // preview or presses "Open in 3D"; the card itself is a small picture.
 
-// The theme's canvas colour for the 3D background ("21 21 21" → rgb()).
+// The theme's canvas colour for the 3D background ("3 3 3" → rgb()).
 function themeColor(token, fallback) {
   if (typeof window === "undefined") return fallback;
   const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
@@ -37,7 +37,7 @@ function fileSize(bytes, t) {
  * form when the build is too big, and the finished preview with a caption
  * box. `onSend({ bytes, thumb, meta, caption })` resolves to { error }.
  */
-export function PreviewComposer({ open, onClose, onSend }) {
+export function PreviewComposer({ open, onClose, onSend, profile = false }) {
   const t = useT();
   const fileRef = useRef(null);
   const [file, setFile] = useState(null);
@@ -84,7 +84,7 @@ export function PreviewComposer({ open, onClose, onSend }) {
         import("fflate"),
       ]);
       const model = decodePreview(bytes, gunzipSync);
-      const thumb = await renderThumbnail(THREE, model, { background: themeColor("--surface", "#1c1c1c") });
+      const thumb = await renderThumbnail(THREE, model, { background: themeColor("--surface", "#030303") });
       setResult({ bytes, meta, thumb, thumbUrl: URL.createObjectURL(thumb) });
       setState("ready");
     } catch (e) {
@@ -115,6 +115,7 @@ export function PreviewComposer({ open, onClose, onSend }) {
     setState("sending");
     const { error: err } = (await onSend({ bytes: result.bytes, thumb: result.thumb, meta: result.meta, caption: caption.trim() })) || {};
     if (err) {
+      if (profile) setError("publish");
       setState("ready");
       return;
     }
@@ -138,12 +139,12 @@ export function PreviewComposer({ open, onClose, onSend }) {
   const areaOk = area.x.trim() !== "" && area.z.trim() !== "" && Number.isFinite(ax) && Number.isFinite(az);
 
   return createPortal(
-    <div className="fixed inset-0 z-[210] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t("chat.preview.title")}>
+    <div className="fixed inset-0 z-[210] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t(profile ? "profile.model.title" : "chat.preview.title")}>
       {input}
       <div className="absolute inset-0 bg-black/60" onClick={close} />
       <div className="safe-bottom relative w-full rounded-t-2xl border border-line/10 bg-surface p-5 shadow-pop sm:max-w-md sm:rounded-2xl">
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-base font-semibold">{t("chat.preview.title")}</h2>
+          <h2 className="flex-1 text-base font-semibold">{t(profile ? "profile.model.title" : "chat.preview.title")}</h2>
           <GlassButton type="button" onClick={close} className="btn btn-ghost btn-icon -mr-2" aria-label={t("common.close")}>
             <Icon name="close" size={18} />
           </GlassButton>
@@ -223,18 +224,18 @@ export function PreviewComposer({ open, onClose, onSend }) {
               {t("chat.preview.dims", { size: sizeLine(result.meta.size), blocks: formatCount(result.meta.blocks, t.lang) })}
             </p>
             <input
-              value={caption}
+              maxLength={profile ? 200 : undefined} value={caption}
               onChange={(e) => setCaption(e.target.value.slice(0, 200))}
               placeholder={t("chat.preview.captionPlaceholder")}
               aria-label={t("chat.preview.captionPlaceholder")}
               className="input mt-3"
             />
-            <p className="mt-2 text-xs leading-relaxed text-ink-3">{t("chat.preview.onlyPreview")}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-3">{profile && error === "publish" && <span className="block text-danger">{t("profile.model.error")}</span>}{t(profile ? "profile.model.privacy" : "chat.preview.onlyPreview")}</p>
             <div className="mt-4 flex justify-end gap-2">
               <GlassButton type="button" onClick={close} disabled={state === "sending"} className="btn btn-ghost">{t("common.cancel")}</GlassButton>
               <GlassButton type="button" onClick={send} disabled={state === "sending"} className="btn btn-primary">
                 {state === "sending" && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-fg/30 border-t-accent-fg" />}
-                {t("chat.preview.send")}
+                {t(profile ? "profile.model.publish" : "chat.preview.send")}
               </GlassButton>
             </div>
           </div>
@@ -301,7 +302,7 @@ export function Viewer3D({ meta, onClose }) {
         ]);
         if (disposed || !mountRef.current) return;
         const ctrl = mountViewer(THREE, OrbitControls, mountRef.current, model, {
-          background: themeColor("--canvas", "#151515"),
+          background: themeColor("--canvas", "#030303"),
         });
         ctrlRef.current = ctrl;
         setHeight(ctrl.height);

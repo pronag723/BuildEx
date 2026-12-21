@@ -1,5 +1,6 @@
 "use client";
 
+import { ChatName } from "../../../lib/ui/ProfileColors";
 import { useEffect, useMemo, useState } from "react";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import SwipeRow from "./SwipeRow";
@@ -80,7 +81,7 @@ export function PersonRow({ person, onSelect, action }) {
       />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{name}</span>
+          <span className="truncate text-sm font-semibold"><ChatName id={person.id}>{name}</ChatName></span>
           {person.is_builder && <span className="tag h-[18px] px-1.5 text-[10px]">{t("chat.builderTag")}</span>}
         </span>
         {person.username && <span className="block truncate text-xs text-ink-3">@{person.username}</span>}
@@ -343,7 +344,7 @@ export default function ConversationList({
               <PresenceAvatar src={avatarSrc} name={name} size={44} lastSeenAt={c.other_last_seen_at} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "font-medium"}`}>{name}</span>
+                  <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "font-medium"}`}><ChatName id={c.other_id}>{name}</ChatName></span>
                   {c.other_is_builder && (
                     <span className="tag h-[18px] flex-shrink-0 px-1.5 text-[10px]">{t("chat.builderTag")}</span>
                   )}

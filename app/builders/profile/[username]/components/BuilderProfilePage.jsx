@@ -20,6 +20,8 @@ import { WORKS_PAGE_SIZE, fetchPriceTiers, fetchWork, fetchWorks, fetchWorksCoun
 import { fetchBuilderStats, fetchMyLikes, recordWorkView, toggleWorkLike } from "../../../../../lib/works/engagement";
 import ProfileHeader from "./ProfileHeader";
 import ProfileTabs, { PROFILE_TABS } from "./ProfileTabs";
+import { Calendar, useListingVisit } from "../../../components/BuilderTools";
+import ProfilePreview from "../../../components/ProfilePreview";
 import QuickLook from "../../../components/QuickLook";
 import WorksMosaic, { WorksMosaicSkeleton } from "./WorksMosaic";
 import PriceList from "./PriceList";
@@ -85,7 +87,8 @@ export default function BuilderProfilePage({ builder }) {
   const t = useT();
   const router = useRouter();
   const gate = useAuthGate();
-  const { user } = useAuth();
+  const { user, status } = useAuth();
+  useListingVisit(builder.id, status, user?.id);
   const userId = user?.id || null;
   const isOwner = userId === builder.id;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -429,6 +432,7 @@ export default function BuilderProfilePage({ builder }) {
               />
 
               {/* No wrapper: a sticky element only sticks within its parent. */}
+              <Calendar key={builder.id} id={builder.id} />
               <ProfileTabs
                 tab={tab}
                 onChange={changeTab}
@@ -444,6 +448,7 @@ export default function BuilderProfilePage({ builder }) {
               >
                 {tab === "works" && (
                   <>
+                    <ProfilePreview key={builder.id} builderId={builder.id} />
                     {works.length > 0 && <div className="mb-4"><QuickLook builder={builder} works={works} total={worksTotal} /></div>}
                   <WorksMosaic
                     works={works}

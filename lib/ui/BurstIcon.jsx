@@ -43,16 +43,16 @@ export function useBurst() {
 export default function BurstIcon({ name, on, fx, onBurstEnd, size = 18, tone = "heart", className = "" }) {
   return (
     <span className={`burst ${className}`} data-on={on ? "on" : "off"} data-tone={tone}>
-      <span key={fx?.id ?? 0} className="burst-icon" data-fx={fx?.kind || undefined}>
+      <span key={`icon-${fx?.id ?? 0}`} className="burst-icon" data-fx={fx?.kind || undefined}>
         <Icon name={name} size={size} filled={on} />
       </span>
       {fx?.kind === "on" && (
-        <span key={fx.id} className="burst-fx" aria-hidden="true">
+        <span key={`burst-${fx.id}`} className="burst-fx" aria-hidden="true">
           {/* The ring runs longest: when it ends, the burst is over. */}
           <span className="burst-ring" onAnimationEnd={onBurstEnd} />
           {PARTICLES.map((p, i) => (
             <span key={i} className="burst-particle" style={{ "--a": `${p.a}deg`, "--d": `${p.d}px` }}>
-              {i % 2 === 0 ? <Icon name={name} size={7} filled strokeWidth={0} /> : <span className="burst-dot" />}
+              {tone !== "save" && i % 2 === 0 ? <Icon name={name} size={7} filled strokeWidth={0} /> : <span className="burst-dot" />}
             </span>
           ))}
         </span>

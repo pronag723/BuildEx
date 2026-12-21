@@ -1,5 +1,8 @@
 "use client";
 
+import { ProfileMark } from "../../../../lib/ui/ProfileColors";
+import { Calendar, ListingStats } from "../../../builders/components/BuilderTools";
+import ProfilePreview from "../../../builders/components/ProfilePreview";
 import { GlassButton } from "../../../../lib/ui/GlassAction";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -405,7 +408,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
           >
             <span className="flex items-center gap-[7px]">
               <span className="min-w-0 break-words text-[22px] font-semibold leading-tight tracking-[-0.02em] lg:text-[1.75rem]">
-                {builder.display_name}
+                {builder.display_name}<ProfileMark id={userId} />
               </span>
               <PenGlyph className="lg:hidden" />
             </span>
@@ -540,6 +543,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
           <div className="min-w-0">
             <ProfileHeader builder={builder} editor={header} />
 
+            {userId && !arranging && <div key={userId}><ListingStats /><Calendar id={userId} editable /></div>}
             <ProfileTabs
               tab={tab}
               onChange={changeTab}
@@ -551,6 +555,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
             <section id={`profile-panel-${tab}`} role="tabpanel" aria-labelledby={`profile-tab-${tab}`} className="pt-3 lg:pt-5">
               {tab === "works" && (
                 <>
+                  {userId && !arranging && <ProfilePreview key={userId} builderId={userId} editable />}
                   {/* Phone toolbar; desktop has these at the end of the tab row. */}
                   {arranging ? (
                     // One bar the height of the Add / Arrange row it replaces,

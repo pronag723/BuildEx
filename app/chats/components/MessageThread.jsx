@@ -1,5 +1,6 @@
 "use client";
 
+import { ChatName } from "../../../lib/ui/ProfileColors";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
@@ -505,7 +506,7 @@ export default function MessageThread({
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-tight">{peerName}</p>
+          <p className="truncate text-sm font-semibold leading-tight"><ChatName id={isSupport ? null : peer?.id}>{peerName}</ChatName></p>
           {isSupport ? (
             <p className="truncate text-xs text-ink-3">{t("chat.support.subtitle")}</p>
           ) : (

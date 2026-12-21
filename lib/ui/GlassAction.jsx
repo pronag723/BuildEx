@@ -5,10 +5,10 @@ import { GlassLayer, GlassSwap } from "./liquid-glass/glass-layer";
 
 // Keep BuildEx's native elements, semantics, classes and event handlers.
 // Secondary/ghost actions are transparent; primary and destructive actions
-// keep their original green/red/brand colour in the tinted material.
+// keep their original white/red/brand colour in the tinted material.
 function materialFor(material, className) {
   if (material) return material;
-  return /\bbtn-(primary|danger)\b/.test(className) || !/\bbtn-(secondary|ghost|outline)\b/.test(className)
+  return /\bbtn-(primary|outline|danger)\b/.test(className) || !/\bbtn-(secondary|ghost)\b/.test(className)
     ? "tinted" : "clear";
 }
 function glassClass(material, className) {

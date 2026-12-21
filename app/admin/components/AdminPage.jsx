@@ -63,6 +63,8 @@ import { Icon } from "../../../lib/icons";
 import { publicAsset } from "../../home/utils";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import SmartText from "../../../lib/ui/SmartText";
+import { useColors, VerifiedMark } from "../../../lib/ui/ProfileColors";
+import { getSupabaseClient as moderationClient } from "../../../lib/supabase/client";
 import CatalogNavbar from "../../builders/components/CatalogNavbar";
 import CatalogMobileMenu from "../../builders/components/CatalogMobileMenu";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -298,6 +300,22 @@ function BuildersSection() {
 }
 
 function BuilderRow({ builder: b, onPatch }) {
+  const identity = useColors(b.builder_id);
+  const verified = b.verified ?? identity?.verified;
+  async function toggleVerified() {
+    if (busy || !window.confirm(t(verified ? "profile.tools.revoke" : "profile.tools.verify") + " · @" + b.username + "?")) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { error } = await moderationClient().rpc("admin_verify_builder", { p_builder: b.builder_id, p_verified: !verified });
+      if (error) throw error;
+      onPatch(b.builder_id, { verified: !verified });
+    } catch {
+      setError(t("profile.tools.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
   const [expanded, setExpanded] = useState(false);
   const [worksOpen, setWorksOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -348,7 +366,7 @@ function BuilderRow({ builder: b, onPatch }) {
 
   return (
     <article
-      className={`overflow-hidden rounded-[22px] border bg-[#1d201f]/90 transition-all duration-200 ${
+      className={`overflow-hidden rounded-[22px] border bg-[#030303]/90 transition-all duration-200 ${
         b.is_hidden
           ? "border-amber-400/40"
           : expanded
@@ -363,6 +381,7 @@ function BuilderRow({ builder: b, onPatch }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <p className="font-bold text-[15px] text-ink truncate">{name}</p>
+              {verified && <VerifiedMark />}
               {b.is_hidden && (
                 <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-warn">
                   <Icon name="eyeOff" size={11} /> {t("admin.builders.hidden")}
@@ -377,7 +396,11 @@ function BuilderRow({ builder: b, onPatch }) {
             </p>
           </div>
 
-          <div className="flex w-full items-center gap-1.5 sm:w-auto sm:flex-shrink-0">
+          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+            <button type="button" disabled={busy || verified == null} onClick={toggleVerified}
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-line/20 px-3 text-xs font-semibold disabled:opacity-50">
+              {identity?.failed ? t("profile.tools.error") : t(verified ? "profile.tools.revoke" : "profile.tools.verify")}
+            </button>
             <Link
               href={profileHref(b.username)}
               target="_blank"
@@ -912,7 +935,7 @@ function ReportCard({ report: r, onResolved }) {
         : "border-line/10 bg-line/[0.04] text-ink-2";
 
   return (
-    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#1d201f]/90">
+    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#030303]/90">
       <div className="px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span
@@ -1389,7 +1412,7 @@ function ReviewReportCard({ report: r, onResolved, onHidden }) {
         : "border-line/10 bg-line/[0.04] text-ink-2";
 
   return (
-    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#1d201f]/90">
+    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#030303]/90">
       <div className="px-4 py-4 sm:px-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span
@@ -1481,7 +1504,7 @@ function ReviewReportCard({ report: r, onResolved, onHidden }) {
 function AdminReviewCard({ review: r, onHidden }) {
   const t = useT();
   return (
-    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#1d201f]/90">
+    <article className="overflow-hidden rounded-[22px] border border-line/[0.11] bg-[#030303]/90">
       <div className="px-4 py-4 sm:px-5 space-y-3">
         {r.open_reports > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-warn">

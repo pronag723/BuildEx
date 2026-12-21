@@ -1,5 +1,5 @@
 .traffic-hero {
-  position:relative; isolation:isolate; overflow:hidden; background:#030303; color:#fafafa;
+  position:relative; isolation:isolate; overflow:hidden; background:rgb(var(--hero-black)); color:#fafafa;
   margin-top:calc(-1 * var(--header-h)); padding-top:var(--header-h);
 }
 .traffic-layout {
@@ -17,7 +17,7 @@
 .traffic-links {display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .traffic-links a {display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:600}
 .traffic-links a:first-child {padding:0 24px;border-radius:99px;background:#fafafa;color:#111;transition:background .2s}
-.traffic-links a:first-child:hover {background:rgb(var(--accent))}
+.traffic-links a:first-child:hover {background-color:white}
 .traffic-links a:hover svg {transform:translate(2px,-2px)}
 .traffic-dial {position:relative;width:min(30%,350px);margin-top:11%;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000}
 .traffic-dial label {display:flex;justify-content:space-between;color:#bfbfc4;font-size:14px}

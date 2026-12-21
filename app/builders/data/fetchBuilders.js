@@ -53,7 +53,7 @@ export const PROFILE_SELECT =
   // title. The FK is named: work_likes and portfolio_images also link
   // profiles and works, so an unnamed embed is ambiguous (PGRST201). RLS
   // already drops works a moderator took down.
-  "works:works!works_builder_id_fkey(id, title, position, created_at, " +
+  "works:works!works_builder_id_fkey(id, title, duration_days, position, created_at, " +
   "photos:portfolio_images!portfolio_images_work_id_fkey(url, position))";
 
 const byPosition = (a, b) => (a.position ?? 0) - (b.position ?? 0);
@@ -72,7 +72,7 @@ function mapPortfolio(rows, works) {
     )
     .map((w) => {
       const images = w.photos.slice().sort(byPosition).map((photo) => rewriteStorageUrl(photo.url));
-      return { id: w.id, title: w.title || "Build", thumbnail: images[0], images };
+      return { id: w.id, title: w.title || "Build", durationDays: w.duration_days, thumbnail: images[0], images };
     });
   if (covers.length > 0) return covers;
 
@@ -166,7 +166,8 @@ export async function fetchBuilders() {
   const base = () =>
     supabase
       .from("profiles")
-      .select(PROFILE_SELECT)
+      .select(PROFILE_SELECT + ",reviews:builder_reviews!builder_reviews_builder_id_fkey(rating)")
+      .is("reviews.hidden_at", null)
       .not("onboarding_completed_at", "is", null)
       .not("username", "is", null);
 
@@ -179,7 +180,16 @@ export async function fetchBuilders() {
     ? []
     : (data || [])
         .filter((row) => row.builder && !isHiddenFromFeed(row.builder) && hasPortfolio(row))
-        .map(mapRow);
+        .map(row => {
+          const reviews = row.reviews || [];
+          const count = reviews.length;
+          const sum = reviews.reduce((total, review) => total + review.rating, 0);
+          return {
+            ...mapRow(row),
+            reviewsCount: count,
+            ratingAvg: count ? Math.round(sum * 10 / count) / 10 : null,
+          };
+        });
 
   return { builders, error: error || null };
 }

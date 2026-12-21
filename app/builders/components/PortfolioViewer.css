@@ -1,6 +1,6 @@
 .portfolio-view {
   box-sizing:border-box; margin:auto; padding:0; border:1px solid #ffffff25;
-  background:#101116; color:#fafafa; width:min(1120px,96vw); max-width:100vw;
+  background:#030303; color:#fafafa; width:min(1120px,96vw); max-width:100vw;
   max-height:96dvh; border-radius:24px; box-shadow:0 28px 100px #0009;
   overscroll-behavior:contain;
 }
@@ -19,7 +19,7 @@
 .pv-single:only-child {width:min(90%,720px)}
 .pv-single img {width:100%;height:min(44dvh,360px);object-fit:cover;border-radius:16px}
 .pv-single span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.portfolio-view.full {width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:#070809}
+.portfolio-view.full {width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:#030303}
 .portfolio-view.full>div {height:100%;display:flex;flex-direction:column}
 .pv-scroll {overflow:auto;flex:1;min-height:0}
 .pv-image {display:block;width:100%;height:100%;cursor:zoom-in;padding:0}
