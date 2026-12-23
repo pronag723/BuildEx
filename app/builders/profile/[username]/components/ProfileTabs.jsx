@@ -75,7 +75,7 @@ export default function ProfileTabs({ tab, onChange, worksCount, reviewsCount, t
           </button>
         ))}
       </div>
-      {trailing && <div className="ml-auto hidden min-w-0 items-center gap-2 text-right lg:flex">{trailing}</div>}
+      {trailing && <div className="hidden min-w-0 basis-full items-center justify-end gap-2 lg:flex">{trailing}</div>}
     </div>
   );
 }

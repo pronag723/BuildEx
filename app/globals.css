@@ -3311,3 +3311,10 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   border:none!important;
   box-shadow:none!important;
 }
+
+:root {
+  --bx-ex: #58d6a0;
+  --bx-version: #58d6a0;
+  --bx-trail: #419b78;
+}
+:root:not(.light) #builders .builder-card { background-color: #151618; }

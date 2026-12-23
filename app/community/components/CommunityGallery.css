@@ -1,0 +1,59 @@
+.bx-carousel {
+  border: 1px solid rgb(var(--ink) / 0.13);
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgb(var(--surface) / 0.7);
+}
+.bx-stage {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  perspective: 1050px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  padding: 38px 0 24px;
+  overflow: hidden;
+}
+.bx-tint {
+  position: absolute;
+  inset: -15%;
+  background: center/cover;
+  filter: blur(48px) saturate(160%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.bx-slide {
+  position: relative;
+  grid-area: 1/1;
+  width: min(62%, 540px);
+  transform: translateX(calc(var(--side) * 74%))
+    translateZ(calc(var(--depth) * -155px)) rotateY(calc(var(--side) * -38deg));
+  filter: brightness(calc(1 - var(--depth) * 0.24));
+  box-shadow: 0 15px 32px #0005;
+  border-radius: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bx-slide {
+    transition:
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.4s;
+  }
+  .bx-tint {
+    animation: bx-tint-in 0.45s ease-out;
+  }
+}
+@keyframes bx-tint-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 700px) {
+  .bx-slide {
+    width: 78%;
+  }
+}
+
+#showcase-discussion .chat-capsule {
+  background: rgb(var(--ink) / 0.05);
+}

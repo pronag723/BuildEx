@@ -27,7 +27,6 @@ import { animateIcons } from './iconPop.mjs';
 import CommunitySidebar from "./CommunitySidebar";
 import MobileRail from "./MobileRail";
 import ChannelHeader from "./ChannelHeader";
-import RightRail from "./RightRail";
 import ShowcasePosts from "./ShowcasePosts";
 import SavedSection from "./SavedSection";
 import RequestsSection from "./RequestsSection";
@@ -83,7 +82,7 @@ function ChannelContent({ channel, rule, onBack, onOpenTopic }) {
     return <RulesSection rule={rule} onBack={onBack} />;
   }
   if (channel === "showcase") {
-    return <ShowcasePosts onBack={onBack} onOpenPost={(id) => onOpenTopic(id, "showcase")} />;
+    return <ShowcasePosts onBack={onBack} onOpenPost={(id, comments) => onOpenTopic(id, "showcase", comments)} />;
   }
   if (channel === "chat") {
     return <CommunityChat onBack={onBack} />;
@@ -107,7 +106,6 @@ export default function CommunityPage() {
   const t = useT();
   const { status, user } = useAuth();
   const desktop = useIsDesktop();
-  const wide = useMediaQuery("(min-width: 1280px)");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useScrollLock(mobileMenuOpen);
   const [loc, setLoc] = useState({ channel: null, topic: null, rule: null });
@@ -148,10 +146,10 @@ export default function CommunityPage() {
   const go = useCallback((key) => navigate(channelHref(key)), [navigate]);
 
   const openTopic = useCallback(
-    (id, inChannel = null) => {
+    (id, inChannel = null, comments = false) => {
       const ch = inChannel || (hasTopics(loc.channel) ? loc.channel : channelForKind(null));
       setTopicData(null);
-      navigate(channelHref(ch, id));
+      navigate(channelHref(ch, id) + (comments === true ? "#comments" : ""));
     },
     [navigate, loc.channel]
   );
@@ -255,7 +253,6 @@ export default function CommunityPage() {
               <ChannelContent key={channel} channel={channel} rule={loc.rule} onBack={goBack} onOpenTopic={openTopic} />
             )}
           </section>
-          {wide && <RightRail channel={channel} topic={topic ? topicData : null} onOpenTopic={openTopic} />}
         </main>
       )}
       </UnreadContext.Provider>

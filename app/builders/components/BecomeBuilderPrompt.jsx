@@ -68,7 +68,7 @@ export function useBuilderPrompt() {
 export function BecomeBuilderBanner({ onDismiss }) {
   const t = useT();
   return (
-    <section className="card !border-accent/25 relative mt-4 p-3 pr-11 sm:mt-5 sm:flex sm:items-center sm:gap-4 sm:px-4 sm:pr-12">
+    <section className="card !border-white/75 relative mt-4 p-3 pr-11 sm:mt-5 sm:flex sm:items-center sm:gap-4 sm:px-4 sm:pr-12">
       <div className="min-w-0 sm:flex-1">
         <h2 className="flex items-center gap-1.5 text-[15px] font-semibold leading-snug">
           <Icon name="hammer" size={15} className="flex-shrink-0 text-accent-ink" aria-hidden="true" />

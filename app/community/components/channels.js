@@ -38,7 +38,7 @@ export const CHANNELS = {
 export const CATEGORIES = [
   { key: "important", channels: ["rules", "updates"] },
   { key: "community", channels: ["chat", "showcase", "library", "contests", "requests"] },
-  { key: "discussions", channels: ["questions", "guides", "team", "ideas", "discussions"] },
+  { key: "discussions", channels: ["questions", "guides", "team", "ideas"] },
   { key: "mine", channels: ["saved", "mytopics"], auth: true },
 ];
 

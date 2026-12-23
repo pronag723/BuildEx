@@ -1,6 +1,6 @@
 "use client";
 
-import { GlassLink } from "../../../lib/ui/GlassAction";
+import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
 // The desktop channel sidebar: the server name, categories that fold, one row
@@ -85,15 +85,15 @@ export function CategoryList({ space = "home", active, onGo, dense = false, filt
         const folded = !q && collapsed.includes(cat.key);
         return (
           <div key={cat.key}>
-            <button
+            <GlassButton
               type="button"
               onClick={() => toggle(cat.key)}
               aria-expanded={!folded}
-              className="flex h-7 w-full items-center gap-1 px-1 text-[11px] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink-2"
+              className="btn btn-secondary btn-sm w-full gap-1 uppercase tracking-wider"
             >
               <Icon name="chevronDown" size={12} className={`transition-transform ${folded ? "-rotate-90" : ""}`} />
               {t(`community.categories.${cat.key}`)}
-            </button>
+            </GlassButton>
             {!folded && (
               <div className="mt-0.5 space-y-0.5">
                 {cat.channels.map((k) => (
@@ -121,7 +121,7 @@ export default function CommunitySidebar({ active, onGo }) {
       <div className="flex h-14 flex-shrink-0 items-center border-b border-line/[0.08] px-4">
         <p className="truncate text-[15px] font-semibold">{t("community.shell.title")}</p>
       </div>
-      <nav className="bx-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3">
+      <nav style={{backgroundImage:"repeating-radial-gradient(circle at -35% 68%, transparent 0 25px, rgb(var(--ink) / .075) 25px 26px, transparent 26px 28px)"}} className="bx-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3">
         <CategoryList space="home" active={active} onGo={onGo} dense />
       </nav>
       <div className="flex-shrink-0 border-t border-line/[0.08] p-2">

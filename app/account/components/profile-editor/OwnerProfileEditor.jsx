@@ -362,7 +362,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
   // ─── Render ───────────────────────────────────────────────────────────────
   const container = "relative mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-20";
   const topRow = (bgControl = null) => (
-    <div className="flex min-h-[38px] items-center justify-between gap-3">
+    <div className="flex flex-wrap min-h-[38px] items-center justify-between gap-3">
       {tabs}
       {bgControl}
     </div>
@@ -567,7 +567,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
               {tab === "works" && (
                 <>
                   {userId && !arranging && <ProfilePreview key={userId} builderId={userId} editable />}
-                  {/* Phone toolbar; desktop has these at the end of the tab row. */}
+                  {/* Phone toolbar; desktop actions are below the tab row. */}
                   {arranging ? (
                     // One bar the height of the Add / Arrange row it replaces,
                     // so the grid below doesn't jump.

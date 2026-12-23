@@ -1,5 +1,6 @@
 "use client";
 
+import LatticeLoader from "../components/LatticeLoader";
 import { GlassAnchor, GlassButton } from "../../lib/ui/GlassAction";
 
 
@@ -63,7 +64,7 @@ export default function UnsubscribeView() {
     return (
       <AuthShell>
         <div className="card flex flex-col items-center p-8 text-center">
-          <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+          <LatticeLoader />
           <p className="mt-4 text-sm text-ink-3" role="status">
             {t("notifications.unsubscribe.working")}
           </p>

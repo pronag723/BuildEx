@@ -1,5 +1,6 @@
 "use client";
 
+import LatticeLoader from "../../components/LatticeLoader";
 import JumpToLatest from "./JumpToLatest";
 import { GlassAnchor, GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
@@ -108,7 +109,7 @@ export default function UpdatesChannel({ muted, onToggleMute, onBack, onRead }) 
       <div ref={scrollRef} className="bx-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-5">
         {posts === null ? (
           <div className="flex h-full items-center justify-center">
-            <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+            <LatticeLoader />
           </div>
         ) : posts.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">

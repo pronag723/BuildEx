@@ -1,4 +1,5 @@
 "use client";
+import LatticeLoader from "../../components/LatticeLoader";
 import Composer from "./Composer";
 
 import JumpToLatest from "./JumpToLatest";
@@ -548,7 +549,7 @@ export default function MessageThread({
         {!loading && !isSupport && <SafetyNotice />}
         {loading ? (
           <div className="h-full flex items-center justify-center">
-            <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+            <LatticeLoader />
           </div>
         ) : messages.length === 0 ? (
           isSupport ? (

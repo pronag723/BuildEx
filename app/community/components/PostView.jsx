@@ -1,5 +1,6 @@
 "use client";
 
+import Composer from "../../chats/components/Composer";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
@@ -176,7 +177,7 @@ function EditReply({ initialBody, onCancel, onSave }) {
   );
 }
 
-export default function PostView({ postId, onBack, onLoaded }) {
+export default function PostView({ postId, onBack, onLoaded, embedded = false }) {
   const t = useT();
   const { status, user, profile } = useAuth();
   const signedIn = status === "authenticated";
@@ -189,7 +190,15 @@ export default function PostView({ postId, onBack, onLoaded }) {
   const [editing, setEditing] = useState(null); // "post" | reply id
   const [report, setReport] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [flight, setFlight] = useState(0);
   const taRef = useRef(null);
+  const commentsRef = useRef(null);
+  useEffect(() => {
+    if (data?.topic?.id && window.location.hash === "#comments") {
+      commentsRef.current?.focus({ preventScroll: true });
+      commentsRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [data?.topic?.id]);
 
   const showNotice = useCallback((msg) => {
     setNotice(msg);
@@ -198,7 +207,9 @@ export default function PostView({ postId, onBack, onLoaded }) {
 
   const { toggleTopicHelpful, toggleReplyHelpful, toggleSave } = useForumToggles(setData, showNotice);
 
+  const revision = useRef(0);
   const load = useCallback(async () => {
+    revision.current++;
     const { topic, replies } = await fetchTopic(postId);
     setData(topic && topic.kind === "showcase" ? { topic, replies } : { missing: true });
     if (topic && topic.kind === "showcase") onLoaded?.(topic);
@@ -208,6 +219,31 @@ export default function PostView({ postId, onBack, onLoaded }) {
     setData(null);
     load();
   }, [load, status]);
+
+  useEffect(() => {
+    if (!embedded || !data?.topic?.id || editing || sending) return;
+    let cancelled = false;
+    let pending = false;
+    const timer = window.setInterval(async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      const version = revision.current;
+      try {
+        const { topic, replies } = await fetchTopic(postId);
+        if (!cancelled && version === revision.current && topic?.kind === "showcase") {
+          setData({ topic, replies });
+        }
+      } catch {
+        // Keep the conversation visible until the next refresh.
+      } finally {
+        pending = false;
+      }
+    }, 15000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [embedded, postId, data?.topic?.id, editing, sending]);
 
   async function run(callFn, okKey) {
     const { error } = await callFn();
@@ -221,7 +257,7 @@ export default function PostView({ postId, onBack, onLoaded }) {
   }
 
   const backLabel = t("community.shell.backTo", { channel: t("community.channels.showcase.slug") });
-  const backControl = (
+  const backControl = !embedded && (
     <button type="button" onClick={onBack} className="mb-3 hidden h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-3 transition-colors hover:bg-line/[0.06] hover:text-ink lg:inline-flex">
       <Icon name="arrowLeft" size={14} />
       <Icon name={CHANNELS.showcase.icon} size={13} />
@@ -230,6 +266,7 @@ export default function PostView({ postId, onBack, onLoaded }) {
   );
 
   if (data === null) {
+    if (embedded) return <div className="skeleton h-32 rounded-xl" />;
     return (
       <div>
         {backControl}
@@ -247,7 +284,7 @@ export default function PostView({ postId, onBack, onLoaded }) {
         {backControl}
         <div className="rounded-xl border border-dashed border-line/15 px-6 py-14 text-center">
           <p className="text-sm font-medium">{t("community.post.missing")}</p>
-          <GlassButton type="button" onClick={onBack} className="btn btn-secondary btn-sm mt-4">{backLabel}</GlassButton>
+          {!embedded && <GlassButton type="button" onClick={onBack} className="btn btn-secondary btn-sm mt-4">{backLabel}</GlassButton>}
         </div>
       </div>
     );
@@ -263,6 +300,7 @@ export default function PostView({ postId, onBack, onLoaded }) {
     const body = draft.trim();
     if (!body || sending) return;
     setSending(true);
+    setFlight(n => n + 1);
     const { error } = await replyToTopic(post.id, body, quote?.id || null);
     setSending(false);
     if (error) {
@@ -326,7 +364,14 @@ export default function PostView({ postId, onBack, onLoaded }) {
   return (
     <div>
       {backControl}
-      <article>
+      {embedded ? (
+        <div className="space-y-2 border-b border-line/10 pb-4">
+          <div className="w-fit max-w-full rounded-full border border-line/15 bg-gradient-to-br from-white/15 via-white/5 to-white/10 py-2 pl-2 pr-5 shadow-[inset_0_1px_1px_#ffffff40,0_4px_14px_#0002] backdrop-blur-xl">
+            <Author name={authorName} avatar={post.author_avatar_url} isBuilder={post.author_is_builder} username={post.author_username} at={post.created_at} edited={Boolean(post.edited_at)} size={32} />
+          </div>
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-2"><SmartText>{post.body}</SmartText></p>
+        </div>
+      ) : <article>
         <Gallery images={images} caption={post.title} />
 
         <div className="mt-4 flex flex-wrap items-start gap-3">
@@ -380,16 +425,16 @@ export default function PostView({ postId, onBack, onLoaded }) {
             )}
           </>
         )}
-      </article>
+      </article>}
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold">{t("community.post.comments", { count: replies.length })}</h2>
+      <h2 id="comments" ref={commentsRef} tabIndex={-1} className="mb-2 mt-6 text-sm font-semibold">{t("community.post.comments", { count: replies.length })}</h2>
       {replies.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line/15 px-4 py-8 text-center text-sm text-ink-3">{t("community.post.noComments")}</p>
       ) : (
-        <ul className="card divide-y divide-line/[0.06]">{replies.map((r) => renderReply(r))}</ul>
+        <ul className={embedded ? "bx-scroll max-h-96 overflow-y-auto divide-y divide-line/10" : "card divide-y divide-line/[0.06]"}>{replies.map((r) => renderReply(r))}</ul>
       )}
 
-      <div className="safe-bottom sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line/[0.08] bg-canvas px-4 pt-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-t-xl lg:border-x lg:px-4">
+      <div className={embedded ? "mt-4" : "safe-bottom sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line/[0.08] bg-canvas px-4 pt-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-t-xl lg:border-x lg:px-4"}>
         {signedIn ? (
           <>
             {quote && (
@@ -400,19 +445,17 @@ export default function PostView({ postId, onBack, onLoaded }) {
                 </button>
               </div>
             )}
-            <div className="flex items-end gap-2">
-              <textarea
-                ref={taRef}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value.slice(0, 5000))}
-                rows={2}
-                placeholder={t("community.post.commentPlaceholder")}
-                className="input h-auto max-h-48 min-h-[2.75rem] flex-1 resize-y py-2.5 leading-snug"
-              />
-              <GlassButton type="button" onClick={send} disabled={!draft.trim() || sending} className="btn btn-primary h-11 flex-shrink-0">
-                {t("community.post.comment")}
-              </GlassButton>
-            </div>
+            <Composer
+              draft={draft}
+              taRef={taRef}
+              flight={flight}
+              sending={sending}
+              canWrite={!sending}
+              submit={send}
+              maxLength={5000}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={t("community.post.commentPlaceholder")}
+            />
           </>
         ) : (
           <div className="flex items-center gap-3">

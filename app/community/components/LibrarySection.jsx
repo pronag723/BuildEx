@@ -1,4 +1,5 @@
 "use client";
+import ReelGallery from "./ReelGallery";
 
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
@@ -21,6 +22,29 @@ import EmptyState from "./EmptyState";
 import LibraryComposer from "./LibraryComposer";
 import { PostGridSkeleton } from "./ShowcasePosts";
 import { formatBytes } from "./TopicMedia";
+
+const demoItems = process.env.NODE_ENV === "development" ? [
+  ["cherry-palace.png",106770],
+  ["cloud-citadel.png",108037],
+  ["dark-fantasy-castle.jpg",137239],
+  ["elysium-cathedral.png",125660],
+  ["floating-island-palace.png",143892],
+  ["gothic-castle-night.png",155979],
+  ["gray-citadel.jpg",239462],
+  ["japan-house.jpg",231790],
+  ["japanese-hall.png",114457],
+  ["ocean-cathedral.png",84861],
+  ["sky-temple-complex.png",73689],
+  ["spawn-anarchy-1.jpg",85900],
+  ["spawn-anarchy-2.jpg",112667],
+  ["teal-fantasy-palace.png",85900],
+  ["throne-hall-1.jpg",240054],
+].map(([fileName,fileSize], i) => ({
+  id: "demo-" + i, fileName, fileSize, cover: "/projects/" + fileName,
+  title: fileName.split(".")[0].replaceAll("-", " ").replace(/\b\w/g, c => c.toUpperCase()),
+  author: { displayName: "BuildEx Demo" },
+  likes: (i * 43 + 17) % 120, downloads: (i * 19 + 8) % 80
+})) : [];
 
 function LibraryCard({ item, onOpen }) {
   const t = useT();
@@ -48,6 +72,11 @@ function LibraryCard({ item, onOpen }) {
           <span className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-3">
             <Avatar src={item.author.avatarUrl} name={item.author.displayName} size={16} />
             <span className="min-w-0 truncate">{item.author.displayName}</span>
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs tabular-nums text-ink-2">
+              <Icon name="heart" size={14} />
+              <span className="sr-only">{t.lang === "ru" ? "Лайки" : "Likes"} </span>
+              {formatCount(item.likes, t.lang)}
+            </span>
           </span>
           <span className="mt-1.5 flex items-center gap-3 text-[11px] text-ink-3">
             <span className="inline-flex items-center gap-1 tabular-nums">
@@ -102,6 +131,12 @@ export default function LibrarySection({ onBack, onOpenItem }) {
     setMore(rows.length >= LIBRARY_PAGE);
   }
 
+  const [preview, setPreview] = useState(true);
+  const demo = preview && items?.length === 0 && demoItems.length > 0;
+  const visible = demo
+    ? sort === "popular" ? [...demoItems].sort((a,b) => b.downloads - a.downloads) : demoItems
+    : items;
+
   const action = signedIn
     ? { label: t("community.library.new"), icon: "upload", onClick: () => setComposer(true) }
     : { label: t("community.library.new"), icon: "upload", href: `/login?redirect=${encodeURIComponent("/community?s=library")}` };
@@ -116,17 +151,22 @@ export default function LibrarySection({ onBack, onOpenItem }) {
       />
 
       <div className="px-4 pb-24 pt-4 sm:px-6 lg:pb-10">
-        {items === null ? (
+        {items?.length === 0 && demoItems.length > 0 && (
+          <button className="btn btn-secondary btn-sm mb-3" onClick={() => setPreview(!preview)}>
+            {preview ? (t.lang === "ru" ? "Скрыть демо · 15 фото" : "Hide demo · 15 photos") : (t.lang === "ru" ? "Показать демо" : "Show demo")}
+          </button>
+        )}
+        {visible === null ? (
           <PostGridSkeleton />
-        ) : items.length === 0 ? (
+        ) : visible.length === 0 ? (
           <EmptyState icon="file" title={t("community.library.emptyTitle")} body={t("community.library.emptyBody")} action={action} />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-              {items.map((item) => (
-                <LibraryCard key={item.id} item={item} onOpen={onOpenItem} />
+            <ReelGallery key={sort} label={t("community.channels.library.name")}>
+              {visible.map((item) => (
+                <LibraryCard key={item.id} item={item} onOpen={demo ? () => window.open(item.cover, "_blank", "noopener") : onOpenItem} />
               ))}
-            </div>
+            </ReelGallery>
             {more && (
               <div className="mt-6 flex justify-center">
                 <GlassButton type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">

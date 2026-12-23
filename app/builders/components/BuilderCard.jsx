@@ -67,7 +67,7 @@ export default function BuilderCard({ builder, onCompare }) {
 
   return (
     <article
-      style={cardStyle(colors)}
+      style={{...cardStyle(colors), ...(builder.points?.perks.includes("Partner") ? {borderColor:"#dbb765"} : builder.points?.perks.includes("Premium") ? {borderColor:"#cdd6e2"} : {})}}
       className="builder-card relative card group flex flex-col overflow-hidden"
     >
       <Link aria-label={builder.display_name} className="absolute inset-0 z-[1]" href={`/builders/profile?u=${encodeURIComponent(builder.username)}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
@@ -186,6 +186,10 @@ export default function BuilderCard({ builder, onCompare }) {
                 className="hidden flex-shrink-0 -translate-x-1 text-ink-3 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 sm:block"
               />
             </div>
+            {builder.points && <div className="flex flex-wrap gap-1 mt-1 text-[11px] text-ink-2">
+              <span>{builder.points.rank_name}</span>
+              {builder.points.perks.map(perk=><span className="rounded-full bg-line/10 px-2 font-semibold" key={perk}>{perk}</span>)}
+            </div>}
             <p className="mt-0.5 truncate text-xs text-ink-3">
               @{builder.username}
               {buildCount > 0 && (

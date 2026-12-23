@@ -37,9 +37,9 @@ export default function ChatWallpaperSettings() {
           return (
             <button type="button" key={id} disabled={!!pending} aria-pressed={active}
               onClick={() => choose(id)} className="group min-w-0 text-left">
-              <span className={`relative block aspect-[4/5] overflow-hidden rounded-2xl border-2 transition-colors ${active ? "border-accent" : "border-transparent group-hover:border-line/30"}`}>
+              <span className={`relative block aspect-[4/5] overflow-hidden rounded-2xl border-2 transition-colors ${active ? "border-white" : "border-transparent group-hover:border-line/30"}`}>
                 <img alt="" src={wallpaperUrl(id, "-thumb")} className="h-full w-full object-cover" />
-                {active && <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-accent text-accent-fg">
+                {active && <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white ring-1 ring-white/80">
                   {pending ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <Icon name="check" size={16} />}
                 </span>}
               </span>

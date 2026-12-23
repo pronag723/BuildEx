@@ -1,4 +1,7 @@
 "use client";
+import PostView from "./PostView";
+import { MessageCircle } from "lucide-react";
+import { GradientCarousel } from "./CommunityGallery";
 
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
@@ -23,7 +26,7 @@ import ChannelHeader from "./ChannelHeader";
 import EmptyState from "./EmptyState";
 import PostComposer from "./PostComposer";
 
-export function PostTile({ post, signedIn, onOpen, onLike, onSave }) {
+export function PostTile({ post, signedIn, onOpen, onComments, onLike, onSave }) {
   const t = useT();
   const cover = post.images[0]?.url;
   return (
@@ -51,6 +54,13 @@ export function PostTile({ post, signedIn, onOpen, onLike, onSave }) {
             <span className="block truncate text-[11px] text-ink-3">{post.author.displayName}</span>
           </span>
         </button>
+        {onComments && (
+          <button type="button" aria-label={t("community.post.comment")} title={t("community.post.comment")}
+            onClick={() => onComments(post.id)}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-line/10">
+            <MessageCircle size={16} />
+          </button>
+        )}
         {signedIn ? (
           <>
             <button
@@ -201,11 +211,16 @@ export default function ShowcasePosts({ onBack, onOpenPost }) {
           />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            <GradientCarousel key={sort} covers={posts.map(p=>p.images[0]?.url)} lang={t.lang}
+              renderDiscussion={(index) => (
+                <section id="showcase-discussion" className="card mt-5 scroll-mt-32 p-4 sm:p-6">
+                  <PostView key={posts[index].id} postId={posts[index].id} embedded />
+                </section>
+              )}>
               {posts.map((p) => (
-                <PostTile key={p.id} post={p} signedIn={signedIn} onOpen={onOpenPost} onLike={onLike} onSave={onSave} />
+                <PostTile key={p.id} post={p} signedIn={signedIn} onOpen={onOpenPost} onComments={() => document.getElementById("showcase-discussion")?.scrollIntoView({block:"start"})} onLike={onLike} onSave={onSave} />
               ))}
-            </div>
+            </GradientCarousel>
             {more && (
               <div className="mt-6 flex justify-center">
                 <GlassButton type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-secondary">

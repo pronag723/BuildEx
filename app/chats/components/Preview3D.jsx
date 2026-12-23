@@ -1,5 +1,6 @@
 "use client";
 
+import LatticeLoader from "../../components/LatticeLoader";
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
@@ -346,7 +347,7 @@ export function Viewer3D({ meta, onClose }) {
         {status !== "ready" && (
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
             {status === "loading" ? (
-              <div className="h-7 w-7 animate-spin rounded-full border-2 border-line/20 border-t-accent" />
+              <LatticeLoader />
             ) : (
               <p className="text-sm text-danger">{t("chat.preview.loadFailed")}</p>
             )}

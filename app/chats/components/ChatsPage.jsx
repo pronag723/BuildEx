@@ -1,4 +1,5 @@
 "use client";
+import LatticeLoader from "../../components/LatticeLoader";
 import {Groups,GroupThread,useGroups} from "./ChatGroups";
 
 import { GlassButton } from "../../../lib/ui/GlassAction";
@@ -829,7 +830,7 @@ export default function ChatsPage() {
           >
             {!authReady ? (
               <div className="flex-1 flex items-center justify-center">
-                <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+                <LatticeLoader />
               </div>
             ) : (
               <>

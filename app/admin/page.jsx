@@ -1,3 +1,4 @@
+import LatticeLoader from "../components/LatticeLoader";
 import { Suspense } from "react";
 import AdminPage from "./components/AdminPage";
 
@@ -15,7 +16,7 @@ export default function Page() {
     <Suspense
       fallback={
         <main className="min-h-screen flex items-center justify-center px-4">
-          <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+          <LatticeLoader />
         </main>
       }
     >

@@ -1,0 +1,169 @@
+.shop-glass {
+  background:
+    linear-gradient(145deg, #ffffff1c, transparent 58%, #ffffff0d),
+    color-mix(in srgb, currentColor 5%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  box-shadow:
+    inset 0 1px 1px #ffffff38,
+    inset 0 -2px 6px #0001,
+    0 6px 16px #0001;
+  backdrop-filter: blur(20px) saturate(135%);
+}
+.quest-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: 100%;
+  row-gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 4px;
+}
+.quest-rail > .shop-tile {
+  scroll-snap-align: start;
+}
+.quest-percent {
+  color: light-dark(#087646, #54df9c);
+  margin-left: 0.5em;
+}
+.quest-bar {
+  background: #39c78a;
+  border-radius: inherit;
+}
+.shop-tile .coin-price {
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quest-rail {
+    scroll-behavior: smooth;
+  }
+  .shop-tile {
+    transition:
+      transform 0.28s,
+      border-color 0.28s;
+  }
+  .shop-tile:hover {
+    transform: translateY(-2px);
+    border-color: #ffffff60;
+  }
+  .quest-bar {
+    transform-origin: left;
+    animation: quest-grow 0.65s ease-out;
+  }
+}
+@keyframes quest-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.card.shop-balance {
+  padding: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  background-color: rgb(var(--surface) / 0.48);
+  position: relative;
+  isolation: isolate;
+}
+.shop-balance::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    circle at 87% 55%,
+    transparent 0 12px,
+    rgb(var(--ink) / 0.19) 12.5px 13px,
+    transparent 13.5px 16px
+  );
+  mask-image: linear-gradient(90deg, transparent 43%, black 90%);
+  z-index: -1;
+}
+.shop-orbit {
+  display: none;
+}
+@media (min-width: 768px) {
+  .section-enter:has(> .shop-orbit) {
+    isolation: isolate;
+    position: relative;
+  }
+  .section-enter > .shop-orbit {
+    display: grid;
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    top: 50%;
+    left: 47%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    width: min(128%, 980px);
+    aspect-ratio: 1;
+    opacity: 0.4;
+    perspective: 1500px;
+    transform-style: preserve-3d;
+  }
+  .shop-orbit span {
+    position: absolute;
+    inset: 0;
+    --angle: -35deg;
+    --tilt: 54deg;
+    transform: rotateZ(var(--angle)) rotateY(var(--tilt));
+    background: conic-gradient(
+      #505155, #a4a5a8 12%, #404145 27%, #919296 39%,
+      #494a4d 53%, #acadb0 70%, #646568 83%, #505155
+    );
+    mask: radial-gradient(
+      closest-side,
+      transparent 76%,
+      black 81% 96%,
+      transparent
+    );
+  }
+  .shop-orbit span:nth-child(2) {
+    inset: 10%;
+    --angle: 30deg;
+    --tilt: 61deg;
+    --speed: 24s;
+    --direction: reverse;
+  }
+  .shop-orbit span:nth-child(3) {
+    inset: 21%;
+    --angle: 95deg;
+    --tilt: 43deg;
+    --speed: 15s;
+  }
+  .shop-orbit span::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      closest-side,
+      transparent 77%,
+      #ffffff40 81%,
+      #0003 85%,
+      transparent 90%,
+      #ffffff30 95%,
+      #0004
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop-orbit span {
+    animation: shop-turn var(--speed, 19s) linear infinite
+      var(--direction, normal);
+  }
+}
+@keyframes shop-turn {
+  from {
+    transform: rotateZ(var(--angle)) rotateY(var(--tilt)) rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(calc(var(--angle) + 360deg)) rotateY(var(--tilt))
+      rotateZ(-720deg);
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import LatticeLoader from "../components/LatticeLoader";
 import { GlassAnchor, GlassButton, GlassLink } from "../../lib/ui/GlassAction";
 
 
@@ -7,6 +8,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRequireAuth } from "../../lib/auth/useRequireAuth";
 import { useScrollLock } from "../../lib/useScrollLock";
+import PointsShop from "./components/PointsShop";
+import Appearance from "./components/Appearance";
 import ColorSettings from "./components/ColorSettings";
 import ChatWallpaperSettings from "./components/ChatWallpaperSettings";
 import { useAuth } from "../../lib/auth/AuthContext";
@@ -22,7 +25,7 @@ import { BUILDER_ONBOARDING_START } from "../../lib/onboarding/state";
 import { withBase } from "../home/utils";
 import { Icon } from "../../lib/icons";
 import Avatar from "../../lib/ui/Avatar";
-import { useSlidingIndicator } from "../../lib/ui/useSlidingIndicator";
+import PillNav from "./components/PillNav";
 import { useAnimatedHeight } from "../../lib/ui/useAnimatedHeight";
 import CatalogNavbar from "../builders/components/CatalogNavbar";
 import CatalogMobileMenu from "../builders/components/CatalogMobileMenu";
@@ -44,40 +47,27 @@ import { useT } from "../../lib/i18n/LanguageProvider";
 const ACCOUNT_SECTIONS = [
   { key: "profile" },
   { key: "danger" },
+  { key: "appearance" },
+  { key: "shop" },
 ];
 
-// The selected tab is underlined by one accent bar that slides between tabs
-// (lib/ui/useSlidingIndicator.js), sitting on the row's bottom rule.
-function SectionTabs({ section, setSection, className = "mb-3" }) {
+function SectionTabs({ section, setSection, navigation, className = "mb-3" }) {
   const t = useT();
-  const { containerRef, barRef } = useSlidingIndicator('[aria-selected="true"]');
   return (
-    <div
-      ref={containerRef}
-      className={`relative flex gap-4 ${className}`}
-      role="tablist"
-      aria-label={t("account.sections.aria")}
-    >
-      {ACCOUNT_SECTIONS.map((s) => {
-        const isActive = s.key === section;
-        return (
-          <button
-            key={s.key}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => setSection(s.key)}
-            className={`h-10 px-1 text-[15px] transition-colors ${
-              isActive ? "font-semibold text-ink" : "font-medium text-ink-3 hover:text-ink"
-            }`}
-          >
-            <span className="sm:hidden">{t(`account.sections.${s.key}Short`)}</span>
-            <span className="hidden sm:inline">{t(`account.sections.${s.key}`)}</span>
-          </button>
-        );
-      })}
-      <span ref={barRef} className="slide-indicator bottom-0" aria-hidden="true" />
-    </div>
+    <PillNav
+      navigation={navigation}
+      className={className}
+      ariaLabel={t("account.sections.aria")}
+      value={section}
+      onChange={setSection}
+      items={ACCOUNT_SECTIONS.map(({ key }) => ({
+        value: key,
+        label: <>
+          <span className="sm:hidden">{t("account.sections." + key + "Short")}</span>
+          <span className="hidden sm:inline">{t("account.sections." + key)}</span>
+        </>,
+      }))}
+    />
   );
 }
 
@@ -537,7 +527,7 @@ export default function AccountPage() {
     <Suspense
       fallback={
         <main className="min-h-screen flex items-center justify-center px-4">
-          <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+          <LatticeLoader />
         </main>
       }
     >
@@ -563,6 +553,7 @@ function AccountPageInner() {
   // Top-level account view: "profile" (visuals/identity) or "danger" (account
   // controls + delete). Keep it in the URL so a refresh or a shared account
   // link restores the selected tab.
+  const navigation = useRef({});
   const [section, setSection] = useState(() => searchParams.get("section") || "profile");
   const selectSection = useCallback((nextSection) => {
     setSection(nextSection);
@@ -641,7 +632,7 @@ function AccountPageInner() {
   if (status === "loading" || (!profile && !profileLoaded)) {
     return (
       <main className="min-h-screen flex items-center justify-center px-4">
-        <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+        <LatticeLoader />
       </main>
     );
   }
@@ -677,21 +668,25 @@ function AccountPageInner() {
       {editorShown ? (
         <OwnerProfileEditor
           onSaved={refresh}
-          tabs={<SectionTabs section={section} setSection={selectSection} className="" />}
+          tabs={<SectionTabs navigation={navigation} section={section} setSection={selectSection} className="" />}
         />
-      ) : isBuilder && section === "danger" ? (
+      ) : section === "shop" || section === "appearance" || (isBuilder && section === "danger") ? (
         <main className="account-main">
           <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 sm:pb-24 sm:pt-6 lg:px-8">
             <div className="flex min-h-[38px] items-center">
-              <SectionTabs section={section} setSection={selectSection} className="" />
+              <SectionTabs navigation={navigation} section={section} setSection={selectSection} className="" />
             </div>
             <div className="section-enter mt-5 max-w-3xl space-y-4">
-              <ColorSettings />
-              <ChatWallpaperSettings />
+              {section === "shop" ? <PointsShop key={profile.id} /> : section === "appearance" ? <>
+                <Appearance />
+                <ColorSettings />
+                <ChatWallpaperSettings />
+              </> : <>
               <EmailNotificationsSection />
               <AccountActionsSection />
               {/* Works other builders credited this builder on. */}
               <TaggedInWorks userId={profile?.id} />
+              </>}
             </div>
           </div>
         </main>
@@ -705,7 +700,7 @@ function AccountPageInner() {
 
             {/* Section switcher — sits above the avatar and picks which group
                 of cards is shown, so the page is no longer one long stack. */}
-            <SectionTabs section={section} setSection={selectSection} />
+            <SectionTabs navigation={navigation} section={section} setSection={selectSection} />
 
             {section === "profile" &&
               (builderLoaded ? (
@@ -725,8 +720,6 @@ function AccountPageInner() {
 
             {section === "danger" && (
               <div className="section-enter space-y-4">
-                <ColorSettings />
-              <ChatWallpaperSettings />
                 <EmailNotificationsSection />
                 <AccountActionsSection />
               </div>

@@ -25,21 +25,21 @@ function Traffic({ speed }) {
       </defs>
       <g mask={`url(#${uid}-fade)`}>
         {Array.from({ length: 12 }, (_, i) => {
-          const red = i >= 6;
+          const outbound = i >= 6;
           const lane = i % 6;
-          const x = red ? 865 + lane * 40 : 294 + lane * 91 - lane * lane * 4;
-          const bend = red ? 805 + lane * 12 : 671 + lane * 21;
+          const x = outbound ? 865 + lane * 40 : 294 + lane * 91 - lane * lane * 4;
+          const bend = outbound ? 805 + lane * 12 : 671 + lane * 21;
           const y = 221 + i * 4;
           const d = `M300 ${y - 58} C395 ${y + 61} 560 ${y - 25} ${bend} ${y + 44} C${bend + 92} ${y + 102} ${(bend+x)/2 + 55} 422 ${x} 615`;
           return (
-            <g key={i} stroke={red ? "#ff4431" : "#ffdaac"} fill="none" strokeLinecap="round"
+            <g key={i} stroke={outbound ? "var(--bx-trail)" : "#ffdaac"} fill="none" strokeLinecap="round"
               style={{ "--duration": (6 + (i*7%5)*.8)+"s", "--offset": (-i*1.73)+"s" }}>
               <path d={d} strokeWidth="14" opacity={.018 + speed*.009} />
               <path d={d} strokeWidth="5" opacity={.03 + speed*.022} />
               <path d={d} strokeWidth="1.4" opacity={.13 + speed*.095} />
-              <g className={red ? "traffic-car away" : "traffic-car"} strokeDasharray={`${lengths[speed]} ${100-lengths[speed]}`}>
+              <g className={outbound ? "traffic-car away" : "traffic-car"} strokeDasharray={`${lengths[speed]} ${100-lengths[speed]}`}>
                 <path d={d} pathLength="100" strokeWidth="6" opacity=".21" />
-                <path d={d} pathLength="100" strokeWidth="1.65" stroke={red ? "#ff7159" : "#fff3da"} />
+                <path d={d} pathLength="100" strokeWidth="1.65" stroke={outbound ? "color-mix(in srgb, var(--bx-trail), white 22%)" : "#fff3da"} />
               </g>
             </g>
           );

@@ -1,5 +1,6 @@
 "use client";
 
+import LatticeLoader from "../../components/LatticeLoader";
 import { GlassAnchor } from "../../../lib/ui/GlassAction";
 
 
@@ -123,7 +124,7 @@ function Waiting() {
   const t = useT();
   return (
     <main className="min-h-screen flex flex-col items-center justify-center">
-      <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+      <LatticeLoader />
       <p className="mt-4 text-sm text-ink-3">{t("auth.callback.signingIn")}</p>
     </main>
   );

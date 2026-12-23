@@ -1,5 +1,6 @@
 "use client";
 
+import { SitePalette } from "./components/SitePalette";
 import { AuthProvider } from "../lib/auth/AuthContext";
 import { UnreadProvider } from "../lib/chat/UnreadContext";
 import { NotificationsProvider } from "../lib/notifications/NotificationsContext";
@@ -14,6 +15,7 @@ export default function Providers({ children }) {
     <LanguageProvider>
       <AuthProvider>
         <LegalAcceptanceRecorder />
+        <SitePalette />
         <TrafficRecorder />
         <LocaleSync />
         <UnreadProvider>

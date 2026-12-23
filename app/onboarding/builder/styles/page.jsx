@@ -8,6 +8,7 @@
 // 404: the identity step's OnboardingGate forwards to wherever the user
 // actually is.
 
+import LatticeLoader from "../../../components/LatticeLoader";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BUILDER_ONBOARDING_START } from "../../../../lib/onboarding/state";
@@ -21,7 +22,7 @@ export default function RetiredStylesStep() {
 
   return (
     <main className="min-h-screen flex items-center justify-center px-4">
-      <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" role="status" />
+      <LatticeLoader />
     </main>
   );
 }

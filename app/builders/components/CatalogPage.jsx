@@ -1,5 +1,7 @@
 "use client";
 
+import { getSupabaseClient as pointsClient } from "../../../lib/supabase/client";
+import LatticeLoader from "../../components/LatticeLoader";
 import BrandName from "../../components/BrandName";
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
@@ -107,16 +109,33 @@ export default function CatalogPage() {
   // ── Live builder feed ────────────────────────────────────────────────────────
   const [comparison, setComparison] = useState(null);
   const [builders, setBuilders] = useState([]);
-  const [buildersLoading, setBuildersLoading] = useState(true);
+  const [benefits,setBenefits] = useState(new Map());
+  useEffect(()=>{
+    let active=true;
+    async function refresh(){
+      const {data}=await pointsClient()?.rpc("bp_catalog") || {};
+      if(active && data) setBenefits(new Map(data.map(row=>[row.person,row])));
+    }
+    refresh();
+    const timer=setInterval(refresh,60000);
+    return ()=>{active=false;clearInterval(timer)};
+  },[]);
+  const [loadState, setLoadState] = useState("working");
+  const buildersLoading = loadState === "working";
+  useEffect(() => {
+    if (loadState !== "done") return;
+    const id = setTimeout(() => setLoadState(null), 1200);
+    return () => clearTimeout(id);
+  }, [loadState]);
 
   useEffect(() => {
     let cancelled = false;
-    setBuildersLoading(true);
-    fetchBuilders().then(({ builders: rows }) => {
+    setLoadState('working');
+    fetchBuilders().then(({ builders: rows, error }) => {
       if (cancelled) return;
       setBuilders(rows || []);
-      setBuildersLoading(false);
-    });
+      setLoadState(error ? "error" : "done");
+    }).catch(() => { if (!cancelled) setLoadState("error"); });
     return () => {
       cancelled = true;
     };
@@ -222,8 +241,10 @@ export default function CatalogPage() {
     const scoped = effectiveFavoritesOnly
       ? filtered.filter((b) => favoriteIds.has(`builder:${b.id}`))
       : filtered;
-    return sortBuilders(scoped, sort, feedSeed);
-  }, [builders, query, minYears, selectedBuildTypes, sort, feedSeed, effectiveFavoritesOnly, favoriteIds]);
+    const rows = sortBuilders(scoped, sort, feedSeed).map(b=>({...b,points:benefits.get(b.id)}));
+    const boosted = b => Number(Boolean(b.points?.perks.includes("Boost")));
+    return sort===DEFAULT_SORT ? rows.sort((a,b)=>boosted(b)-boosted(a)) : rows;
+  }, [benefits, builders, query, minYears, selectedBuildTypes, sort, feedSeed, effectiveFavoritesOnly, favoriteIds]);
 
   const visibleBuilders = useMemo(
     () => filteredBuilders.slice(0, pageCount * ITEMS_PER_PAGE),
@@ -267,6 +288,16 @@ export default function CatalogPage() {
 
       <main>
         <HeroSection catalog />
+        {loadState && (
+          <div className="lattice-notice">
+            <LatticeLoader status={loadState} />
+            {loadState === "error" && (
+              <button type="button" className="btn btn-secondary btn-sm ml-2 pointer-events-auto" onClick={() => window.location.reload()}>
+                {t("common.tryAgain")}
+              </button>
+            )}
+          </div>
+        )}
         <div className="bx-catalog-paper">
         <div id="builders" className="scroll-mt-[var(--header-h)] mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-6 sm:pb-24 sm:pt-10 lg:px-8">
           {/* ── Page header ─────────────────────────────────────────────── */}

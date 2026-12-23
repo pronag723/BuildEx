@@ -1,5 +1,6 @@
 "use client";
 
+import LatticeLoader from "../../components/LatticeLoader";
 import { GlassAnchor, GlassButton } from "../../../lib/ui/GlassAction";
 
 
@@ -227,7 +228,7 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
   if (phase !== "ready" || !state) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="h-6 w-6 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+        <LatticeLoader />
         <p className="mt-4 text-sm text-ink-3">{t("onboarding.gate.loading")}</p>
       </div>
     );

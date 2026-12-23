@@ -41,7 +41,7 @@ export function UpdatesAvatar({ size = 44 }) {
   return (
     <Tile size={size}>
       <span className="wordmark leading-none text-ink" style={{ fontSize: Math.round(size * 0.34) }}>
-        b<span className="text-[#ff414b]">x</span>
+        b<span style={{color:"var(--bx-ex)"}}>x</span>
       </span>
     </Tile>
   );

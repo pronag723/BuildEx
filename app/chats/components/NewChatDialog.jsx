@@ -1,4 +1,5 @@
 "use client";
+import LatticeLoader from "../../components/LatticeLoader";
 import {GroupCreator} from "./ChatGroups";
 
 import { GlassButton } from "../../../lib/ui/GlassAction";
@@ -123,7 +124,7 @@ export default function NewChatDialog({ open, onClose, onPick,onCreated,contacts
           )}
           {searching && people.length === 0 && (
             <div className="flex justify-center py-8">
-              <div className="h-5 w-5 rounded-full border-2 border-line/20 border-t-accent animate-spin" />
+              <LatticeLoader />
             </div>
           )}
           {results.map((p) => (
