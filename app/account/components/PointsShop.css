@@ -17,7 +17,8 @@
   row-gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #8888 transparent;
   padding-block: 4px;
 }
 .quest-rail > .shop-tile {

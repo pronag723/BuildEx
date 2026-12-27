@@ -1,6 +1,6 @@
 "use client";
 
-import { Snowflake, TreePine, Check, Gem, Moon, Flame, Sparkles } from "lucide-react";
+import { Compass, Mountain, Tent, Feather, Bird, Anchor, Fish, Shell, Sailboat, Sun, Telescope, Orbit, Rocket, Eclipse, Satellite, Castle, Shield, Sword, Crown, Snowflake, TreePine, Check, Gem, Moon, Flame, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "../supabase/client";
 
@@ -50,10 +50,31 @@ export function nickStyle(colors) {
     : { color, textShadow: "0 1px 3px #000" };
 }
 
+export const passBadges = {
+  pass_compass: Compass,
+  pass_mountain: Mountain,
+  pass_tent: Tent,
+  pass_feather: Feather,
+  pass_bird: Bird,
+  pass_anchor: Anchor,
+  pass_fish: Fish,
+  pass_shell: Shell,
+  pass_sailboat: Sailboat,
+  pass_sun: Sun,
+  pass_telescope: Telescope,
+  pass_orbit: Orbit,
+  pass_rocket: Rocket,
+  pass_eclipse: Eclipse,
+  pass_satellite: Satellite,
+  pass_castle: Castle,
+  pass_shield: Shield,
+  pass_sword: Sword,
+  pass_crown: Crown,
+};
 export const badges = { gem: Gem, moon: Moon, flame: Flame, sparkles: Sparkles };
 
 export function Nameplate({ colors, children }) {
-  const Badge = ({...badges, snowflake: Snowflake, pine: TreePine})[colors?.badge];
+  const Badge = ({...badges, ...passBadges, snowflake: Snowflake, pine: TreePine})[colors?.badge];
   const tint = colors?.card;
   if (!colors?.verified && !Badge && !tint && !colors?.nickname) return children;
   return (

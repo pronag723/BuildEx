@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   Coins,
   Zap,
   Crown,
@@ -19,6 +17,11 @@ import SpotlightCard from "./SpotlightCard";
 import "./PointsShop.css";
 const icons = { Boost: Zap, Premium: Crown, Partner: Handshake };
 
+const offerTerms = {
+  Premium: { cost: 3000, days: 15 },
+  Partner: { cost: 5000, days: 30 },
+};
+
 export default function PointsShop() {
   const { lang } = useT();
   const ru = lang === "ru";
@@ -26,8 +29,6 @@ export default function PointsShop() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
   const [confirm, ask] = useState(null);
-  const rail = useRef(null);
-  const [page, setPage] = useState(0);
   const lock = useRef(false);
   const run = useCallback(async (action = null) => {
     if (lock.current) return;
@@ -62,6 +63,15 @@ export default function PointsShop() {
         publish: "Опубликуй 3 работы",
         collection: "Опубликуй 6 работ",
         review: "Получи отзыв на 4 или 5 звёзд",
+        showcase: "Покажи постройку на витрине",
+        library: "Поделись файлом в библиотеке",
+        guide: "Опубликуй гайд",
+        question: "Задай вопрос сообществу",
+        idea: "Предложи идею в «Предложке»",
+        answers: "Ответь на 3 вопроса других авторов",
+        helpful: "Получи отметки «Полезно» от 2 участников за ответы",
+        likes: "Оцени 5 чужих работ в каталоге",
+        favorites: "Добавь 3 билдеров в избранное",
         Boost: "Приоритет в рекомендуемых",
         Premium: "Серебряная рамка и значок Premium",
         Partner: "Золотая рамка и бейдж Partner без верификации",
@@ -70,10 +80,24 @@ export default function PointsShop() {
         publish: "Publish 3 builds",
         collection: "Publish 6 builds",
         review: "Receive a 4 or 5 star review",
+        showcase: "Share a build in Showcase",
+        library: "Share a file in the Library",
+        guide: "Publish a guide",
+        question: "Ask the community a question",
+        idea: "Suggest an idea",
+        answers: "Answer 3 questions from other members",
+        helpful: "Get helpful votes on replies from 2 members",
+        likes: "Like 5 builds by other members",
+        favorites: "Add 3 builders to favorites",
         Boost: "Priority in recommended listings",
         Premium: "Silver frame and Premium badge",
         Partner: "Gold frame and Partner badge without verification",
       };
+  // Older databases cannot verify or award these quests until migration 0131.
+  const quests = [...(data?.quests ?? [])];
+  for (const [code, goal, reward] of [["showcase",1,60],["library",1,80],["guide",1,80],["question",1,20],["idea",1,20],["answers",3,50],["helpful",2,70],["likes",5,25],["favorites",3,25]]) {
+    if (!quests.some(q => q.code === code)) quests.push({code, goal, reward, pending: true});
+  }
   if (!data && busy) return <><WinterPass data={{quests: []}} ru={ru} busy /><LatticeLoader /></>;
   return (
     <>
@@ -105,13 +129,7 @@ export default function PointsShop() {
             flare
           >
             <section className="p-6 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h1 className="font-semibold">BuildEx Coins</h1>
-                <span className="rounded-full border border-line/20 px-3 py-1 text-sm">
-                  {data.rank ||
-                    (ru ? "Нет профиля билдера" : "No builder profile")}
-                </span>
-              </div>
+              <h1 className="font-semibold">BuildEx Coins</h1>
               <div className="flex items-center gap-3 text-4xl font-semibold">
                 <Coins size={29} style={{ color: "#429aff" }} />
                 {data.balance}
@@ -121,81 +139,26 @@ export default function PointsShop() {
                 {Math.ceil(Number(data.season.slice(5, 7)) / 3)} ·{" "}
                 {ru ? "Новые задания с" : "New quests on"} {date(data.end)} UTC
               </p>
-              <details className="text-sm text-ink-2">
-                <summary className="cursor-pointer">
-                  {ru ? "Как получить ранг?" : "How ranks work"}
-                </summary>
-                <p className="my-2">
-                  {ru
-                    ? "Учитываются работы со скриншотами, число отзывов и средняя оценка за всё время."
-                    : "Based on builds with screenshots, reviews and average rating across all seasons."}
-                </p>
-                {[
-                  "Novice · 0",
-                  "Advanced · 3 / 1 / 4.0 ★",
-                  "Expert · 6 / 3 / 4.3 ★",
-                  "Master · 12 / 8 / 4.7 ★",
-                ].map((x) => (
-                  <div key={x}>{x}</div>
-                ))}
-              </details>
             </section>
           </SpotlightCard>
-          <WinterPass data={data} busy={busy} run={run} ru={ru} />
-          <section className="space-y-3">
+          <WinterPass data={data} busy={busy} run={run} ru={ru}>
+          <section className="quest-panel mt-6 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">
                 {ru ? "Сезонные задания" : "Season quests"}
               </h2>
-              <div className="flex gap-2">
-                {[-1, 1].map((dir) => (
-                  <button
-                    key={dir}
-                    className="shop-glass rounded-full p-2 disabled:opacity-40"
-                    aria-label={
-                      dir < 0
-                        ? ru
-                          ? "Назад"
-                          : "Previous"
-                        : ru
-                          ? "Далее"
-                          : "Next"
-                    }
-                    disabled={
-                      page + dir < 0 ||
-                      page + dir >= Math.ceil(data.quests.length / 2)
-                    }
-                    onClick={() =>
-                      rail.current.scrollTo({
-                        left: (page + dir) * rail.current.clientWidth,
-                      })
-                    }
-                  >
-                    {dir < 0 ? (
-                      <ChevronLeft size={18} />
-                    ) : (
-                      <ChevronRight size={18} />
-                    )}
-                  </button>
-                ))}
-              </div>
+
             </div>
             <p className="text-sm text-ink-2">
               {ru
-                ? "За сезон учитываются работы со скриншотами и видимые отзывы. Забери награды до конца сезона. Баланс BuildEx Coins сохранится."
-                : "Builds with screenshots and visible reviews count. Claim rewards before the season ends. BuildEx Coins carries over."}
+                ? "Учитываются действия за текущий сезон. Забери награды до конца сезона. Баланс BuildEx Coins сохранится."
+                : "Activity counts for the current season. Claim rewards before the season ends. BuildEx Coins carries over."}
             </p>
-            <div
-              ref={rail}
-              className="quest-rail"
-              onScroll={({ currentTarget: r }) =>
-                setPage(Math.round(r.scrollLeft / r.clientWidth))
-              }
-            >
-              {data.quests.map((q) => {
+            <div className="quest-rail" tabIndex={0}>
+              {quests.map((q) => {
                 const percent = Math.min(
                   100,
-                  Math.floor((q.progress * 100) / q.goal),
+                  Math.floor(((q.progress ?? 0) * 100) / q.goal),
                 );
                 return (
                   <div
@@ -203,8 +166,8 @@ export default function PointsShop() {
                     className="shop-glass shop-tile rounded-2xl p-4 flex flex-wrap gap-3 items-center"
                   >
                     <div className="flex-1 min-w-[160px] text-sm">
-                      {copy[q.code]} · {q.progress}/{q.goal}{" "}
-                      <strong className="quest-percent">{percent}%</strong>
+                      {copy[q.code]} · {q.pending ? "—" : q.progress}/{q.goal}{" "}
+                      <strong className="quest-percent">{q.pending ? (ru ? "Скоро" : "Coming soon") : percent + "%"}</strong>
                       <div className="mt-2 h-1.5 rounded-full bg-line/10 overflow-hidden">
                         <div
                           className="h-full quest-bar"
@@ -214,7 +177,7 @@ export default function PointsShop() {
                     </div>
                     <GlassButton
                       className="btn btn-primary coin-price btn-sm"
-                      disabled={busy || q.claimed || q.progress < q.goal}
+                      disabled={busy || q.pending || q.claimed || q.progress < q.goal}
                       onClick={() => run(q.code)}
                     >
                       {q.claimed
@@ -231,6 +194,7 @@ export default function PointsShop() {
               })}
             </div>
           </section>
+          </WinterPass>
           {!data.rank && (
             <p>
               {ru
@@ -238,8 +202,10 @@ export default function PointsShop() {
                 : "A public builder profile is required."}
             </p>
           )}
-          <div className="grid gap-3 sm:grid-cols-3">
-            {data.offers.map((o) => {
+          <div className="shop-offers grid gap-3 md:grid-cols-3">
+            {data.offers.map((offer) => {
+              const o = { ...offer, ...offerTerms[offer.code] };
+              const outdated = o.cost !== offer.cost || o.days !== offer.days;
               const Icon = icons[o.code];
               return (
                 <section
@@ -256,7 +222,7 @@ export default function PointsShop() {
                       {ru ? "До " : "Until "}
                       {date(o.expires)}
                     </span>
-                  ) : confirm === o.code ? (
+                  ) : !outdated && confirm === o.code ? (
                     <>
                       <GlassButton
                         className="btn btn-primary coin-price btn-sm"
@@ -273,7 +239,8 @@ export default function PointsShop() {
                   ) : (
                     <GlassButton
                       className="btn btn-primary coin-price"
-                      disabled={busy || !data.rank || data.balance < o.cost}
+                      disabled={outdated || busy || !data.rank || data.balance < o.cost}
+                      title={outdated ? (ru ? "Покупка станет доступна после обновления магазина" : "Available after the shop update") : undefined}
                       onClick={() => ask(o.code)}
                     >
                       {o.cost} BuildEx Coins
