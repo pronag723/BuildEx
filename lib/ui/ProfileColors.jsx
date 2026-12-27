@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Gem, Moon, Flame, Sparkles } from "lucide-react";
+import { Snowflake, TreePine, Check, Gem, Moon, Flame, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "../supabase/client";
 
@@ -53,7 +53,7 @@ export function nickStyle(colors) {
 export const badges = { gem: Gem, moon: Moon, flame: Flame, sparkles: Sparkles };
 
 export function Nameplate({ colors, children }) {
-  const Badge = badges[colors?.badge];
+  const Badge = ({...badges, snowflake: Snowflake, pine: TreePine})[colors?.badge];
   const tint = colors?.card;
   if (!colors?.verified && !Badge && !tint && !colors?.nickname) return children;
   return (

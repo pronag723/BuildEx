@@ -676,7 +676,7 @@ function AccountPageInner() {
             <div className="flex min-h-[38px] items-center">
               <SectionTabs navigation={navigation} section={section} setSection={selectSection} className="" />
             </div>
-            <div className="section-enter mt-5 max-w-3xl space-y-4">
+            <div className={section === "shop" ? "section-enter mt-5 space-y-4 [&>*:not(.winter-pass)]:max-w-3xl" : "section-enter mt-5 max-w-3xl space-y-4"}>
               {section === "shop" ? <PointsShop key={profile.id} /> : section === "appearance" ? <>
                 <Appearance />
                 <ColorSettings />

@@ -3318,3 +3318,21 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   --bx-trail: #419b78;
 }
 :root:not(.light) #builders .builder-card { background-color: #151618; }
+
+/* Aurora ribbons shared by the profile header and winter pass. */
+:root {
+  --northern-lights:
+    radial-gradient(ellipse 52% 72% at 24% -5%, transparent 46%, #16eac642 65%, #64ffd9dc 80%, #16d6ac44 85%, transparent 94%),
+    radial-gradient(ellipse 49% 68% at 80% 101%, transparent 39%, #2dbdff55 58%, #41fbc1b8 72%, #42bafd33 79%, transparent 94%),
+    radial-gradient(ellipse 39% 85% at 74% -16%, transparent 45%, #6947ee55 64%, #bd8affc9 80%, transparent 92%),
+    linear-gradient(155deg, #040e28, #124960 45%, #16274e 68%, #090e29);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --northern-drift: northern-drift 16s ease-in-out infinite alternate; }
+}
+@keyframes northern-drift {
+  0% { background-position: 0% 85%, 100% 15%, 15% 65%, center; }
+  38% { background-position: 48% 5%, 68% 75%, 82% 10%, center; }
+  72% { background-position: 82% 65%, 10% 45%, 50% 75%, center; }
+  100% { background-position: 100% 20%, 35% 95%, 5% 30%, center; }
+}

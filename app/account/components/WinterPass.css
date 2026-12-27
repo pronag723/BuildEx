@@ -1,0 +1,295 @@
+.winter-pass {
+  container-type: inline-size;
+  border: 1px solid #bdebff55;
+  border-radius: 24px;
+  overflow: clip;
+  color: white;
+  background: #091d39;
+  isolation: isolate;
+  position: relative;
+}
+.winter-pass header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding: 18px 22px 36px;
+  background: linear-gradient(#04122ef0, transparent);
+  text-shadow: 0 2px 6px #051431;
+  pointer-events: none;
+}
+.winter-map {
+  position: relative;
+  height: max(1320px, 125cqw);
+  background: url("/backgrounds/winter-village-timber.webp?v=4") center/100%
+    100% no-repeat;
+}
+.winter-map:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff 1px, transparent 2px) 0 0/61px 83px,
+    radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/89px 119px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter-map:before {
+    animation: winter-snow 10s linear infinite;
+  }
+}
+@keyframes winter-snow {
+  to {
+    background-position:
+      61px 166px,
+      -89px 119px;
+  }
+}
+
+.winter-stop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  scroll-margin-block: 180px;
+}
+.winter-stop > span:first-child {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: clamp(64px, 8vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #d5f3ff;
+  background: #18375b;
+  box-shadow:
+    inset 0 3px 8px #fff5,
+    0 5px 12px #001c3c99;
+}
+.winter-stop[aria-pressed="true"] > span:first-child {
+  outline: 3px solid #ffd47c;
+  outline-offset: 3px;
+}
+.winter-stop b {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #c32e44;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+.winter-stop small {
+  position: absolute;
+  top: calc(100% + 13px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 48vw;
+  padding: 6px 12px;
+  border: 1px solid #ffffff36;
+  border-radius: 16px;
+  background: #051832eb;
+  color: #c3eaff;
+  font-size: 12px;
+}
+.winter-stop small strong {
+  color: white;
+}
+.winter-details {
+  position: relative;
+  bottom: 0;
+  padding: 24px 64px 24px 22px;
+  display: grid;
+  gap: 8px;
+  background: #081d38f2;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid #ffffff30;
+}
+@media (max-width: 540px) {
+  .winter-stop small {
+    padding: 5px 7px;
+  }
+  .winter-details {
+    padding: 18px 54px 18px 16px;
+  }
+}
+
+.winter-sample {
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 50%;
+  transform: translateY(-50%) scale(0.95);
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  width: 174px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid #c5eeff55;
+  background: #051932ed;
+  box-shadow:
+    inset 0 1px 1px #fff3,
+    0 10px 24px #02133066;
+  font-size: 15px;
+  font-weight: 600;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.winter-stop:nth-of-type(odd) .winter-sample {
+  left: auto;
+  right: calc(100% + 18px);
+}
+.winter-swatch {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+}
+.winter-stop:is(:hover, :focus) .winter-sample {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter-sample {
+    transition:
+      opacity 0.18s,
+      transform 0.18s;
+  }
+}
+@container (max-width:480px) {
+  .winter-sample {
+    width: min(136px, 39cqw);
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+}
+
+.winter-stop:is(:hover, :focus) {
+  z-index: 2;
+}
+.winter-details {
+  z-index: 3;
+}
+@container (max-width:680px) {
+  .winter-stop:nth-of-type(even) .winter-sample,
+  .winter-stop:nth-of-type(odd) .winter-sample {
+    left: 50%;
+    right: auto;
+    top: calc(100% + 6px);
+    transform: translateX(-50%);
+    width: 145px;
+  }
+  .winter-stop:is(:hover, :focus) small {
+    visibility: hidden;
+  }
+}
+.ice-realm {
+  position: relative;
+  height: max(800px, 125cqw);
+  margin-top: -1.6cqw;
+  mask-image: linear-gradient(transparent, black 1.6cqw);
+  background: url("/backgrounds/ice-kingdom.webp?v=4") center/100% 100% no-repeat;
+}
+.ice-realm::before,
+.ice-realm::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 7.6% -14% auto;
+  height: 5%;
+  background:
+    radial-gradient(ellipse 20% 20% at 24% 60%, #eef6ffb0, transparent),
+    radial-gradient(ellipse 23% 18% at 47% 38%, #dfedffa8, transparent),
+    radial-gradient(ellipse 21% 22% at 76% 57%, #fff6f5ad, transparent);
+}
+.ice-realm::after {
+  top: 9.2%;
+  opacity: 0.72;
+  filter: blur(3px);
+}
+.ice-realm h2 {
+  position: absolute;
+  top: 17%;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(24px, 4cqw, 52px);
+  font-weight: 750;
+  text-shadow:
+    0 2px 14px #021331,
+    0 1px 3px #001527;
+}
+.ice-marker,
+.winter-close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #082c4ad9;
+  border: 1px solid #cbf8ff;
+  box-shadow:
+    inset 0 3px 8px #fff5,
+    0 0 18px #3cdcff88;
+}
+.ice-marker {
+  width: clamp(52px, 6cqw, 86px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.ice-marker:hover,
+.ice-marker:focus-visible {
+  outline: 3px solid #ffe4a0;
+  outline-offset: 4px;
+}
+.winter-sheet {
+  position: fixed;
+  inset: auto 0 16px;
+  margin: auto;
+  width: min(680px, 94vw);
+  max-height: 80dvh;
+  padding: 0;
+  border: 1px solid #b1ddff66;
+  border-radius: 24px;
+  color: white;
+  background: #091d39;
+  box-shadow: 0 12px 64px #01081188;
+}
+.winter-close {
+  right: 12px;
+  top: 12px;
+  width: 36px;
+  height: 36px;
+}
+.winter-sheet::backdrop {
+  background: #010a193d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter-sheet[open] {
+    animation: winter-rise 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes winter-rise {
+    from {
+      transform: translateY(calc(100% + 24px));
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .ice-realm::before {
+    animation: ice-cloud 21s ease-in-out infinite alternate-reverse;
+  }
+  .ice-realm::after {
+    animation: ice-cloud 14s ease-in-out infinite alternate;
+  }
+  @keyframes ice-cloud {
+    from {
+      transform: translateX(-8%);
+    }
+    to {
+      transform: translateX(8%);
+    }
+  }
+}

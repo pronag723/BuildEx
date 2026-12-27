@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { headerBgOverlay, hasHeaderBg } from "../../../../../lib/profile/headerBg.mjs";
+import { headerColorStyle, headerBgOverlay, hasHeaderBg } from "../../../../../lib/profile/headerBg.mjs";
 import { rewriteStorageUrl } from "../../../../../lib/supabase/storageUrl";
 import { announceScene } from "../../../../components/SiteHeader";
 
@@ -38,7 +38,7 @@ export default function HeaderBackground({ bg, className = "" }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={rewriteStorageUrl(bg.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" decoding="async" />
       ) : (
-        <div className="absolute inset-0" style={{ background: bg.color }} />
+        <div className="absolute inset-0" style={headerColorStyle(bg.color)} />
       )}
       <div className="absolute inset-0" style={{ background: headerBgOverlay(bg.dim) }} />
     </div>

@@ -14,6 +14,7 @@ import { useT } from "../../../lib/i18n/LanguageProvider";
 import { GlassButton } from "../../../lib/ui/GlassAction";
 import LatticeLoader from "../../components/LatticeLoader";
 
+import WinterPass from "./WinterPass";
 import SpotlightCard from "./SpotlightCard";
 import "./PointsShop.css";
 const icons = { Boost: Zap, Premium: Crown, Partner: Handshake };
@@ -34,11 +35,15 @@ export default function PointsShop() {
     setBusy(true);
     setError(false);
     try {
-      const result = await getSupabaseClient().rpc("bp_shop", {
+      let result = await getSupabaseClient().rpc("bp_winter", {
         p_action: action,
       });
+      if (result.error?.code === "PGRST202" && !action?.startsWith("winter_")) {
+        result = await getSupabaseClient().rpc("bp_shop", {p_action: action});
+      }
       if (result.error) throw result.error;
       setData(result.data);
+      return true;
     } catch {
       setError(true);
     } finally {
@@ -69,9 +74,10 @@ export default function PointsShop() {
         Premium: "Silver frame and Premium badge",
         Partner: "Gold frame and Partner badge without verification",
       };
-  if (!data && busy) return <LatticeLoader />;
+  if (!data && busy) return <><WinterPass data={{quests: []}} ru={ru} busy /><LatticeLoader /></>;
   return (
     <>
+      {!data && <WinterPass data={{quests: []}} ru={ru} busy />}
       {error && (
         <div role="alert" className="card p-4">
           {ru
@@ -135,6 +141,7 @@ export default function PointsShop() {
               </details>
             </section>
           </SpotlightCard>
+          <WinterPass data={data} busy={busy} run={run} ru={ru} />
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">

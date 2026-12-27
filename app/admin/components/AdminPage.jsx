@@ -1410,7 +1410,7 @@ function ReviewReportCard({ report: r, onResolved, onHidden }) {
           <span
             className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${statusTone}`}
           >
-            {t(`admin.reports.status.${r.status}`)}
+            {r.reporter_id && r.reporter_id === r.builder_id && <>{t("admin.reviews.appeal")} · </>}{t(`admin.reports.status.${r.status}`)}
           </span>
           <p className="inline-flex items-center gap-1.5 text-[11px] text-ink-3">
             <Icon name="calendar" size={13} /> {formatDateTime(r.created_at)}

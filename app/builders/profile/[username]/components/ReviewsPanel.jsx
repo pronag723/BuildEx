@@ -14,6 +14,7 @@ import {
   canReview,
   deleteMyReview,
   fetchReviews,
+  fetchAppealStatuses,
   reportReview,
   upsertReview,
 } from "../../../../../lib/reviews/api";
@@ -142,7 +143,7 @@ function ReviewForm({ builderId, userId, existing, tiers, onSaved, onCancel }) {
   );
 }
 
-function ReportForm({ reviewId, onDone }) {
+function ReportForm({ reviewId, onDone, appeal }) {
   const t = useT();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -167,14 +168,14 @@ function ReportForm({ reviewId, onDone }) {
         value={reason}
         onChange={(event) => setReason(event.target.value.slice(0, 2000))}
         rows={2}
-        placeholder={t("profile.reviews.reportPlaceholder")}
+        placeholder={t(appeal ? "profile.reviews.appealHint" : "profile.reviews.reportPlaceholder")}
         className="input w-full resize-none py-2"
-        aria-label={t("profile.reviews.report")}
+        aria-label={t(appeal ? "profile.reviews.appeal" : "profile.reviews.report")}
       />
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
         <GlassButton type="button" onClick={send} disabled={!reason.trim() || busy} className="btn btn-secondary btn-sm">
-          {t("profile.reviews.reportSend")}
+          {t(appeal ? "profile.reviews.appealSend" : "profile.reviews.reportSend")}
         </GlassButton>
         <GlassButton type="button" onClick={() => onDone(false)} className="btn btn-ghost btn-sm">
           {t("common.cancel")}
@@ -184,7 +185,7 @@ function ReportForm({ reviewId, onDone }) {
   );
 }
 
-function ReviewItem({ review, canReport }) {
+function ReviewItem({ review, canReport, appeal, status }) {
   const t = useT();
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
@@ -209,17 +210,21 @@ function ReviewItem({ review, canReport }) {
       <p className="mt-2.5 whitespace-pre-line break-words text-[13.5px] leading-relaxed text-ink-2">{review.body}</p>
       {canReport && !reporting && (
         <div className="mt-2 flex justify-end">
-          {reported ? (
-            <span className="text-xs text-ink-3">{t("profile.reviews.reported")}</span>
+          {appeal && !reported && status && status !== "open" && (
+            <p className="mb-2 text-xs text-ink-2">{t(status === "dismissed" ? "profile.reviews.dismissed" : "profile.reviews.reviewed")}</p>
+          )}
+          {reported || (appeal && status === "open") ? (
+            <span className="text-xs text-ink-3">{t(appeal ? "profile.reviews.pending" : "profile.reviews.reported")}</span>
           ) : (
             <button type="button" onClick={() => setReporting(true)} className="inline-flex items-center gap-1 text-xs text-ink-3 hover:text-ink-2">
-              <Icon name="flag" size={12} /> {t("profile.reviews.report")}
+              <Icon name="flag" size={12} /> {t(appeal ? "profile.reviews.appeal" : "profile.reviews.report")}
             </button>
           )}
         </div>
       )}
       {reporting && (
         <ReportForm
+          appeal={appeal}
           reviewId={review.id}
           onDone={(sent) => {
             setReporting(false);
@@ -239,6 +244,15 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
   const [loadingMore, setLoadingMore] = useState(false);
   const [reviewState, setReviewState] = useState(null);
   const [editing, setEditing] = useState(false);
+  const [statuses, setStatuses] = useState({});
+  useEffect(() => {
+    if (!isOwner || userId !== builderId || !reviews?.length) return;
+    let active = true;
+    fetchAppealStatuses(builderId, reviews.map(r => r.id)).then(rows => {
+      if (active) setStatuses(rows);
+    });
+    return () => { active = false; };
+  }, [builderId, userId, isOwner, reviews]);
   const signedInVisitor = Boolean(userId) && !isOwner;
   const canSignIn = !userId && Boolean(onSignIn);
 
@@ -296,6 +310,7 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
         />
       ) : signedInVisitor || canSignIn ? (
         <div className="flex flex-wrap items-center justify-end gap-3">
+          {signedInVisitor && !mine && <p className="mr-auto text-[13px] text-ink-2">{t("profile.reviews.direct")}</p>}
           {canSignIn && (
             <p className="mr-auto text-[13px] text-ink-2">{t("profile.reviews.hint.signIn")}</p>
           )}
@@ -347,6 +362,8 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
               <ReviewItem
                 key={review.id}
                 review={review}
+                appeal={userId === builderId}
+                status={statuses[review.id]}
                 canReport={Boolean(userId) && review.reviewerId !== userId}
               />
             ))}
