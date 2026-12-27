@@ -11,7 +11,7 @@ import { serverMessage } from "../../../../../lib/i18n/serverText.mjs";
 import { relativeAgo } from "../../../../../lib/works/format.mjs";
 import {
   REVIEWS_PAGE_SIZE,
-  canReview,
+  fetchMyReview,
   deleteMyReview,
   fetchReviews,
   fetchAppealStatuses,
@@ -266,8 +266,8 @@ export default function ReviewsPanel({ builderId, userId, isOwner, tiers, rating
   const loadMyReview = useCallback(() => {
     if (!signedInVisitor) return;
     setReviewState(null);
-    canReview(builderId).then(setReviewState);
-  }, [builderId, signedInVisitor]);
+    fetchMyReview(builderId, userId).then(setReviewState);
+  }, [builderId, userId, signedInVisitor]);
 
   useEffect(() => {
     loadFirstPage();
