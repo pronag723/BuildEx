@@ -41,6 +41,7 @@ import { GlassLink } from "../../../lib/ui/GlassAction";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import SkillEditor from "./SkillEditor";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { useRequireAuth } from "../../../lib/auth/useRequireAuth";
 import {
@@ -1608,6 +1609,7 @@ function UsersSection({ onOpenChats }) {
                     {t("admin.users.chats")}
                   </button>
                 )}
+                {u.is_builder && <SkillEditor builder={u} />}
                 {u.is_admin && (
                   <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-300">
                     {t("admin.users.admin")}

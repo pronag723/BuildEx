@@ -1,9 +1,9 @@
 "use client";
 
 import { getSupabaseClient } from '../../../lib/supabase/client';
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Users, Activity, CalendarDays } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import "./TrafficHero.css";
 
@@ -49,77 +49,7 @@ function Traffic({ speed }) {
   );
 }
 
-function useCardDrag() {
-  const list = useRef(null);
-  const drag = useRef(null);
-
-  function stop() {
-    const current = drag.current;
-    if (!current) return;
-    drag.current = null;
-    cancelAnimationFrame(current.frame);
-    current.card.removeAttribute("data-dragging");
-    if (current.card.hasPointerCapture(current.id)) current.card.releasePointerCapture(current.id);
-  }
-
-  useEffect(() => {
-    const root = list.current;
-    function reset() {
-      stop();
-      for (const card of root.children) card.style.removeProperty("translate");
-    }
-    const observer = new ResizeObserver(reset);
-    observer.observe(root);
-    window.addEventListener("resize", reset);
-    return () => {
-      stop();
-      observer.disconnect();
-      window.removeEventListener("resize", reset);
-    };
-  }, []);
-
-  function start(e) {
-    if (e.button !== 0 || !e.isPrimary || drag.current) return;
-    const card = e.currentTarget;
-    card.setPointerCapture(e.pointerId);
-    card.dataset.dragging = "";
-    const rect = card.getBoundingClientRect();
-    const [left, top] = (card.style.translate || "0px 0px").split(" ").map(parseFloat);
-    const d = drag.current = {
-      card, id: e.pointerId, x: e.clientX, y: e.clientY,
-      originX: e.clientX + window.scrollX - left,
-      originY: e.clientY + window.scrollY - (top || 0)
-    };
-    const baseX = rect.left + window.scrollX - left;
-    const baseY = rect.top + window.scrollY - (top || 0);
-    const header = document.querySelector(".site-header")?.offsetHeight || 0;
-    function draw() {
-      if (drag.current !== d) return;
-      const edge = 48;
-      const dy = Math.max(0, d.y - innerHeight + edge) - Math.max(0, edge - d.y);
-      if (dy) window.scrollBy({top: Math.sign(dy) * Math.min(16, Math.ceil(Math.abs(dy)/3)), behavior: "instant"});
-      const x = Math.max(4-baseX, Math.min(document.documentElement.clientWidth-rect.width-baseX-4, d.x+scrollX-d.originX));
-      const y = Math.max(header+6-baseY, Math.min(document.documentElement.scrollHeight-rect.height-baseY-6, d.y+scrollY-d.originY));
-      card.style.translate = x+"px "+y+"px";
-      d.frame = requestAnimationFrame(draw);
-    }
-    d.frame = requestAnimationFrame(draw);
-  }
-  return {list, handlers: {
-    onPointerDown: start,
-    onPointerMove(e) {
-      if (drag.current?.id === e.pointerId) {
-        drag.current.x = e.clientX;
-        drag.current.y = e.clientY;
-      }
-    },
-    onLostPointerCapture: stop,
-    onDoubleClick: e => e.currentTarget.style.removeProperty("translate")
-  }};
-}
-
 function SiteStats() {
-  const {list, handlers} = useCardDrag();
   const { lang } = useT();
   const [stats, setStats] = useState(null);
   useEffect(() => {
@@ -128,8 +58,11 @@ function SiteStats() {
     let active = true;
     async function refresh() {
       if (document.hidden) return;
-      const { data, error } = await client.rpc("home_site_totals");
-      if (active && !error) setStats(data);
+      const [{ data }, { count }] = await Promise.all([
+        client.rpc("home_site_totals"),
+        client.from("profiles").select("id", { count: "exact", head: true }),
+      ]);
+      if (active) setStats({ ...data, registrations: data?.registrations ?? count });
     }
     refresh();
     const timer = setInterval(refresh, 120000);
@@ -143,20 +76,22 @@ function SiteStats() {
   const ru = lang === "ru";
   const locale = ru ? "ru-RU" : "en-GB";
   const number = n => n == null ? "—" : n.toLocaleString(locale);
-  const updated = new Date(process.env.NEXT_PUBLIC_SITE_BUILD).toLocaleDateString(locale, {
+  const build = new Date(process.env.NEXT_PUBLIC_SITE_BUILD);
+  const valid = Number.isFinite(build.getTime());
+  const updated = valid ? build.toLocaleDateString(locale, {
     day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC"
-  });
+  }) : "—";
   const items = [
-    [Users, ru ? "Билдеры" : "Builders", number(stats?.builders)],
-    [Activity, ru ? "Визиты" : "Visits", number(stats?.visits)],
-    [CalendarDays, ru ? "Обновление" : "Updated", updated]
+    [ru ? "Регистрации" : "Registrations", number(stats?.registrations)],
+    [ru ? "Визиты" : "Visits", number(stats?.visits)],
+    [ru ? "Последнее обновление" : "Last update", updated]
   ];
   return (
-    <dl ref={list} className="traffic-stats">
-      {items.map(([Icon, label, value]) => (
-        <div key={label} {...handlers} title={ru ? "Перетащите · Двойной щелчок вернёт на место" : "Drag to move · Double-click to reset"}>
-          <dt><Icon size={14} aria-hidden="true" />{label}</dt>
-          <dd>{value}</dd>
+    <dl className="traffic-stats">
+      {items.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd><strong>{value}</strong></dd>
         </div>
       ))}
     </dl>
@@ -181,8 +116,10 @@ export default function HeroSection({ catalog = false }) {
             <Link href={catalog ? "/about" : "#how-it-works"}>{t("about.how.heading")} <ArrowUpRight size={16} /></Link>
           </div>
         </div>
-        <div className="traffic-dial">
+        <div className="traffic-controls">
           {catalog && <SiteStats />}
+          <div className="traffic-dial">
+
           <label><span>{t("about.hero.shutter")}</span><b>{value}</b>
             <input type="range" min="0" max="5" value={speed} aria-valuetext={value}
               aria-label={t("about.hero.shutter")} onChange={e => setSpeed(Number(e.target.value))} />
@@ -191,6 +128,7 @@ export default function HeroSection({ catalog = false }) {
             {speeds.map((item, index) => (
               <button type="button" key={item} aria-pressed={index === speed} onClick={() => setSpeed(index)}>{item}</button>
             ))}
+          </div>
           </div>
         </div>
       </div>

@@ -144,13 +144,6 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
       }
       setState(result);
 
-      // Already a finished builder → nothing to set up. Send them to the
-      // profile they came to edit.
-      if (result.profile?.onboarding_completed_at) {
-        router.replace("/account");
-        return;
-      }
-
       const target = resolveNextStep(
         result.profile,
         result.builderProfile,

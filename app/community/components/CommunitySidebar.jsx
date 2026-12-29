@@ -1,5 +1,7 @@
 "use client";
 
+
+import { dock } from "./dock";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
@@ -13,6 +15,7 @@ import { useT } from "../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../lib/icons";
 import Avatar from "../../../lib/ui/Avatar";
 import { CHANNELS, categoriesFor, useCollapsedCategories } from "./channels";
+import ChatMail from "./ChatMail";
 import { useUnread } from "./unread";
 
 export function ChannelRow({ channelKey, active, onGo, dense = false }) {
@@ -20,7 +23,7 @@ export function ChannelRow({ channelKey, active, onGo, dense = false }) {
   const c = CHANNELS[channelKey];
   const label = t(`community.channels.${channelKey}.slug`);
   const isNew = useUnread().has(channelKey) && !active;
-  const base = `relative flex w-full items-center gap-2 rounded-lg px-2 text-left transition-colors ${dense ? "h-8 text-[13.5px]" : "h-11 text-sm"} ${
+  const base = `dock-item relative flex w-full items-center gap-2 rounded-lg px-2 text-left transition-colors ${dense ? "h-8 text-[13.5px]" : "h-11 text-sm"} ${
     active ? "bg-line/[0.08] font-medium text-ink" : isNew ? "font-semibold text-ink hover:bg-line/[0.05]" : "text-ink-2 hover:bg-line/[0.05] hover:text-ink"
   }`;
   const inner = (
@@ -35,7 +38,7 @@ export function ChannelRow({ channelKey, active, onGo, dense = false }) {
       )}
       {isNew && (
         <>
-          <span aria-hidden="true" className="ml-auto h-2 w-2 flex-shrink-0 rounded-full bg-ink" />
+          <span aria-hidden="true" className="absolute right-2 top-1.5 size-2 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" />
           <span className="sr-only">{t("community.shell.unread")}</span>
         </>
       )}
@@ -56,6 +59,7 @@ export function ChannelRow({ channelKey, active, onGo, dense = false }) {
 }
 
 export function CategoryList({ space = "home", active, onGo, dense = false, filter = "" }) {
+  const unread = useUnread();
   const t = useT();
   const { status } = useAuth();
   const signedIn = status === "authenticated";
@@ -89,10 +93,11 @@ export function CategoryList({ space = "home", active, onGo, dense = false, filt
               type="button"
               onClick={() => toggle(cat.key)}
               aria-expanded={!folded}
-              className="btn btn-secondary btn-sm w-full gap-1 uppercase tracking-wider"
+              className="dock-item relative btn btn-secondary btn-sm w-full gap-1 uppercase tracking-wider"
             >
               <Icon name="chevronDown" size={12} className={`transition-transform ${folded ? "-rotate-90" : ""}`} />
               {t(`community.categories.${cat.key}`)}
+              {folded && cat.channels.some(k=>unread.has(k)) && <span aria-label={t("community.shell.unread")} className="absolute right-3 top-2 size-2 rounded-full bg-red-500"/>}
             </GlassButton>
             {!folded && (
               <div className="mt-0.5 space-y-0.5">
@@ -110,7 +115,7 @@ export function CategoryList({ space = "home", active, onGo, dense = false, filt
 
 export default function CommunitySidebar({ active, onGo }) {
   const t = useT();
-  const { status, displayUser } = useAuth();
+  const { status, displayUser, user } = useAuth();
   const signedIn = status === "authenticated";
 
   return (
@@ -121,10 +126,11 @@ export default function CommunitySidebar({ active, onGo }) {
       <div className="flex h-14 flex-shrink-0 items-center border-b border-line/[0.08] px-4">
         <p className="truncate text-[15px] font-semibold">{t("community.shell.title")}</p>
       </div>
-      <nav style={{backgroundImage:"repeating-radial-gradient(circle at -35% 68%, transparent 0 25px, rgb(var(--ink) / .075) 25px 26px, transparent 26px 28px)"}} className="bx-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3">
+      <nav {...dock} style={{backgroundImage:"repeating-radial-gradient(circle at -35% 68%, transparent 0 25px, rgb(var(--ink) / .075) 25px 26px, transparent 26px 28px)"}} className="bx-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3">
         <CategoryList space="home" active={active} onGo={onGo} dense />
       </nav>
       <div className="flex-shrink-0 border-t border-line/[0.08] p-2">
+        {signedIn && user && <ChatMail key={user.id} id={user.id}/>}
         {signedIn && displayUser ? (
           <Link href="/account" className="flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-line/[0.05]">
             <Avatar src={displayUser.avatarUrl} name={displayUser.displayName} size={32} />

@@ -15,6 +15,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "../../../lib/supabase/client";
+import { subscribeChat } from "../../../lib/community/chat";
 import { categoriesFor } from "./channels";
 
 const KEY = "buildex-community-seen";
@@ -78,7 +79,7 @@ async function fetchLatest(me) {
   if (!supabase) return {};
   const rpc = (name, args) => supabase.rpc(name, args).then(({ data, error }) => (error ? [] : data || []));
   const topicChannels = { ...KINDS, ...OTHER_KINDS };
-  const [chat, showcase, requests, library, ...topics] = await Promise.all([
+  const [showcase, requests, library, ...topics] = await Promise.all([
     rpc("list_community_chat", { p_before: null, p_limit: PEEK }),
     rpc("list_showcase_posts", { p_sort: "new", p_style: null, p_scope: "all", p_limit: PEEK, p_offset: 0 }),
     rpc("list_public_briefs", { p_status: "open", p_type: null, p_mine: false, p_limit: 1, p_offset: 0 }),
@@ -91,7 +92,7 @@ async function fetchLatest(me) {
     showcase: newest(showcase, me),
     requests: newest(requests.filter((b) => !b.is_mine), null),
     library: newest(library, me),
-    chat: newest(chat, me),
+
   };
   Object.keys(topicChannels).forEach((key, i) => {
     out[key] = newest(topics[i], me);
@@ -116,12 +117,39 @@ export function useChannelUnread(channel, me, ready) {
     if (!ready) return undefined;
     let cancelled = false;
     fetchLatest(me).then((data) => {
-      if (!cancelled) setLatest(data);
+      if (!cancelled) setLatest(prev=>({...prev,...data}));
     });
     return () => {
       cancelled = true;
     };
   }, [me, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    const seen = () => {
+      if (me && channel === "chat" && !document.hidden)
+        getSupabaseClient()?.from("community_mail").update({seen_at:new Date().toISOString()}).eq("person",me).then(()=>{});
+    };
+    const update = row => {
+      if (!active || !row || row.hidden_at || row.author_id === me) return;
+      setLatest(prev=>({...prev,chat:Math.max(prev.chat || 0,ms(row.created_at))}));
+      seen();
+    };
+    const refresh = async () => {
+      const client=getSupabaseClient();
+      if (!client || document.hidden) return;
+      const {data}=await client.rpc("list_community_chat",{p_before:null,p_limit:PEEK});
+      if(active && data) setLatest(prev=>({...prev,chat:Math.max(prev.chat || 0,newest(data,me))}));
+    };
+    const unsubscribe=subscribeChat(update);
+    refresh();
+    const timer=setInterval(refresh,60000);
+    seen();
+    document.addEventListener("visibilitychange",seen);
+    window.addEventListener("focus",refresh);
+    return ()=>{active=false;unsubscribe();clearInterval(timer);document.removeEventListener("visibilitychange",seen);window.removeEventListener("focus",refresh)};
+  },[channel,me,ready]);
 
   const mark = useCallback((key) => {
     const keys = key === "discussions" ? Object.keys(KINDS) : [key];

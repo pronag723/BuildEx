@@ -30,6 +30,7 @@ import ChannelHeader from "./ChannelHeader";
 import ShowcasePosts from "./ShowcasePosts";
 import SavedSection from "./SavedSection";
 import RequestsSection from "./RequestsSection";
+import AcademyStats from "./AcademyStats";
 import DiscussionsSection from "./DiscussionsSection";
 import TopicView from "./TopicView";
 import PostView from "./PostView";
@@ -230,12 +231,12 @@ export default function CommunityPage() {
           <MobileRail space={space} onPickSpace={setSpace} active={null} onGo={go} />
         </main>
       ) : (
-        <main className="mx-auto flex w-full max-w-[1440px]" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <main className={channel === "academy" && !topic ? "mx-auto flex w-full max-w-[1740px] flex-wrap xl:flex-nowrap" : "mx-auto flex w-full max-w-[1440px]"} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <CommunitySidebar active={channel} onGo={go} />
           <section
             id="community-channel"
             tabIndex={-1}
-            className="min-w-0 flex-1 outline-none"
+            className={channel === "academy" && !topic ? "min-w-0 grow basis-1/2 outline-none" : "min-w-0 flex-1 outline-none"}
             aria-label={topic && topicData?.title ? topicData.title : t(`community.channels.${channel}.name`)}
           >
             {topic ? (
@@ -253,6 +254,7 @@ export default function CommunityPage() {
               <ChannelContent key={channel} channel={channel} rule={loc.rule} onBack={goBack} onOpenTopic={openTopic} />
             )}
           </section>
+        {channel === "academy" && !topic && <AcademyStats key={user?.id || "guest"} id={user?.id} status={status} />}
         </main>
       )}
       </UnreadContext.Provider>

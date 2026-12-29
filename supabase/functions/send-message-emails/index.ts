@@ -29,6 +29,7 @@ const BATCH_SIZE = 20;
 const SEND_GAP_MS = 600;
 
 interface ClaimedEmail {
+  community?: boolean;
   email_id: string;
   attempt: number;
   recipient_id: string;
@@ -97,7 +98,7 @@ async function deliver(row: ClaimedEmail, config: Config): Promise<Outcome> {
     return { sent: false, error: `Could not sign unsubscribe token: ${String(error)}`, retryable: false };
   }
 
-  const chatUrl = `${config.siteUrl}/chats/?c=${encodeURIComponent(row.conversation_id)}`;
+  const chatUrl = row.community ? config.siteUrl + "/community/?s=chat" : `${config.siteUrl}/chats/?c=${encodeURIComponent(row.conversation_id)}`;
   const unsubscribeUrl = `${config.siteUrl}/unsubscribe/?token=${encodeURIComponent(token)}`;
   const settingsUrl = `${config.siteUrl}/account/?section=danger`;
   // RFC 8058 one-click target: mail clients POST here directly, so it has to be
@@ -105,7 +106,13 @@ async function deliver(row: ClaimedEmail, config: Config): Promise<Outcome> {
   const oneClickUrl =
     `${config.supabaseUrl.replace(/\/+$/, "")}/functions/v1/email-unsubscribe?token=${encodeURIComponent(token)}`;
 
-  const email = renderMessageEmail({
+  const subject = row.locale === "en" ? "BuildEx · New messages in general chat" : "BuildEx · Новые сообщения в общем чате";
+  const stop = row.locale === "en" ? "Unsubscribe from message emails" : "Отписаться от писем о сообщениях";
+  const email = row.community ? {
+    subject,
+    text: [subject, chatUrl, stop, unsubscribeUrl].join("\n"),
+    html: `<p><a href="${chatUrl}">${subject}</a></p><p><a href="${unsubscribeUrl}">${stop}</a></p>`,
+  } : renderMessageEmail({
     locale: row.locale,
     senderName: row.sender_name,
     previewKind: row.preview_kind,
@@ -188,12 +195,19 @@ Deno.serve(async (req) => {
   }
 
   const rows = (data ?? []) as ClaimedEmail[];
+  if (rows.length < BATCH_SIZE) {
+    const community = await admin.rpc("claim_community_mail", { p_limit: BATCH_SIZE - rows.length });
+    if (community.error) console.warn("Community mail unavailable", community.error.code);
+    for (const item of community.data ?? []) rows.push({ ...item, community:true, attempt:1 });
+  }
   const summary = { claimed: rows.length, sent: 0, retrying: 0, failed: 0 };
 
   for (const [index, row] of rows.entries()) {
     if (index > 0) await sleep(SEND_GAP_MS);
     const outcome = await deliver(row, config);
-    const { data: status, error: completeError } = await admin.rpc("complete_message_email", {
+    const { data: status, error: completeError } = row.community
+      ? await admin.rpc("finish_community_mail", { p_id: row.email_id, p_sent: outcome.sent })
+      : await admin.rpc("complete_message_email", {
       p_id: row.email_id,
       p_sent: outcome.sent,
       p_provider_id: outcome.providerId ?? null,

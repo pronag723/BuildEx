@@ -1,0 +1,37 @@
+.academy-glass {
+  border: 1px solid rgb(160 165 175 / .24);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 95% 130%, #ffffff12, transparent 52%), linear-gradient(125deg,#ffffff17,#ffffff04 60%,#ffffff0a);
+  box-shadow: inset 0 1px 1px #ffffff38, inset 0 -1px 2px #ffffff0f, 0 5px 16px #0001;
+  backdrop-filter: blur(18px);
+}
+button.academy-glass:hover, button.academy-glass[aria-pressed=true] {
+  border-color: currentColor;
+  background-color: #ffffff0d;
+}
+dialog.academy-glass {
+  margin: auto;
+  width: min(460px,92vw);
+  color: white;
+  background-color: #101113eb;
+}
+dialog.academy-glass::backdrop { background: #0009; backdrop-filter: blur(6px); }
+@media (prefers-reduced-motion:no-preference) {
+  dialog.academy-glass[open] {animation: academy-in .25s ease-out;}
+  @keyframes academy-in {from {opacity:0; transform:translateY(16px)}}
+}
+
+[data-rank="Novice"] {color:#a1a1aa}
+[data-rank="Advanced"] {color:#facc15}
+[data-rank="Expert"] {color:#fb923c}
+[data-rank="Master"] {color:#f87171}
+
+.academy-list[data-theme=dark]{background-color:#141416;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+
+ .academy-list[data-animation=pop],.academy-list[data-animation=pop]>button{animation:academy-pop .32s cubic-bezier(.2,.8,.25,1.3) backwards}
+ .dock-item{transform-origin:left center;transition:scale .18s ease,background-color .2s;scale:calc(1 + var(--dock,0)*.021)}
+ .dock-item svg,.dock-item.group>span:first-child{transition:scale .18s ease;scale:calc(1 + var(--dock,0)*.18)}
+ .dock-item.group>span:first-child svg{scale:1}
+}
+@keyframes academy-pop{from{opacity:0;transform:translateY(-6px) scale(.96)}}

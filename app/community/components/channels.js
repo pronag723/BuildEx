@@ -27,6 +27,7 @@ export const CHANNELS = {
   requests: { key: "requests", icon: "briefcase", category: "community", space: "requests", rule: "requests-and-responses" },
   questions: { key: "questions", icon: "help", category: "discussions", space: "discussions", kind: "question", rule: "discussions" },
   guides: { key: "guides", icon: "book", category: "discussions", space: "discussions", kind: "guide", rule: "discussions" },
+  academy: { key: "academy", icon: "book", category: "community", space: "showcase", kind: "guide", rule: "discussions" },
   team: { key: "team", icon: "team", category: "discussions", space: "discussions", kind: "team", rule: "team-search" },
   ideas: { key: "ideas", icon: "bulb", category: "discussions", space: "discussions", kind: "idea", rule: "discussions" },
   discussions: { key: "discussions", icon: "chat", category: "discussions", space: "discussions", kind: null, rule: "discussions" },
@@ -37,7 +38,7 @@ export const CHANNELS = {
 // Labels: `community.categories.<key>`.
 export const CATEGORIES = [
   { key: "important", channels: ["rules", "updates"] },
-  { key: "community", channels: ["chat", "showcase", "library", "contests", "requests"] },
+  { key: "community", channels: ["chat", "showcase", "library", "academy", "contests", "requests"] },
   { key: "discussions", channels: ["questions", "guides", "team", "ideas"] },
   { key: "mine", channels: ["saved", "mytopics"], auth: true },
 ];
@@ -47,7 +48,7 @@ export const CATEGORIES = [
 export const SPACES = [
   { key: "home", icon: "home" },
   { key: "chat", icon: "chatRoom", categories: ["community"], only: ["chat"] },
-  { key: "showcase", icon: "grid", categories: ["community"], only: ["showcase", "library", "contests"] },
+  { key: "showcase", icon: "grid", categories: ["community"], only: ["showcase", "library", "academy", "contests"] },
   { key: "requests", icon: "briefcase", categories: ["community"], only: ["requests"] },
   { key: "discussions", icon: "chat", categories: ["discussions"] },
   { key: "mine", icon: "user", categories: ["mine"], auth: true },

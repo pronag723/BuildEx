@@ -14,7 +14,8 @@ import { GlassButton } from "../../../lib/ui/GlassAction";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "../../../lib/auth/AuthContext";
-import { useT } from "../../../lib/i18n/LanguageProvider";
+import Academy, { categories, categoryOf } from "./Academy";
+import { useLanguage, useT } from "../../../lib/i18n/LanguageProvider";
 import { serverMessage } from "../../../lib/i18n/serverText.mjs";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import { Icon } from "../../../lib/icons";
@@ -39,8 +40,11 @@ export function KindTag({ kind }) {
   return <span className="tag">{t(`community.discussions.kinds.${kind}`)}</span>;
 }
 
-function NewTopicDialog({ open, initialKind, onClose, onCreated }) {
+function NewTopicDialog({ academy, category, open, initialKind, onClose, onCreated }) {
   const t = useT();
+  const ru = useLanguage().lang === "ru";
+  const [format, setFormat] = useState(0);
+  const prefix = academy ? "[" + categories[format][ru ? 0 : 1] + "] " : "";
   const [kind, setKind] = useState(initialKind || "question");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -49,20 +53,21 @@ function NewTopicDialog({ open, initialKind, onClose, onCreated }) {
   useScrollLock(open);
   useEffect(() => {
     if (open) {
+      setFormat(category ?? 0);
       setKind(initialKind || "question");
       setTitle("");
       setBody("");
       setError(null);
     }
-  }, [open, initialKind]);
+  }, [open, initialKind, category]);
   if (!open || typeof document === "undefined") return null;
-  const ok = title.trim().length >= 3 && body.trim().length >= 1;
+  const ok = title.length + prefix.length <= TITLE_MAX && title.trim().length >= 3 && body.trim().length >= 1;
 
   async function submit() {
     if (!ok || busy) return;
     setBusy(true);
     setError(null);
-    const { topicId, error: e } = await createTopic(kind, title.trim(), body.trim());
+    const { topicId, error: e } = await createTopic(kind, prefix + title.trim(), body.trim());
     setBusy(false);
     if (e) {
       setError(serverMessage(e, "community.errors.failed"));
@@ -82,6 +87,11 @@ function NewTopicDialog({ open, initialKind, onClose, onCreated }) {
           <h2 className="flex-1 text-base font-semibold">{t("community.discussions.newTitle")}</h2>
         </header>
         <div className="bx-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
+          {academy ? (
+            <div className="flex flex-wrap gap-2">
+              {categories.map((item, i) => <button key={i} type="button" className="filter-chip" aria-pressed={format === i} onClick={() => setFormat(i)}>{item[ru ? 0 : 1]}</button>)}
+            </div>
+          ) : (
           <div>
             <p className="mb-1.5 text-sm font-medium">{t("community.discussions.kindLabel")}</p>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("community.discussions.kindLabel")}>
@@ -93,12 +103,13 @@ function NewTopicDialog({ open, initialKind, onClose, onCreated }) {
               ))}
             </div>
           </div>
+          )}
           <label className="block">
             <span className="mb-1.5 flex text-sm font-medium">
               {t("community.discussions.titleLabel")}
-              <span className="ml-auto text-xs font-normal text-ink-3">{title.length} / {TITLE_MAX}</span>
+              <span className="ml-auto text-xs font-normal text-ink-3">{title.length} / {TITLE_MAX - prefix.length}</span>
             </span>
-            <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, TITLE_MAX))} placeholder={t(`community.discussions.titleHint.${kind}`)} className="input" />
+            <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, TITLE_MAX - prefix.length))} placeholder={t(`community.discussions.titleHint.${kind}`)} className="input" />
           </label>
           <label className="block">
             <span className="mb-1.5 flex text-sm font-medium">
@@ -145,6 +156,9 @@ export default function DiscussionsSection({ channel, kind = null, scope = "all"
   const t = useT();
   const { status } = useAuth();
   const signedIn = status === "authenticated";
+  const academy = channel === "academy";
+  const ru = useLanguage().lang === "ru";
+  const [category, setCategory] = useState(null);
   const [sort, setSort] = useState("active");
   const [query, setQuery] = useState("");
   const [topics, setTopics] = useState(null);
@@ -170,10 +184,10 @@ export default function DiscussionsSection({ channel, kind = null, scope = "all"
   }
 
   const q = query.trim().toLowerCase();
-  const visible = useMemo(() => (topics || []).filter((x) => matches(x, q)), [topics, q]);
+  const visible = useMemo(() => (topics || []).filter((x) => matches(x, q) && (category === null || categoryOf(x.title) === category)), [topics, q, category]);
 
   const contests = kind === "contest";
-  const actionLabel = t(contests ? "community.contest.new" : "community.discussions.new");
+  const actionLabel = academy ? (ru ? "Добавить материал" : "Publish material") : t(contests ? "community.contest.new" : "community.discussions.new");
   const actionIcon = contests ? "trophy" : "plus";
   const action = signedIn
     ? { label: actionLabel, icon: actionIcon, onClick: () => setComposer(true) }
@@ -192,16 +206,19 @@ export default function DiscussionsSection({ channel, kind = null, scope = "all"
       />
 
       <div className="px-4 pb-24 pt-4 sm:px-6 lg:pb-10">
-        {topics === null ? (
+        {academy && <Academy category={category} select={setCategory} ru={ru} hasTopics={!!topics?.length}
+          items={visible.map(topic=>({id:topic.id,title:topic.title,description:topic.author_display_name || topic.author_username,meta:relativeAgo(topic.last_activity_at,t.lang)}))}
+          onOpen={id=>onOpenTopic(id,channel)} more={more} loadMore={loadMore} loading={topics===null} publish={action} />}
+        {academy && category !== null && category !== 3 ? null : topics === null ? (
           <FeedSkeleton />
-        ) : topics.length === 0 ? (
+        ) : topics.length === 0 && academy ? null : topics.length === 0 ? (
           <EmptyState
             icon={CHANNELS[channel]?.icon || "chat"}
             title={t(scope === "mine" ? "community.discussions.emptyMineTitle" : contests ? "community.contest.emptyTitle" : "community.discussions.emptyTitle")}
             body={t(kind ? `community.discussions.emptyBodyByKind.${kind}` : "community.discussions.emptyBody")}
             action={action}
           />
-        ) : visible.length === 0 ? (
+        ) : visible.length === 0 && !more ? (
           <EmptyState icon="search" title={t("community.shell.noMatches")} body={t("community.shell.noMatchesBody")} />
         ) : (
           <>
@@ -241,7 +258,7 @@ export default function DiscussionsSection({ channel, kind = null, scope = "all"
                 );
               })}
             </FeedList>
-            {more && !q && (
+            {more && (!q || academy) && (
               <div className="mt-4 flex justify-center">
                 <GlassButton type="button" onClick={loadMore} className="btn btn-secondary">
                   {t("community.showMore")}
@@ -266,13 +283,13 @@ export default function DiscussionsSection({ channel, kind = null, scope = "all"
       ) : (
       <NewTopicDialog
         open={composer}
-        initialKind={kind}
+        academy={academy} category={category} initialKind={kind}
         onClose={() => setComposer(false)}
         onCreated={(id, createdKind) => {
           setComposer(false);
           setNotice(t("community.discussions.published"));
           window.setTimeout(() => setNotice(null), 3000);
-          onOpenTopic(id, channelForKind(createdKind));
+          onOpenTopic(id, academy ? channel : channelForKind(createdKind));
         }}
       />
       )}
