@@ -1,20 +1,15 @@
 # BuildEx
 
-A directory of Minecraft builders.
+BuildEx helps Minecraft players find builders for custom projects. Builders
+publish portfolios and list their styles and contact details. Anyone can browse
+the directory. Signed-in users can message builders directly.
 
-Builders publish a profile with their portfolio, the styles they work in and the
-ways they want to be contacted. Anyone can browse those profiles; signed-in
-users can message a builder here. That is the whole product.
+Clients and builders agree on the scope, price, deadline and payment themselves.
+BuildEx does not vet builders, handle funds or participate in agreements.
 
-**BuildEx takes no payment, holds no money, vets nobody and is not a party to
-any deal.** Everything after the introduction — scope, price, deadline, payment —
-is arranged directly between the client and the builder. The landing page and
-`app/legal/documents.js` both say so, and `tests/legal-launch.test.mjs` fails the
-build if the copy starts claiming otherwise.
-
-An earlier version of this site had orders, escrowed payments, commissions,
-ranks, reviews, ready-made build sales and studios. All of it was removed. If
-you find a reference to any of it, it is a leftover — please delete it.
+Earlier versions included orders, escrow, reviews, ranks, studios and a shop
+for finished builds. The current site no longer offers these features.
+`tests/legal-launch.test.mjs` checks the public copy against those limits.
 
 ## Stack
 
