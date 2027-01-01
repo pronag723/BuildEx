@@ -113,8 +113,9 @@ export default function CatalogPage() {
   useEffect(()=>{
     let active=true;
     async function refresh(){
-      const {data}=await pointsClient()?.rpc("bp_catalog") || {};
-      if(active && data) setBenefits(new Map(data.map(row=>[row.person,row])));
+      const [{data},videos]=await Promise.all([pointsClient()?.rpc("bp_catalog") || {},pointsClient()?.rpc("catalog_videos") || {}]);
+      const versions=new Map(videos.data?.map(v=>[v.person,v.version]));
+      if(active && data) setBenefits(new Map(data.map(row=>[row.person,{...row,video:versions.get(row.person)}])));
     }
     refresh();
     const timer=setInterval(refresh,60000);
@@ -242,7 +243,7 @@ export default function CatalogPage() {
       ? filtered.filter((b) => favoriteIds.has(`builder:${b.id}`))
       : filtered;
     const rows = sortBuilders(scoped, sort, feedSeed).map(b=>({...b,points:benefits.get(b.id)}));
-    const boosted = b => Number(Boolean(b.points?.perks.includes("Boost")));
+    const boosted = b => Number(Boolean(b.points?.perks.some(p=>p==="Boost" || p==="Premium")));
     return sort===DEFAULT_SORT ? rows.sort((a,b)=>boosted(b)-boosted(a)) : rows;
   }, [benefits, builders, query, minYears, selectedBuildTypes, sort, feedSeed, effectiveFavoritesOnly, favoriteIds]);
 

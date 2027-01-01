@@ -2,6 +2,7 @@ import Threads from "./Threads";
 import SpotlightCard from "../../account/components/SpotlightCard";
 import { ranks } from "./AcademyStats";
 import { useRef, useState } from "react";
+import { challenges, tracks } from "./challenges.mjs";
 import { ideas } from "./practice.mjs";
 import { Fragment } from "react";
 
@@ -26,9 +27,13 @@ export function categoryOf(title) {
 export default function Academy({ category, select, ru, hasTopics, items, onOpen, more, loadMore, loading, publish }) {
   const dialog = useRef(null);
   const remaining = useRef([]);
+  const [track, setTrack] = useState(-1);
   const [idea, setIdea] = useState(null);
-  function generate() {
-    if (!remaining.current.length) remaining.current = ideas.filter(item => item !== idea);
+  function generate(nextTrack = track) {
+    if (nextTrack !== track || !remaining.current.length) {
+      const pool = nextTrack === -1 ? [...ideas,...challenges] : challenges.filter(item=>item.track===nextTrack);
+      remaining.current = pool.filter(item => item !== idea);
+    }
     const index = Math.floor(Math.random() * remaining.current.length);
     setIdea(remaining.current.splice(index, 1)[0]);
   }
@@ -46,12 +51,18 @@ export default function Academy({ category, select, ru, hasTopics, items, onOpen
           <h3 id="practice-title" className="text-sm">{ru ? "Тренировочное задание" : "Practice challenge"}</h3>
           <button type="button" className="size-9 rounded-full bg-white/10 text-xl" aria-label={ru ? "Закрыть" : "Close"} onClick={() => dialog.current.close()}>×</button>
         </div>
+        <select className="mt-4 w-full rounded-xl border border-white/20 bg-neutral-900 p-3 text-sm text-white"
+          aria-label={ru?"Направление":"Discipline"} value={track}
+          onChange={e=>{ const next=Number(e.target.value); setTrack(next); generate(next); }}>
+          <option value={-1}>{ru?"Все направления":"All disciplines"} · {ideas.length+challenges.length}</option>
+          {tracks.map((label,i)=><option key={i} value={i}>{label[ru?0:1]} · {challenges.filter(item=>item.track===i).length}</option>)}
+        </select>
         {idea && <div aria-live="polite" key={idea.title[0]} className="section-enter my-6">
           <h4 className="text-2xl font-bold">{idea.title[ru ? 0 : 1]}</h4>
           <p className="my-4 inline-block rounded-full bg-white/10 px-4 py-2 text-sm">{ru ? "Размер участка" : "Plot size"} · {idea.size} {ru ? "блоков" : "blocks"}</p>
           <p className="leading-relaxed text-white/80">{idea.description[ru ? 0 : 1]}</p>
         </div>}
-        <button type="button" className="w-full rounded-full bg-white py-3 font-semibold text-black" onClick={generate}>{ru ? "Ещё идея" : "Another idea"}</button>
+        <button type="button" className="w-full rounded-full bg-white py-3 font-semibold text-black" onClick={()=>generate()}>{ru ? "Ещё идея" : "Another idea"}</button>
       </dialog>
       <SpotlightCard className="academy-hero" spotlightColor="#ffffff">
       <div className="academy-glass relative isolate overflow-hidden px-5 py-8 sm:px-9 sm:py-10">

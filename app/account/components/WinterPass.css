@@ -94,7 +94,7 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.pass-meter strong { color: #43d995; }
+.pass-meter strong { color: light-dark(#171717, #fff); }
 .pass-scale {
   flex: 1;
   background:

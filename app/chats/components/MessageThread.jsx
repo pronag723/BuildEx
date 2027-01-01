@@ -7,6 +7,7 @@ import { ChatName } from "../../../lib/ui/ProfileColors";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
+import {getSupabaseClient as chatDb} from "../../../lib/supabase/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SmartText from "../../../lib/ui/SmartText";
@@ -323,6 +324,19 @@ export default function MessageThread({
   const isSupport = mode === "support";
   const [flight, setFlight] = useState(0);
   const [draft, setDraft] = useState("");
+  const [limit,setLimit]=useState(1000);
+  useEffect(()=>{
+    let active=true;
+    async function refresh(){
+      const {data}=await chatDb().rpc("my_message_limit");
+      if(active && data)setLimit(data);
+    }
+    refresh();
+    const timer=setInterval(refresh,60000);
+    window.addEventListener("focus",refresh);
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener("focus",refresh)};
+  },[]);
+  const length=Array.from(draft.trim()).length;
   const [lightboxUrl, setLightboxUrl] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -380,7 +394,7 @@ export default function MessageThread({
   // consolation for a message you have to retype.
   async function submit() {
     const body = draft.trim();
-    if (!body || sending || !canWrite) return;
+    if (length>limit || !body || sending || !canWrite) return;
     setFlight((n) => n + 1);
     setDraft("");
     if (taRef.current) taRef.current.style.height = "auto";
@@ -745,7 +759,7 @@ export default function MessageThread({
             onPreview={() => setPreviewOpen(true)}
             onBrief={onOpenBrief}
           />
-          <Composer draft={draft} flight={flight} sending={sending} canWrite={canWrite} submit={submit}
+          <Composer limit={limit} length={length} draft={draft} flight={flight} sending={sending} canWrite={canWrite} submit={submit}
             taRef={taRef}
             onChange={autoGrow}
             onKeyDown={onKeyDown}

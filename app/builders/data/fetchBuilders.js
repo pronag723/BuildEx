@@ -128,6 +128,7 @@ export function mapRow(row) {
     bio: row.bio || "",
     provider_type: "builder",
     availability_status: availability,
+    is_available: bp.is_available !== false,
     // Real presence — true only when the builder's last heartbeat (last_seen_at,
     // migration 0019) is within the online window. This is independent of the
     // availability slider: an "Available" builder who isn't at their keyboard

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChartNoAxesColumn } from "lucide-react";
 import { getSupabaseClient } from "../../../lib/supabase/client";
+import { MySiteTime } from "../../../lib/traffic/ActivityClock";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
 export function useListingVisit(id, status, userId) {
@@ -50,6 +51,7 @@ export function ListingStats() {
           ))}
         </dl>
       <p className="mt-2 text-xs text-ink-3">{t("profile.tools.explanation")}</p>
+      <MySiteTime />
     </section>
   );
 }

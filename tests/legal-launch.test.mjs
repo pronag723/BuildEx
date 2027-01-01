@@ -27,7 +27,7 @@ const HOME_COPY = [
   "app/home/components/HeroSection.jsx",
   "app/home/components/HowItWorksSection.jsx",
   "app/home/components/WhyBuildExSection.jsx",
-  "app/home/components/ProjectsSection.jsx",
+  "app/builders/components/CatalogPage.jsx",
   "app/home/components/SiteFooter.jsx",
   "lib/i18n/messages/en/about.mjs",
   "lib/i18n/messages/en/footer.mjs"

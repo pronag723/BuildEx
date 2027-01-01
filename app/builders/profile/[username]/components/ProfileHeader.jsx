@@ -1,5 +1,6 @@
 "use client";
 
+import PartnerControl from "../../../../admin/components/PartnerControl";
 import { ProfileMark } from "../../../../../lib/ui/ProfileColors";
 import { useEffect, useRef } from "react";
 import { GlassButton, GlassLink } from "../../../../../lib/ui/GlassAction";
@@ -177,6 +178,7 @@ export default function ProfileHeader({
           )}
         </div>
 
+        <PartnerControl key={builder.id} id={builder.id} username={builder.username}/>
         {/* Phone: links and actions here; from `lg` they live in the sidebar. */}
         <SocialLinks contactLinks={builder.contact_links} className="mt-3 lg:hidden" />
 

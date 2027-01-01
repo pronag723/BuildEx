@@ -18,7 +18,7 @@ export default function AcademyStats({ id, status }) {
     const client = getSupabaseClient();
     if (!client) { setData({error:true}); return; }
     let active = true;
-    client.from("academy_skills").select("marks").eq("builder_id",id).maybeSingle().then(({data,error})=>{
+    client.from("academy_skills").select("*").eq("builder_id",id).maybeSingle().then(({data,error})=>{
       if(active) setScores(error ? {error:true} : data);
     });
     Promise.all([
@@ -35,7 +35,7 @@ export default function AcademyStats({ id, status }) {
   const {works=[],reviews=[]} = data || {};
   const work = works.find(w => w.id === selected) || works[0];
   const rating = average(reviews.map(r => r.rating));
-  const rank = ranks.filter(([,count,min]) => works.length >= count && rating >= min).at(-1)[0];
+  const rank = scores?.rank_override || ranks.filter(([,count,min]) => works.length >= count && rating >= min).at(-1)[0];
   const marks = scores?.marks;
   const format = n => n ? n.toLocaleString(ru ? "ru" : "en",{maximumFractionDigits:2}) + " / 5" : "—";
   return <aside className="w-full shrink-0 px-4 py-5 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-4rem)] xl:w-[300px] xl:self-start xl:overflow-y-auto">

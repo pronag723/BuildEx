@@ -41,6 +41,7 @@ import { GlassLink } from "../../../lib/ui/GlassAction";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import PartnerControl from "./PartnerControl";
 import SkillEditor from "./SkillEditor";
 import { useAuth } from "../../../lib/auth/AuthContext";
 import { useRequireAuth } from "../../../lib/auth/useRequireAuth";
@@ -390,6 +391,7 @@ function BuilderRow({ builder: b, onPatch }) {
           </div>
 
           <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+            <PartnerControl id={b.builder_id} username={b.username}/>
             <button type="button" disabled={busy || verified == null} onClick={toggleVerified}
               className="inline-flex h-9 items-center gap-2 rounded-full border border-line/20 px-3 text-xs font-semibold disabled:opacity-50">
               {identity?.failed ? t("profile.tools.error") : t(verified ? "profile.tools.revoke" : "profile.tools.verify")}

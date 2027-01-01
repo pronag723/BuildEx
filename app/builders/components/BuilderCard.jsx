@@ -1,5 +1,7 @@
 "use client";
 
+import {CatalogVideo} from "../../../lib/ui/CatalogVideo";
+import {PerkBadges} from "../../../lib/ui/PerkArt";
 import { useColors, cardStyle, Nameplate } from "../../../lib/ui/ProfileColors";
 import { useRef, useState } from "react";
 import QuickLook from "./QuickLook";
@@ -186,8 +188,9 @@ export default function BuilderCard({ builder, onCompare }) {
                 className="hidden flex-shrink-0 -translate-x-1 text-ink-3 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 sm:block"
               />
             </div>
+            {builder.points?.video && <CatalogVideo id={builder.id} version={builder.points.video}/>}
             {builder.points?.perks?.length > 0 && <div className="flex flex-wrap gap-1 mt-1 text-[11px] text-ink-2">
-              {builder.points.perks.map(perk=><span className="rounded-full bg-line/10 px-2 font-semibold" key={perk}>{perk}</span>)}
+              <PerkBadges perks={builder.points.perks}/>
             </div>}
             <p className="mt-0.5 truncate text-xs text-ink-3">
               @{builder.username}

@@ -1,7 +1,7 @@
 export default function BrandName() {
   return (
     <span className="whitespace-nowrap">
-      Build<span style={{color:"var(--bx-ex)"}}>Ex <span style={{color:"var(--bx-version)"}} className="align-super text-[0.65em] font-semibold lowercase tracking-normal">v1.2</span></span>
+      Build<span style={{color:"var(--bx-ex)"}}>Ex <span style={{color:"var(--bx-version)"}} className="align-super text-[0.65em] font-semibold lowercase tracking-normal">v1.3</span></span>
     </span>
   );
 }

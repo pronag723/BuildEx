@@ -18,7 +18,7 @@ export default function Appearance() {
   const colors = draft ?? paletteFor(user);
   const labels = {
     ex: ru ? "Логотип «ex»" : "Logo “ex”",
-    version: ru ? "Версия v1.2" : "Version v1.2",
+    version: ru ? "Версия v1.3" : "Version v1.3",
     trail: ru ? "Линии на главной" : "Home page trails",
   };
 

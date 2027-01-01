@@ -3336,3 +3336,12 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   72% { background-position: 82% 65%, 10% 45%, 50% 75%, center; }
   100% { background-position: 100% 20%, 35% 95%, 5% 30%, center; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { --pass-shimmer: pass-shimmer 9s ease-in-out infinite alternate; }
+}
+@keyframes pass-shimmer {
+  from { background-position: 0% 12%, 100% 90%, center; }
+  50% { background-position: 60% 85%, 35% 18%, center; }
+  to { background-position: 96% 32%, 8% 74%, center; }
+}

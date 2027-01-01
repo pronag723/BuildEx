@@ -18,6 +18,7 @@ import { Icon } from "../../../../../lib/icons";
 import { serverMessage } from "../../../../../lib/i18n/serverText.mjs";
 import { WORKS_PAGE_SIZE, fetchPriceTiers, fetchWork, fetchWorks, fetchWorksCount } from "../../../../../lib/works/api";
 import { fetchBuilderStats, fetchMyLikes, recordWorkView, toggleWorkLike } from "../../../../../lib/works/engagement";
+import {ProfilePerks} from "../../../../../lib/ui/PerkArt";
 import ProfileHeader from "./ProfileHeader";
 import ProfileTabs, { PROFILE_TABS } from "./ProfileTabs";
 import { Calendar, useListingVisit } from "../../../components/BuilderTools";
@@ -400,7 +401,7 @@ export default function BuilderProfilePage({ builder }) {
       <CatalogMobileMenu mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
 
       <main className={`relative ${hasHeaderBg(builder.headerBg) ? "has-header-bg" : ""}`}>
-        <HeaderBackground bg={builder.headerBg} />
+        <HeaderBackground id={builder.id} bg={builder.headerBg} />
         <div className="relative mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 sm:pt-8 lg:px-8 lg:pb-20">
           <nav className="hidden min-w-0 items-center gap-1.5 text-sm text-ink-3 lg:flex" aria-label={t("profile.breadcrumb")}>
             <Link href="/" className="flex-shrink-0 rounded-sm transition-colors hover:text-ink">
@@ -419,6 +420,7 @@ export default function BuilderProfilePage({ builder }) {
 
           <div className="grid grid-cols-1 items-start gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
+              <ProfilePerks key={builder.id} id={builder.id}>
               <ProfileHeader
                 builder={builder}
                 stats={stats}
@@ -430,6 +432,7 @@ export default function BuilderProfilePage({ builder }) {
                 onToggleFavorite={() => toggleFavorite(builder.id, "builder")}
                 actionsRef={actionsRef}
               />
+              </ProfilePerks>
 
               {/* No wrapper: a sticky element only sticks within its parent. */}
               <Calendar key={builder.id} id={builder.id} />

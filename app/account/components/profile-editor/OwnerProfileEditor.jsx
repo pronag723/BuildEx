@@ -1,6 +1,9 @@
 "use client";
 
 import { ProfileMark } from "../../../../lib/ui/ProfileColors";
+import {VideoEditor} from "../../../../lib/ui/CatalogVideo";
+import ActiveSubscriptions from "../ActiveSubscriptions";
+import ListingVisibility from "./ListingVisibility";
 import { Calendar, ListingStats } from "../../../builders/components/BuilderTools";
 import ProfilePreview from "../../../builders/components/ProfilePreview";
 import { GlassButton } from "../../../../lib/ui/GlassAction";
@@ -525,7 +528,7 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
 
   return (
     <main className={`relative ${hasHeaderBg(bgShown) ? "has-header-bg" : ""}`}>
-      <HeaderBackground bg={bgShown} className="section-enter" />
+      <HeaderBackground id={userId} bg={bgShown} className="section-enter" />
       <div className={container}>
         {topRow(
           <HeaderBackgroundPicker
@@ -552,9 +555,10 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
           <div className="min-w-0">
             <Passport builder stats={stats}>
               <ProfileHeader builder={builder} editor={header} />
+              {userId && <ActiveSubscriptions key={userId}/> }
             </Passport>
 
-            {userId && !arranging && <div key={userId}><ListingStats /><Calendar id={userId} editable /></div>}
+            {userId && !arranging && <div key={userId}><ListingVisibility hasWorks={hasWorks} builder={builder} onChange={setBuilder} /><VideoEditor id={userId}/><VideoEditor id={userId} background/><ListingStats /><Calendar id={userId} editable /></div>}
             <ProfileTabs
               tab={tab}
               onChange={changeTab}

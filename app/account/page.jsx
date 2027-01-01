@@ -30,7 +30,8 @@ import { useAnimatedHeight } from "../../lib/ui/useAnimatedHeight";
 import CatalogNavbar from "../builders/components/CatalogNavbar";
 import CatalogMobileMenu from "../builders/components/CatalogMobileMenu";
 import SiteFooter from "../home/components/SiteFooter";
-import Passport from "./components/Passport";
+import CustomerPanel from "./components/CustomerPanel";
+
 import AvatarUploader from "../onboarding/components/AvatarUploader";
 import HandleInput from "../onboarding/components/HandleInput";
 import TaggedInWorks from "./components/TaggedInWorks";
@@ -386,7 +387,7 @@ function AccountHeader({ profile, onSaved }) {
 
   return (
     <header ref={cardRef} className="mb-4">
-      <Passport>
+
       {/* Top row: avatar, identity, and the card's action in the corner. On a
           phone, editing puts Cancel/Save on a row of their own: beside the
           uploader they would squeeze the name to a letter per line. */}
@@ -500,7 +501,7 @@ function AccountHeader({ profile, onSaved }) {
           {error}
         </div>
       )}
-      </Passport>
+
     </header>
   );
 }
@@ -706,9 +707,10 @@ function AccountPageInner() {
               (builderLoaded ? (
                 <>
                   <div className="section-enter">
-                    <AccountHeader profile={profile} onSaved={refresh} />
+                    <CustomerPanel key={profile.id} profile={profile}><AccountHeader profile={profile} onSaved={refresh} /></CustomerPanel>
                   </div>
                   <div className="space-y-4">
+
                     <BecomeABuilderCard />
                   </div>
                 </>
