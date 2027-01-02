@@ -1,9 +1,3 @@
--- BuildEx — break the studio/invitation RLS policy cycle.
---
--- The invitation query embeds the invited studio. The policy added in 0058
--- checked studio_builder_invitations directly, while the moderator policy on
--- that table checks studios. PostgreSQL therefore re-entered the studios
--- policy while evaluating the invitation relation.
 
 create or replace function public.is_invited_builder_for_studio(p_studio uuid)
 returns boolean

@@ -11,19 +11,6 @@ import {
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-/**
- * Controlled @handle input with debounced uniqueness check.
- *
- * Props:
- *   - value:           current handle (without @)
- *   - onChange:        (next) => void
- *   - currentUserId:   needed so a user re-editing their own handle isn't told it's taken
- *   - onValidityChange:(boolean) => void  — fired whenever the input becomes valid/invalid
- *   - id, label, hint
- *
- * The status line is held as a dictionary key (`message`) and translated at
- * render time, so it follows a language switch while it is on screen.
- */
 export default function HandleInput({
   value,
   onChange,
@@ -39,7 +26,6 @@ export default function HandleInput({
   const reqRef = useRef(0);
   const lastReportedValidity = useRef(null);
 
-  // Sanitize input (strip leading @, lowercase, drop disallowed chars)
   function handleInput(next) {
     let v = String(next).toLowerCase();
     if (v.startsWith("@")) v = v.slice(1);
@@ -112,7 +98,6 @@ export default function HandleInput({
     };
   }, [value, currentUserId]);
 
-  // Notify parent of validity
   useEffect(() => {
     const valid = state.status === "success";
     if (lastReportedValidity.current !== valid) {
@@ -162,9 +147,7 @@ export default function HandleInput({
           )}
         </span>
       </div>
-      {/* Wraps rather than squeezing: on a phone the hint and the availability
-          message were fighting over the same line, each down to two or three
-          words per row. The status drops onto its own line instead. */}
+
       <div className="mt-1.5 flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-xs">
         <p id={`${id}-hint`} className="text-ink-3 leading-snug min-w-0 basis-56 grow">
           {hint ?? t("onboarding.handle.hint")}

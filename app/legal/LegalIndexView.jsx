@@ -3,10 +3,6 @@
 import { GlassAnchor } from "../../lib/ui/GlassAction";
 
 
-// The Legal Center body. It lives in a client component so it can follow the
-// interface language; app/legal/page.jsx stays a server component for its
-// metadata. Document titles and summaries come from documents.js (English) or
-// documents.ru.js (Russian translation) — see legalDocumentsFor().
 
 import Link from "next/link";
 import { Suspense } from "react";

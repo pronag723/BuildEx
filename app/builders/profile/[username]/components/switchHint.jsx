@@ -1,10 +1,5 @@
 "use client";
 
-// The "switch to the next / previous work" hint shared by the phone work
-// screen (pulled with a finger, usePullToSwitch) and the desktop dialog
-// (scrolled past an end with the wheel, useWheelToSwitch), plus the style
-// writes both use while the gesture runs — outside React, so a pull
-// re-renders nothing.
 
 import { useT } from "../../../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../../../lib/icons";
@@ -13,11 +8,6 @@ import { LEAVE_MS, PULL_GO } from "./usePullToSwitch";
 const RING = 2 * Math.PI * 12;
 const SPRING = "320ms cubic-bezier(0.2, 0.8, 0.2, 1)";
 
-// What a pull offers, as one compact pill: a ring that fills as the gesture
-// goes on (green once it will switch), an arrow towards where that work lies
-// — below for the next, above for the previous — and its title. It sits in a
-// box exactly as tall as the gap the pull has opened, so it never covers the
-// content; `armedLabelKey` is what the pill says once it will switch.
 export function SwitchHint({ boxRef, work, dir, armed, armedLabelKey = "profile.viewer.releaseToOpen", className = "" }) {
   const t = useT();
   const label = armed
@@ -60,12 +50,6 @@ export function SwitchHint({ boxRef, work, dir, armed, armedLabelKey = "profile.
   );
 }
 
-/**
- * One step of a pull: the content moves by `px` (signed, negative = up) and
- * the hint's box opens to match. 0 springs both back. `move` is the
- * transition for a non-zero step: none under a finger, a short ease for the
- * wheel's coarser steps.
- */
 export function applyPullStyles(body, box, px, move = "none") {
   const spring = px === 0;
   if (body) {
@@ -92,7 +76,6 @@ export function applyPullStyles(body, box, px, move = "none") {
   if (ring) ring.style.strokeDashoffset = String(RING * (1 - progress));
 }
 
-/** The switch itself: the content leaves towards the pull, the hint fades. */
 export function applyLeaveStyles(body, box, dir, distance = "30vh") {
   if (body) {
     body.style.transition = `transform ${LEAVE_MS}ms cubic-bezier(0.4, 0, 1, 1), opacity ${LEAVE_MS}ms ease-in`;

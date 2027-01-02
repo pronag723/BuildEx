@@ -1,5 +1,3 @@
--- BuildEx — studio invitations and complete builder membership transitions
--- Depends on managed studios (0041–0044) and notifications (0016).
 
 create table if not exists public.studio_builder_invitations (
   id uuid primary key default gen_random_uuid(),
@@ -231,7 +229,6 @@ $$;
 revoke all on function public.complete_pending_studio_employee_registration() from public;
 grant execute on function public.complete_pending_studio_employee_registration() to authenticated;
 
--- Removal must restore an independent builder, not leave a hidden employee record.
 create or replace function public.remove_studio_employee(p_builder uuid)
 returns void
 language plpgsql

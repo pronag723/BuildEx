@@ -1,7 +1,3 @@
--- Publishing a ready-made build uploads an image first, then records its public
--- metadata.  Do that metadata write through the same narrowly scoped, guarded
--- RPC pattern as the other ready-build writes so it does not depend on a
--- browser-evaluated nested RLS policy.
 create or replace function public.attach_ready_build_media(
   p_listing uuid,
   p_storage_path text,

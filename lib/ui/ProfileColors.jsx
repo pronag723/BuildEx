@@ -4,7 +4,6 @@ import { Compass, Mountain, Tent, Feather, Bird, Anchor, Fish, Shell, Sailboat, 
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "../supabase/client";
 
-// Collect requests from cards and chat rows into one query per batch.
 const pending = new Map();
 async function flush() {
   const batch = new Map(pending);

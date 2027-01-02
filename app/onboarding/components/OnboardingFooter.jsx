@@ -6,20 +6,6 @@ import { GlassButton } from "../../../lib/ui/GlassAction";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-/**
- * Bottom navigation strip for every onboarding step.
- *
- * Props:
- *   - onBack:        called when the back button is pressed (optional)
- *   - onNext:        called when the primary button is pressed
- *   - nextLabel:     defaults to "Continue"
- *   - backLabel:     defaults to "Back"
- *   - nextDisabled:  disables the primary button
- *   - isSaving:      shows spinner inside the primary button
- *   - helper:        optional small text under the buttons (e.g. what's missing)
- *   - skipLabel:     if provided, shows a subtle ghost link in the middle
- *   - onSkip:        handler for the skip link
- */
 export default function OnboardingFooter({
   onBack,
   onNext,

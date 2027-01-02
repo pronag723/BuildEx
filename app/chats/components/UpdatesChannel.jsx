@@ -18,11 +18,9 @@ function eventRange(post, lang) {
   const opts = { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" };
   const start = formatDateTime(post.event_starts_at, lang, opts);
   if (!post.event_ends_at) return start;
-  return `${start} – ${formatDateTime(post.event_ends_at, lang, opts)}`;
+  return `${start} - ${formatDateTime(post.event_ends_at, lang, opts)}`;
 }
 
-// One post. Also the live preview in the moderator console, so what a
-// moderator sees before sending is exactly what everyone will get.
 export function AnnouncementCard({ post }) {
   const t = useT();
   const isEvent = post.kind === "event";
@@ -60,8 +58,6 @@ export function AnnouncementCard({ post }) {
   );
 }
 
-// The read-only "BuildEx Updates" channel. Posts come from public.announcements
-// (0112) — one feed for everyone, not a copy in each inbox.
 export default function UpdatesChannel({ muted, onToggleMute, onBack, onRead }) {
   const t = useT();
   const [posts, setPosts] = useState(null);

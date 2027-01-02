@@ -10,14 +10,11 @@ import DeleteChatPrompt from "./DeleteChatPrompt";
 import { publicAsset } from "../../home/utils";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
-// Compact "2m / 4h / Mon / Apr 3" stamp for the inbox rows.
 import { relativeStamp } from "../../../lib/i18n/format.mjs";
 import { translateServerText } from "../../../lib/i18n/serverText.mjs";
 import { searchPeople } from "../../../lib/chat/api";
 import { PresenceAvatar, SupportAvatar, UpdatesAvatar } from "./ChatAvatars";
 
-// Green for a thread that wants you; grey for one you muted, and for the
-// updates channel, which never asks for a reply.
 function UnreadBadge({ count, quiet = false, className = "" }) {
   return (
     <span
@@ -42,8 +39,6 @@ function matches(c, q) {
   return hay.includes(q);
 }
 
-// Debounced people search for the list's search box. Only people without a
-// thread yet are returned: everyone else is already in the filtered list.
 function usePeopleSearch(query, knownIds) {
   const [people, setPeople] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -164,7 +159,6 @@ export default function ConversationList({
     );
   }
 
-  // ── The two pinned system threads ──────────────────────────────────────────
   const supportUnread = Number(support?.unread_count) || 0;
   const pinned = systemAvailable ? (
     compact ? (
@@ -303,8 +297,6 @@ export default function ConversationList({
         {visible.map((c) => {
           const isPinned = !archive && pinnedIds.includes(c.conversation_id);
           const active = c.conversation_id === activeKey;
-          // A conversation partner may be hiring rather than building, so never
-          // fall back to "Builder" — their @handle, then a neutral word.
           const name = c.other_display_name || c.other_username || t("common.member");
           const unread = Number(c.unread_count) || 0;
           const avatarSrc = c.other_avatar_url ? publicAsset(c.other_avatar_url) : null;

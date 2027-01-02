@@ -1,10 +1,6 @@
 "use client";
 
 // # rules: the Community and Copyright Policy, read inside the Community.
-// Every channel's header links here with `&r=<anchor>` (its own section), so
-// one tap lands on "Rule 4 · Showcase", scrolled into view and highlighted.
-// The anchors are the legal page's (built from the English headings), so
-// /legal/community#showcase and ?s=rules&r=showcase name the same section.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,7 +19,6 @@ export default function RulesSection({ rule = null, onBack }) {
   const anchors = source.sections.map(([heading]) => sectionId(heading));
   const [lit, setLit] = useState(null);
 
-  // Scroll to the linked rule once it is on the page, and light it up briefly.
   useEffect(() => {
     if (!rule || !anchors.includes(rule)) return undefined;
     const el = document.getElementById(`rule-${rule}`);
@@ -35,7 +30,6 @@ export default function RulesSection({ rule = null, onBack }) {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
-    // anchors is derived from a static document
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rule]);
 

@@ -88,17 +88,6 @@ function EditorSkeleton() {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// The builder's own profile, edited in place: the public profile's layout
-// (ProfileHeader, ProfileTabs, WorksMosaic) with every block editable. There
-// is no preview mode — what the builder sees here is what visitors see, minus
-// the visitor actions (message, save, share) and the counters.
-//
-// One inline editor is open at a time (`editing`); each saves on Done and
-// patches the local copy of the profile, so the page never reloads under the
-// builder. `tabs` is the account page's Profile | Account switcher, which sits
-// in this page's top row.
-// ─────────────────────────────────────────────────────────────────────────────
 export default function OwnerProfileEditor({ tabs, onSaved }) {
   const t = useT();
   const { user, updateProfile } = useAuth();
@@ -111,23 +100,19 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
   const [tiers, setTiers] = useState([]);
   const [stats, setStats] = useState(null);
   const [tab, setTab] = useState("works");
-  // "name" | "bio" | "link:<type>" | "link:new" | "bg" | null
   const [editing, setEditing] = useState(null);
   const [arranging, setArranging] = useState(false);
   const [savingLayout, setSavingLayout] = useState(false);
-  const [workEditor, setWorkEditor] = useState(null); // a work, or "new"
+  const [workEditor, setWorkEditor] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [removeBusy, setRemoveBusy] = useState(false);
   const [removeError, setRemoveError] = useState(null);
   const [toast, setToast] = useState(null);
   const savedLayout = useRef("");
   const savedPinned = useRef(null);
-  // The background being picked, shown live; saved when the picker closes.
   const [bgDraft, setBgDraft] = useState(null);
-  // Images uploaded while picking, so the ones that weren't kept get removed.
   const bgUploads = useRef(new Set());
 
-  // ─── Loading ──────────────────────────────────────────────────────────────
   const loadBuilder = useCallback(async () => {
     if (!userId) return;
     setLoadFailed(false);
@@ -162,7 +147,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  // ─── Saving the header blocks ─────────────────────────────────────────────
   const patch = (next) => setBuilder((b) => (b ? { ...b, ...next } : b));
 
   const saved = () => {
@@ -171,7 +155,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     onSaved?.();
   };
 
-  // Each resolves to an error message for the open editor, or null.
   const saveIdentity = async (payload) => {
     const supabase = getSupabaseClient();
     if (!supabase || !userId) return t("account.errors.saveFailed");
@@ -224,14 +207,12 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     saved();
   };
 
-  // ─── Header background ────────────────────────────────────────────────────
   const removeBgFiles = (urls) => {
     const supabase = getSupabaseClient();
     const paths = urls.map((url) => storagePathFromUrl(url, userId)).filter(Boolean);
     if (supabase && paths.length) supabase.storage.from(BUCKETS.portfolios).remove(paths);
   };
 
-  // Uploaded this time but not what the profile ended up with.
   const dropUnusedUploads = (keep) => {
     const unused = [...bgUploads.current].filter((url) => url !== keep);
     bgUploads.current.clear();
@@ -257,7 +238,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     if (error) {
       patch({ headerBg: before });
       dropUnusedUploads(before.imageUrl);
-      // No header_bg_* columns yet: migration 0110 hasn't run.
       setToast(
         error.code === "PGRST204" || error.code === "42703"
           ? t("account.editor.bg.notReady")
@@ -271,12 +251,10 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     onSaved?.();
   };
 
-  // ─── Contact links ────────────────────────────────────────────────────────
   const links = builder ? readContactLinks(builder.contact_links) : [];
   const editingType = editing?.startsWith("link:") ? editing.slice(5) : null;
   const editingLink = editingType && editingType !== "new" ? links.find((l) => l.type === editingType) || null : null;
 
-  // next: { type, value } for the open link, or null to delete it.
   const saveLink = async (next) => {
     let rows = links.map(({ type, value }) => ({ type, value }));
     if (editingLink) {
@@ -302,7 +280,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     />
   ) : null;
 
-  // ─── Works ────────────────────────────────────────────────────────────────
   const startArrange = () => {
     setEditing(null);
     savedLayout.current = layoutKey(works);
@@ -310,7 +287,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     setArranging(true);
   };
 
-  // Done: order and sizes in one call. Nothing moved, nothing written.
   const finishArrange = async () => {
     if (savingLayout) return false;
     if (layoutKey(works) === savedLayout.current) {
@@ -322,8 +298,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
       works.map((w) => w.id),
       works.map((w) => w.layoutSize)
     );
-    // The pin is its own row-level rule (one per builder), set after the
-    // order so the pinned work is already in front.
     let pinError = null;
     if (!error && pinnedId(works) !== savedPinned.current) {
       ({ error: pinError } = await setPinnedWork(pinnedId(works)));
@@ -362,7 +336,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
     setTab(next);
   };
 
-  // ─── Render ───────────────────────────────────────────────────────────────
   const container = "relative mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-20";
   const topRow = (bgControl = null) => (
     <div className="flex flex-wrap min-h-[38px] items-center justify-between gap-3">
@@ -465,7 +438,6 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
       </>
     ),
 
-    // Phone: the link tiles under the header; from `lg` they're in the sidebar.
     links: (
       <div className="mt-4 lg:hidden">
         <SocialLinks
@@ -571,10 +543,8 @@ export default function OwnerProfileEditor({ tabs, onSaved }) {
               {tab === "works" && (
                 <>
                   {userId && !arranging && <ProfilePreview key={userId} builderId={userId} editable />}
-                  {/* Phone toolbar; desktop actions are below the tab row. */}
+
                   {arranging ? (
-                    // One bar the height of the Add / Arrange row it replaces,
-                    // so the grid below doesn't jump.
                     <div className="mb-3 flex h-10 items-center gap-2 rounded-[11px] border border-line/10 bg-surface/80 pl-3 pr-1 lg:hidden">
                       <Icon name="arrange" size={15} className="flex-shrink-0 text-ink-3" />
                       <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2">

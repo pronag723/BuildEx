@@ -1,4 +1,3 @@
--- Studio invitation discovery, detail access, and re-invitation support.
 
 drop function if exists public.search_independent_builders(text);
 
@@ -59,8 +58,6 @@ $$;
 revoke all on function public.search_independent_builders(text) from public;
 grant execute on function public.search_independent_builders(text) to authenticated;
 
--- Versioned entrypoint lets clients detect deployments that have not applied
--- this migration without silently using the old onboarding-gated function.
 create or replace function public.search_independent_builders_v2(p_query text)
 returns table (
   id uuid,
@@ -170,9 +167,6 @@ $$;
 revoke all on function public.create_studio_builder_invitation_v2(uuid) from public;
 grant execute on function public.create_studio_builder_invitation_v2(uuid) to authenticated;
 
--- Accept invitations for any builder account that is not currently attached to
--- an active studio. A stale profile_type from an earlier studio membership must
--- not prevent the account from rejoining a different studio.
 create or replace function public.respond_to_studio_builder_invitation(
   p_invitation uuid,
   p_response text

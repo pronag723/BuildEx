@@ -1,6 +1,3 @@
--- Allow both independent builders and studio moderators to save the required
--- compatibility disclosures. The original legal-launch RPC predated studio
--- listings and still filtered exclusively by direct builder ownership.
 create or replace function public.set_ready_build_disclosures(
   p_listing uuid, p_edition text, p_version text, p_file_format text,
   p_included_content text, p_dependencies text, p_license_version text

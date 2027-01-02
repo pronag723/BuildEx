@@ -1,17 +1,3 @@
-// The "you have an unread message" email, in the recipient's language.
-//
-// Email clients are a hostile place for CSS: no variables, no <style> that
-// Gmail keeps reliably, Outlook rendering through Word. So this is tables and
-// inline styles only, with the brand colours written out as hex. They are the
-// LIGHT theme tokens from app/globals.css — an email reads on a white page.
-//
-// Everything a user typed (their display name, the message) is escaped before
-// it goes near the HTML. The preview is text only: a photo becomes "Sent a
-// photo", never an <img> pointing at user content.
-//
-// These strings live here rather than in lib/i18n: Edge Functions are bundled
-// from supabase/functions/ alone and cannot import the site's dictionaries.
-// Keep the two languages in step, as tests/message-emails.test.mjs checks.
 
 export type EmailLocale = "en" | "ru";
 export type PreviewKind = "text" | "photo" | "photo_caption";
@@ -33,18 +19,17 @@ export interface RenderedEmail {
   text: string;
 }
 
-// app/globals.css, `.light` tokens.
 const COLOR = {
-  canvas: "#F0F1ED", // --canvas 240 241 237
-  surface: "#FFFFFF", // --surface
-  raised: "#F6F6F3", // --raised 246 246 243
-  ink: "#111827", // --ink 17 24 39
-  ink2: "#475569", // --ink-2 71 85 105
-  ink3: "#5E6B7D", // --ink-3 94 107 125
-  line: "#E9EAEC", // --line 15 23 42 at 9% over white (the .card border)
-  accent: "#4ADE80", // --accent 74 222 128
-  accentInk: "#15803D", // --accent-ink 21 128 61
-  onAccent: "#052E16", // --on-accent 5 46 22
+  canvas: "#F0F1ED",
+  surface: "#FFFFFF",
+  raised: "#F6F6F3",
+  ink: "#111827",
+  ink2: "#475569",
+  ink3: "#5E6B7D",
+  line: "#E9EAEC",
+  accent: "#4ADE80",
+  accentInk: "#15803D",
+  onAccent: "#052E16",
 };
 
 const FONT = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -83,7 +68,6 @@ export const STRINGS: Record<EmailLocale, Strings> = {
     settings: "Email settings",
   },
   ru: {
-    // Genitive: it always follows «от».
     someone: "собеседника",
     subject: (name) => `Новое сообщение от ${name} на BuildEx`,
     heading: (name, count) => {
@@ -121,8 +105,6 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-// Drop control characters and bidi overrides (which could make a name render
-// as something it is not), collapse whitespace, cap the length.
 export function cleanText(value: unknown, max: number): string {
   const text = String(value ?? "")
     .replace(/[\u0000-\u001F\u007F-\u009F‎‏‪-‮⁦-⁩]/g, " ")
@@ -217,7 +199,7 @@ export function renderMessageEmail(input: MessageEmailInput): RenderedEmail {
     ...(preview ? [`“${preview}”`, ""] : []),
     `${s.button}: ${input.chatUrl}`,
     "",
-    "—",
+    "-",
     s.why,
     `${s.unsubscribe}: ${input.unsubscribeUrl}`,
     `${s.settings}: ${input.settingsUrl}`,

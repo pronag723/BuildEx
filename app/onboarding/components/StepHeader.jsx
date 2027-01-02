@@ -3,10 +3,6 @@
 import { builderSteps } from "../../../lib/onboarding/state";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-/**
- * Where you are in builder setup: "Step 1 of 3 · Profile" above one bar per
- * step. Done and current steps are filled; the rest are empty.
- */
 export default function StepHeader({ currentStep }) {
   const t = useT();
   const steps = builderSteps();

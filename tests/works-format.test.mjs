@@ -8,8 +8,6 @@ import {
   relativeAgo,
 } from "../lib/works/format.mjs";
 
-// Intl separates a number from its unit with a (narrow) no-break space in some
-// locales; compare on plain spaces so the tests read like the UI.
 const plain = (s) => s.replace(/[  ]/g, " ");
 
 test("counters stay exact below a thousand and go compact above", () => {
@@ -32,12 +30,12 @@ test("experience counts full years from the year someone started building", () =
   assert.equal(experienceYears(2020, now), 6);
   assert.equal(experienceYears(2026, now), 0);
   assert.equal(experienceYears(null, now), null);
-  assert.equal(experienceYears(2008, now), null); // before Minecraft existed
-  assert.equal(experienceYears(2027, now), null); // in the future
+  assert.equal(experienceYears(2008, now), null);
+  assert.equal(experienceYears(2027, now), null);
 });
 
 test("a duration range renders as one number or a span, and pluralizes on its top end", () => {
-  assert.deepEqual(daysRange(2, 4), { text: "2–4", count: 4 });
+  assert.deepEqual(daysRange(2, 4), { text: "2-4", count: 4 });
   assert.deepEqual(daysRange(3, null), { text: "3", count: 3 });
   assert.deepEqual(daysRange(null, 7), { text: "7", count: 7 });
   assert.deepEqual(daysRange(5, 5), { text: "5", count: 5 });

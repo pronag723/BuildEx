@@ -3,16 +3,6 @@
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Moderator console: Community (migration 0116)
-//
-// Reports on public content — requests on "Looking for a builder", works,
-// discussion topics and replies (0117), Showcase posts (0118, a topic of
-// kind 'showcase') and global-chat messages (0120) — plus the list of every Showcase post, hidden ones
-// included, so a post can be hidden or pinned without a report. A request can
-// be hidden from the board right here; a work is taken down from the Builders
-// tab, where the rest of that builder's works are.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -87,7 +77,7 @@ export default function CommunitySection() {
                 <span className="ml-auto text-[11px] text-ink-3">{formatDateTime(r.created_at)}</span>
               </div>
               <p className="whitespace-pre-wrap break-words text-[13px] text-ink-2">{r.reason}</p>
-              <p className="text-[11px] text-ink-3">{t("admin.community.by", { name: r.reporter_username || "—" })}</p>
+              <p className="text-[11px] text-ink-3">{t("admin.community.by", { name: r.reporter_username || "-" })}</p>
               <div className="flex flex-wrap gap-2">
                 {(r.target_type === "topic" || r.target_type === "reply") && (
                   <>

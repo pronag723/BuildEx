@@ -1,12 +1,3 @@
--- Several managed-studio RLS policies introduced in 0041-0044 queried the
--- private studios.moderator_id column as the requesting browser role. After
--- 0044 limited browser access to public storefront columns, reads covered by
--- those policies could fail with "permission denied for table studios".
--- PostgreSQL must authorize every table/column referenced by a policy before it
--- can evaluate a different participant or admin branch.
---
--- Keep moderator ownership private and expose only the boolean authorization
--- decision needed by RLS.
 
 create or replace function public.is_studio_moderator(p_studio uuid)
 returns boolean

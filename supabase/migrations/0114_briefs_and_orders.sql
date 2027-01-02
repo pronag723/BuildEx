@@ -1,49 +1,5 @@
--- =============================================================================
--- BuildEx — Briefs and orders in chat (chat + community plan, stage 2)
---
--- What this adds
--- --------------
--- There is still no money on BuildEx. An "order" is a record two people keep
--- in their chat so they both know what was agreed and where it stands:
---
---   client sends a brief (ТЗ) ─► pending
---   builder "Take order" with a price and a deadline:
---       inside the client's budget and deadline ─► in_progress
---       otherwise ─► offered, and the client agrees (in_progress) or not
---                    (back to pending)
---   builder may mark it delivered ─► delivered (optional)
---   ONLY the client confirms ─► completed, and is offered a review
---   either side may cancel before completed; the builder may decline while
---   it is pending or offered.
---
---   1. public.briefs — what the client wants (type, styles, size, version,
---      deadline, budget in whole rubles or "let the builder price it", how to
---      deliver, up to 10 references, description). Written only by RPCs.
---   2. public.chat_orders — one order per brief and builder, with the agreed
---      price and deadline and a timestamp per step. (`orders` is the old
---      payments table: decommissioned, never dropped, so the name is taken.)
---      Clients can read their own orders and change nothing directly.
---   3. messages: msg_type `brief` (the card that opens an order) and `system`
---      lines for every step, all written by the RPCs under the actor's id —
---      so your own actions never light your own unread badge.
---   4. RPCs: send_brief, update_brief, take_order, answer_offer,
---      decline_order, deliver_order, complete_order, cancel_order,
---      remind_client, review_order.
---   5. Reviews: builder_reviews.order_id. A completed order makes its client
---      eligible to review the builder straight away (no chat-length rule).
---      Still one review per person per builder: a second order rewrites it.
---      Old reviews keep order_id null and work as before.
---   6. The bell, the email queue and the unread count learn the new types.
---      Briefs and the steps that need the other side's attention notify;
---      the rest only appear in the thread.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated, then
--- grants back exactly what the app calls. Nothing here deletes user data.
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 0. TUNING ──────────────────────────────────────────────────────────────
 
 create or replace function public.briefs_per_day()
 returns int language sql immutable set search_path = public as $$ select 10; $$;
@@ -55,14 +11,12 @@ revoke all on function public.briefs_per_day() from public, anon, authenticated;
 revoke all on function public.active_orders_per_pair_max() from public, anon, authenticated;
 
 
--- ─── 1. MESSAGES ────────────────────────────────────────────────────────────
 
 alter table public.messages drop constraint if exists messages_msg_type_check;
 alter table public.messages
   add constraint messages_msg_type_check
   check (msg_type in ('text', 'order_event', 'image', 'system', 'brief'));
 
--- A brief lights the badge; system lines say whether they do (meta.unread).
 create or replace function public._counts_as_unread(p_type text, p_meta jsonb)
 returns boolean
 language sql
@@ -80,8 +34,6 @@ $$;
 
 revoke all on function public._counts_as_unread(text, jsonb) from public, anon, authenticated;
 
--- What rings the bell and can be emailed: messages, photos, briefs, and the
--- system lines written with meta.notify = true.
 create or replace function public._message_notifies(p_type text, p_meta jsonb)
 returns boolean
 language sql
@@ -99,9 +51,6 @@ $$;
 
 revoke all on function public._message_notifies(text, jsonb) from public, anon, authenticated;
 
--- The email is written in the recipient's language, but message bodies of
--- briefs and order steps are fixed English strings (the app translates them
--- itself). This maps them for Russian emails.
 create or replace function public._ru_message_text(p_body text)
 returns text
 language sql
@@ -127,13 +76,11 @@ $$;
 revoke all on function public._ru_message_text(text) from public, anon, authenticated;
 
 
--- ─── 2. BRIEFS ──────────────────────────────────────────────────────────────
 
 create table if not exists public.briefs (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null
     constraint briefs_author_id_fkey references public.profiles(id) on delete cascade,
-  -- 'public' is for the "Looking for a builder" board (stage 4).
   visibility text not null default 'direct',
   title text not null,
   build_type text not null,
@@ -184,7 +131,6 @@ alter table public.briefs enable row level security;
 revoke all on table public.briefs from anon, authenticated;
 
 
--- ─── 3. ORDERS ──────────────────────────────────────────────────────────────
 
 create table if not exists public.chat_orders (
   id uuid primary key default gen_random_uuid(),
@@ -253,12 +199,6 @@ create policy "authors and order participants read briefs"
 grant select on public.briefs to authenticated;
 
 
--- ─── 4. BRIEF VALIDATION ────────────────────────────────────────────────────
--- Turns the app's JSON into checked column values. Unknown keys are ignored;
--- references are rebuilt so nothing but the three known shapes is stored:
---   {"kind":"photo","path":"<author uid>/<file>"}   (chat-media bucket)
---   {"kind":"work","work_id":"<uuid>"}               (a public work)
---   {"kind":"link","url":"https://…"}
 create or replace function public._normalize_brief_refs(p_refs jsonb, p_author uuid)
 returns jsonb
 language plpgsql
@@ -300,7 +240,6 @@ $$;
 
 revoke all on function public._normalize_brief_refs(jsonb, uuid) from public, anon, authenticated;
 
--- jsonb text → int, or null for "", null or absent; anything else is an error.
 create or replace function public._brief_int(p jsonb, p_key text)
 returns int
 language plpgsql
@@ -320,9 +259,6 @@ $$;
 
 revoke all on function public._brief_int(jsonb, text) from public, anon, authenticated;
 
--- Writes a brief from JSON: a new row when p_brief_id is null, otherwise the
--- given row. Every check the table's constraints make is also made here first,
--- with a message written for a person.
 create or replace function public._write_brief(p_brief_id uuid, p jsonb, p_author uuid)
 returns uuid
 language plpgsql
@@ -436,9 +372,7 @@ $$;
 revoke all on function public._write_brief(uuid, jsonb, uuid) from public, anon, authenticated;
 
 
--- ─── 5. THE LIFECYCLE ───────────────────────────────────────────────────────
 
--- One line in the thread for one step, written under the actor's id.
 create or replace function public._post_order_line(
   p_order public.chat_orders,
   p_body text,
@@ -464,8 +398,6 @@ $$;
 revoke all on function public._post_order_line(public.chat_orders, text, text, boolean, jsonb)
   from public, anon, authenticated;
 
--- The caller's order, locked, with the role they must have. Raises a
--- readable error when it is not theirs or not in one of the allowed states.
 create or replace function public._my_order(p_order uuid, p_role text, p_states text[])
 returns public.chat_orders
 language plpgsql
@@ -492,8 +424,6 @@ $$;
 
 revoke all on function public._my_order(uuid, text, text[]) from public, anon, authenticated;
 
--- 5a. The client sends a brief to a builder. Opens the chat if needed (with
--- 0100's limits on new conversations), then posts the brief card.
 create or replace function public.send_brief(p_builder uuid, p_brief jsonb)
 returns jsonb
 language plpgsql
@@ -546,7 +476,6 @@ $$;
 revoke all on function public.send_brief(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.send_brief(uuid, jsonb) to authenticated;
 
--- 5b. The client edits the brief while the builder has not answered yet.
 create or replace function public.update_brief(p_order uuid, p_brief jsonb)
 returns void
 language plpgsql
@@ -565,10 +494,6 @@ $$;
 revoke all on function public.update_brief(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.update_brief(uuid, jsonb) to authenticated;
 
--- 5c. The builder takes the order at a price and a deadline. Inside the
--- client's budget and deadline it starts at once; otherwise it becomes an
--- offer the client answers. "Let the builder price it" or no budget at all is
--- always an offer: the client has not agreed to any number yet.
 create or replace function public.take_order(p_order uuid, p_price_rub int, p_deadline date)
 returns text
 language plpgsql
@@ -620,7 +545,6 @@ $$;
 revoke all on function public.take_order(uuid, int, date) from public, anon, authenticated;
 grant execute on function public.take_order(uuid, int, date) to authenticated;
 
--- 5d. The client answers the builder's terms.
 create or replace function public.answer_offer(p_order uuid, p_accept boolean)
 returns text
 language plpgsql
@@ -652,7 +576,6 @@ $$;
 revoke all on function public.answer_offer(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.answer_offer(uuid, boolean) to authenticated;
 
--- 5e. The builder declines, with a one-tap reason the client sees.
 create or replace function public.decline_order(p_order uuid, p_reason text, p_note text default null)
 returns void
 language plpgsql
@@ -682,7 +605,6 @@ $$;
 revoke all on function public.decline_order(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.decline_order(uuid, text, text) to authenticated;
 
--- 5f. The builder marks the work delivered (optional).
 create or replace function public.deliver_order(p_order uuid, p_note text default null)
 returns void
 language plpgsql
@@ -707,7 +629,6 @@ $$;
 revoke all on function public.deliver_order(uuid, text) from public, anon, authenticated;
 grant execute on function public.deliver_order(uuid, text) to authenticated;
 
--- 5g. Only the client can say the order is done.
 create or replace function public.complete_order(p_order uuid)
 returns void
 language plpgsql
@@ -728,7 +649,6 @@ $$;
 revoke all on function public.complete_order(uuid) from public, anon, authenticated;
 grant execute on function public.complete_order(uuid) to authenticated;
 
--- 5h. Either side cancels before it is completed.
 create or replace function public.cancel_order(p_order uuid, p_note text default null)
 returns void
 language plpgsql
@@ -755,8 +675,6 @@ $$;
 revoke all on function public.cancel_order(uuid, text) from public, anon, authenticated;
 grant execute on function public.cancel_order(uuid, text) to authenticated;
 
--- 5i. A delivered order the client has not confirmed: the builder can nudge
--- once a day. There is no automatic completion — only the client confirms.
 create or replace function public.remind_client(p_order uuid)
 returns void
 language plpgsql
@@ -781,7 +699,6 @@ revoke all on function public.remind_client(uuid) from public, anon, authenticat
 grant execute on function public.remind_client(uuid) to authenticated;
 
 
--- ─── 6. REVIEWS ─────────────────────────────────────────────────────────────
 
 alter table public.builder_reviews
   add column if not exists order_id uuid;
@@ -800,8 +717,6 @@ begin
 end;
 $$;
 
--- 0108's rule, plus: a completed order between them makes the client eligible
--- at once — it is a stronger signal than chat length.
 create or replace function public._review_eligibility(p_reviewer uuid, p_builder uuid)
 returns text
 language plpgsql
@@ -861,7 +776,6 @@ $$;
 
 revoke all on function public._review_eligibility(uuid, uuid) from public, anon, authenticated;
 
--- 0108's reader, now also saying which order the review is tied to.
 create or replace function public.can_review_builder(p_builder uuid)
 returns jsonb
 language plpgsql
@@ -896,8 +810,6 @@ $$;
 revoke all on function public.can_review_builder(uuid) from public, anon;
 grant execute on function public.can_review_builder(uuid) to authenticated;
 
--- The review after a completed order. Writes (or rewrites) the client's one
--- review of this builder and ties it to the order.
 create or replace function public.review_order(p_order uuid, p_rating int, p_body text)
 returns uuid
 language plpgsql
@@ -959,10 +871,7 @@ revoke all on function public.review_order(uuid, int, text) from public, anon, a
 grant execute on function public.review_order(uuid, int, text) to authenticated;
 
 
--- ─── 7. THE BELL AND THE EMAIL QUEUE ────────────────────────────────────────
 
--- 0112's trigger with one change: what notifies is _message_notifies(), so
--- briefs and the order steps that need the other side ring the bell too.
 create or replace function public.notify_conversation_message()
 returns trigger
 language plpgsql
@@ -1035,7 +944,6 @@ $$;
 
 revoke all on function public.notify_conversation_message() from public, anon, authenticated;
 
--- 0112's email trigger, counting what _message_notifies() counts.
 create or replace function public.queue_message_email()
 returns trigger
 language plpgsql
@@ -1122,9 +1030,6 @@ $$;
 
 revoke all on function public.queue_message_email() from public, anon, authenticated;
 
--- 0112's claim with two changes: what is unread and what is previewed follows
--- _message_notifies(), and fixed English bodies are translated for Russian
--- recipients (_ru_message_text). Everything else is 0112 verbatim.
 create or replace function public.claim_message_emails(p_limit int default 20)
 returns table (
   email_id uuid,

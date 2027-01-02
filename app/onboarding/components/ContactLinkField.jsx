@@ -3,15 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// The builder's public links: Discord, Telegram, YouTube, Twitch, TikTok,
-// Instagram, X, and one free-form website. Shared by signup step 1 and the
-// account settings header so both edit exactly the same field.
-//
-// Rows are held by the parent as [{ type, value }]. Validation lives in
-// lib/onboarding/contactLinks.js and is re-run on save and again by a CHECK
-// constraint in the database — this component only surfaces the message.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useMemo } from "react";
 import { Icon } from "../../../lib/icons";
@@ -24,12 +15,10 @@ import {
   contactLinkError,
 } from "../../../lib/onboarding/contactLinks";
 
-/** The row list a parent should start from when nothing is stored yet. */
 export function emptyLinkRows() {
   return [{ type: "discord", value: "" }];
 }
 
-/** True when no row is filled in with something invalid. */
 export function linkRowsValid(rows) {
   return (rows || []).every(
     (r) => !String(r.value || "").trim() || contactLinkError(r.type, r.value) === null
@@ -43,8 +32,6 @@ export default function ContactLinkField({
   hint,
 }) {
   const t = useT();
-  // The platform table with its label, placeholder and hint in the current
-  // language (brand names are the same in both).
   const options = useMemo(
     () =>
       CONTACT_LINK_TYPES.map((o) => ({
@@ -89,21 +76,10 @@ export default function ContactLinkField({
           const trimmed = String(row.value || "").trim();
           const error = trimmed ? contactLinkError(row.type, trimmed) : null;
           return (
-            // Keyed by position, not by platform. The key used to include
-            // row.type, so picking a different platform gave the row a new key
-            // and React threw the whole row away and built another one — which
-            // blew away the keyboard focus sitting on the picker mid-selection.
-            // Every value in a row comes from props, so the position is a safe
-            // identity even as rows are added and removed.
             <div key={i} className="contact-link-row">
-              {/* A grid rather than a flex row: on a phone the picker and the
-                  value squeezed each other down to a few characters apiece, so
-                  narrow screens put the picker on its own line above the
-                  value, and `sm` and up keep the single row. */}
+
               <div className="contact-link-grid">
-                {/* A styled listbox rather than a native <select>: the OS menu
-                    a select opens cannot be themed, and it gave no sign of
-                    which platforms were already taken. See PlatformSelect. */}
+
                 <PlatformSelect
                   className="contact-link-cell-type"
                   value={row.type}

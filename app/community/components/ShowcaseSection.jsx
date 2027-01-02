@@ -3,10 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// The Showcase (every public work, newest or most liked) and Saved
-// (the works the viewer bookmarked). A tile opens the work on its builder's
-// profile, where the full viewer already lives. Hearts are likes; the yellow
-// bookmark saves a work so it can be attached to a brief later.
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";

@@ -1,10 +1,4 @@
--- =============================================================================
--- BuildEx — managed studios: lifecycle, delivery, reviews, inbox and balances
--- Depends on 0041 + 0042.
--- =============================================================================
 
--- The original referral schema restricted slugs to hyphens. Managed studio
--- usernames use the same underscore-friendly rules as account usernames.
 do $$
 declare c text;
 begin
@@ -48,7 +42,6 @@ create trigger studio_memberships_refresh_available
   after insert or update or delete on public.studio_memberships
   for each row execute function public.refresh_studio_available_employees();
 
--- ─── Assignment release + earning helpers ──────────────────────────────────
 
 create or replace function public._release_studio_assignment(
   p_order uuid,
@@ -100,7 +93,6 @@ end;
 $$;
 revoke all on function public._accrue_managed_studio_order(uuid) from public;
 
--- ─── Payment settlement with studio notification ───────────────────────────
 
 create or replace function public.mark_order_paid_internal(
   p_order uuid,
@@ -148,7 +140,7 @@ begin
   end if;
   insert into public.messages (conversation_id, sender_id, body, msg_type, meta)
   values (
-    v_conv, v_buyer, 'Payment received — the order is ready to begin.',
+    v_conv, v_buyer, 'Payment received - the order is ready to begin.',
     'order_event',
     jsonb_build_object('event', 'paid', 'order_id', p_order)
   );
@@ -172,7 +164,6 @@ $$;
 revoke all on function public.mark_order_paid_internal(uuid, text, int, text, jsonb) from public;
 grant execute on function public.mark_order_paid_internal(uuid, text, int, text, jsonb) to service_role;
 
--- ─── Start work and delivery ────────────────────────────────────────────────
 
 create or replace function public.builder_start_work(p_order uuid)
 returns void
@@ -265,7 +256,7 @@ begin
   update public.orders set status = 'delivered', delivered_at = now() where id = p_order;
   insert into public.messages (conversation_id, sender_id, body, msg_type, meta)
   values (
-    v_conv, me, 'Delivery uploaded — review it before confirming completion.',
+    v_conv, me, 'Delivery uploaded - review it before confirming completion.',
     'order_event',
     jsonb_build_object('event', 'delivered', 'order_id', p_order, 'file_name', p_file_name)
   );
@@ -283,8 +274,6 @@ $$;
 revoke all on function public.builder_attach_delivery(uuid, text, text, bigint, text, text, jsonb) from public;
 grant execute on function public.builder_attach_delivery(uuid, text, text, bigint, text, text, jsonb) to authenticated;
 
--- Delivery and preview storage are writable only by the independent builder or
--- the currently assigned studio employee.
 drop policy if exists "deliverables: builder writes own order" on storage.objects;
 create policy "deliverables: assigned builder writes order"
   on storage.objects for insert to authenticated
@@ -384,7 +373,6 @@ create policy "order_previews: marketplace participants read"
     )
   );
 
--- ─── Complete and cancel ─────────────────────────────────────────────────────
 
 create or replace function public.buyer_confirm_complete(p_order uuid)
 returns void
@@ -405,7 +393,7 @@ begin
   update public.orders set status = 'completed', completed_at = now() where id = p_order;
   insert into public.messages (conversation_id, sender_id, body, msg_type, meta)
   values (
-    v_conv, me, 'Buyer confirmed the delivery — order completed.',
+    v_conv, me, 'Buyer confirmed the delivery - order completed.',
     'order_event', jsonb_build_object('event', 'completed', 'order_id', p_order)
   );
   if v_studio is not null then
@@ -474,7 +462,6 @@ $$;
 revoke all on function public.cancel_order(uuid) from public;
 grant execute on function public.cancel_order(uuid) to authenticated;
 
--- ─── Studio reviews ─────────────────────────────────────────────────────────
 
 create or replace function public.leave_review(
   p_order uuid,
@@ -527,7 +514,6 @@ $$;
 revoke all on function public.leave_review(uuid, int, text) from public;
 grant execute on function public.leave_review(uuid, int, text) to authenticated;
 
--- ─── Inbox with permanent studio identities and per-user read cursors ───────
 
 create table if not exists public.conversation_reads (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
@@ -675,7 +661,6 @@ $$;
 revoke all on function public.mark_conversation_read(uuid) from public;
 grant execute on function public.mark_conversation_read(uuid) to authenticated;
 
--- ─── Studio balance and withdrawal requests ─────────────────────────────────
 
 create or replace function public.get_my_studio_payout_summary()
 returns jsonb

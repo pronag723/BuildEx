@@ -1,4 +1,3 @@
--- Catalog opt-out does not change moderation flags or direct profile access.
 create or replace function public.set_my_catalog_visibility(p_visible boolean)
 returns boolean language plpgsql security definer set search_path='' as $$
 declare me uuid := auth.uid();

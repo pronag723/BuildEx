@@ -13,9 +13,6 @@ import { PenGlyph } from "./EditZone";
 
 const COPIED_MS = 1600;
 
-// The owner's desktop sidebar: their contact links, each row opening its
-// editor in place, and the public link to their profile with a Copy button.
-// Where the visitor's sidebar has "Message builder", the owner has these.
 export default function OwnerSidebar({ links, editingType, linkEditor, onEditLink, onAddLink, username }) {
   const t = useT();
   const [copied, setCopied] = useState(false);

@@ -4,9 +4,6 @@ import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { formatRub, shortDate, sizeText } from "../../../lib/orders/brief.mjs";
 
-// The open order, pinned under the thread header: what, how much, where it
-// stands, by when. A tap scrolls to its card. Only shown while an order is
-// open; finished ones live in the thread.
 export default function OrderStrip({ order }) {
   const t = useT();
   if (!order) return null;

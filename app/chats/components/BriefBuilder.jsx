@@ -27,11 +27,6 @@ import {
 } from "../../../lib/orders/brief.mjs";
 import { BriefSummary } from "./BriefCard";
 
-// The brief (ТЗ) builder. Four things are asked up front — what, budget,
-// deadline, description — because that is what a builder needs to answer;
-// everything else sits under "More details" (stage-0 proposal П2). Desktop is
-// a dialog with a live preview of the card the builder will get; a phone gets
-// a full-screen sheet with the send button pinned to the bottom.
 
 function Chip({ active, onClick, children, disabled = false }) {
   return (
@@ -62,7 +57,6 @@ function ErrorText({ code }) {
   return <p className="mt-1.5 text-xs text-danger">{t(`orders.errors.${code}`)}</p>;
 }
 
-// Which budget control is lit: a preset, "own amount", "let them price it".
 function budgetModeOf(form) {
   if (form.budget_open) return "open";
   const min = parseRub(form.budget_min_rub);
@@ -82,7 +76,6 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
   const [linkDraft, setLinkDraft] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const [uploadError, setUploadError] = useState(null);
-  // "From saved" (stage 4): the works the client bookmarked in the Showcase.
   const [savedOpen, setSavedOpen] = useState(false);
   const [savedWorks, setSavedWorks] = useState(null);
   const fileRef = useRef(null);
@@ -190,7 +183,7 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
 
   const formBody = (
     <div className="space-y-6">
-      {/* What */}
+
       <section>
         <Label>{t("orders.builder.what")}</Label>
         <div className="flex flex-wrap gap-2">
@@ -210,7 +203,7 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
         />
       </section>
 
-      {/* Budget */}
+
       <section>
         <Label>{t("orders.builder.budget")}</Label>
         <div className="flex flex-wrap gap-2">
@@ -248,7 +241,7 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
               aria-label={t("orders.budget.fromPlaceholder")}
               className="input w-32"
             />
-            <span className="text-ink-3">—</span>
+            <span className="text-ink-3">-</span>
             <input
               value={form.budget_max_rub}
               onChange={(e) => set("budget_max_rub", e.target.value.replace(/[^\d\s]/g, "").slice(0, 11))}
@@ -264,7 +257,7 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
         {mode_ === "open" && <p className="mt-1.5 text-xs text-ink-3">{t("orders.budget.openHint")}</p>}
       </section>
 
-      {/* Deadline */}
+
       <section>
         <Label htmlFor="brief-deadline">{t("orders.builder.deadline")}</Label>
         <div className="flex flex-wrap items-center gap-2">
@@ -282,7 +275,7 @@ export default function BriefBuilder({ open, mode = "new", peerName, userId, ini
         <ErrorText code={visibleError("deadline")} />
       </section>
 
-      {/* Description */}
+
       <section>
         <Label htmlFor="brief-description" hint={`${form.description.length} / ${BRIEF_LIMITS.description}`}>
           {t("orders.builder.description")}

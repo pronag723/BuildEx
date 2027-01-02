@@ -3,11 +3,6 @@
 import { GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// The phone's navigation screen, like mobile Discord: a narrow column of
-// rounded "space" tiles on the left (home, Showcase, Looking for a builder,
-// Discussions, Mine), and on the right the space's title, a search field and
-// its channels by category. The active tile gets a bar on its left edge and
-// squarer corners.
 
 import { useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
@@ -17,8 +12,6 @@ import { SPACES } from "./channels";
 import { CategoryList } from "./CommunitySidebar";
 import { spaceHasUnread, useUnread } from "./unread";
 
-// The left bar is Discord's: tall on the active space, a short pill on one
-// with something new. A dot on the tile's corner says the same at a glance.
 function RailTile({ space, active, onPick }) {
   const t = useT();
   const { status } = useAuth();

@@ -1,7 +1,5 @@
 "use client";
 
-// Small pieces that show a contest's state: running ("until 20 Nov") or
-// ended, official when a moderator pinned it, and its prize.
 
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { formatDate } from "../../../lib/i18n/format.mjs";
@@ -11,7 +9,6 @@ export function contestEnded(endsAt) {
   return Boolean(endsAt) && new Date(endsAt).getTime() <= Date.now();
 }
 
-/** "Until 20 Nov" / "Ended", plus "Official" when pinned. */
 export function ContestBadges({ endsAt, official = false, prize = null }) {
   const t = useT();
   const ended = contestEnded(endsAt);

@@ -3,7 +3,7 @@ const builds = [
   ["Кузница", "Forge", 17, 15, "Размести горн под навесом, а рядом поставь бочку для закалки.", "Shelter a hearth and quenching barrel under a canopy."],
   ["Обсерватория", "Observatory", 27, 27, "Раскрой купол и направь телескоп на горизонт.", "Open the dome and aim a telescope at the horizon."],
   ["Оранжерея", "Greenhouse", 23, 35, "Собери стеклянные арки и проложи каналы между грядками.", "Build glass arches and irrigation channels between beds."],
-  ["Таверна", "Tavern", 21, 25, "Внизу устрой зал с камином, наверху — комнаты с балконом.", "Build a hall with a fireplace below rooms with a balcony."],
+  ["Таверна", "Tavern", 21, 25, "Внизу устрой зал с камином, наверху - комнаты с балконом.", "Build a hall with a fireplace below rooms with a balcony."],
   ["Библиотека", "Library", 29, 23, "Соедини два яруса стеллажей мостиком над читальным залом.", "Bridge two tiers of shelves above the reading room."],
   ["Ветряная мельница", "Windmill", 25, 21, "Покажи привод от лопастей к жерновам и склад муки.", "Connect sails to millstones and add flour storage."],
   ["Рынок", "Market", 35, 29, "Расставь пять разноцветных лавок вокруг фонтана.", "Arrange five colourful stalls around a fountain."],

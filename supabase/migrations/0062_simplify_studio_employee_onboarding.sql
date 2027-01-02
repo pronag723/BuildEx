@@ -1,5 +1,3 @@
--- Studio employee code onboarding collects identity only. Studios, not their
--- employees, own the storefront's rates, portfolio and client-facing status.
 create or replace function public.complete_pending_studio_employee_registration()
 returns uuid
 language plpgsql

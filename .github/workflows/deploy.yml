@@ -33,12 +33,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Fail loudly if the Supabase secrets weren't wired into the build.
-      # Without them the deployed site bakes empty strings into the JS bundle,
-      # auth shows "isn't configured", and the failure is silent at deploy
-      # time. Most common cause: secrets added as Environment secrets instead
-      # of Repository secrets (this `build` job has no `environment:` field
-      # so it can only see Repository secrets).
       - name: Verify Supabase secrets are available
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -59,8 +53,6 @@ jobs:
           fi
           exit $missing
 
-      # Cloudflare Web Analytics is optional: without the token the site is
-      # built without the beacon, so warn rather than fail.
       - name: Check Cloudflare Web Analytics token
         env:
           NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ${{ secrets.NEXT_PUBLIC_CF_ANALYTICS_TOKEN }}
@@ -71,10 +63,6 @@ jobs:
             echo "NEXT_PUBLIC_CF_ANALYTICS_TOKEN is set (length=${#NEXT_PUBLIC_CF_ANALYTICS_TOKEN})"
           fi
 
-      # The Turnstile site key (public) switches on the bot check in front of
-      # "Send code" on /login. Without it the build sends no CAPTCHA token, so
-      # warn rather than fail: that is right until CAPTCHA is switched on in
-      # Supabase, and once it is, email sign-in breaks without the key.
       - name: Check Cloudflare Turnstile site key
         env:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}

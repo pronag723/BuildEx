@@ -1,29 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Traffic source recorder (migration 0111)
-//
-// Two jobs, both fire-and-forget:
-//
-//   1. Once per visit — a tab's first page load that did not come from
-//      BuildEx itself — classify where it came from (lib/traffic/classify.mjs)
-//      and send it to record_site_visit. sessionStorage remembers that this tab
-//      already did, so client-side navigation and reloads are not new visits.
-//      The same touch is kept in localStorage ("last non-direct touch") until
-//      the browser signs up.
-//
-//   2. After sign-in, once per account and browser, send that kept touch to
-//      record_signup_source. The database accepts it only for an account
-//      created in the last day, so signing in to an old account adds nothing.
-//
-// Not recorded: local development hosts, crawlers and automation, the two
-// pages whose URL carries a secret (/auth/callback, /unsubscribe — the same
-// pair CloudflareAnalytics skips), and any browser where an admin has signed
-// in, so the team's own visits stay out of the numbers.
-//
-// Described in the privacy policy under "Where visitors come from".
-// Renders nothing.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useEffect } from "react";
 import { useAuth } from "../auth/AuthContext";
@@ -38,8 +14,6 @@ const SENT_PREFIX = "bx-signup-src:";
 const UNTRACKED_PATH = /\/(?:auth\/callback|unsubscribe)\/?$/;
 const LOCAL_HOST = /^(?:localhost|127\.\d+\.\d+\.\d+|\[::1\]|.+\.local|.+\.localhost|.+\.test)$/i;
 
-// Storage can throw (private mode, blocked site data); every access is guarded
-// and a failure just means nothing is recorded.
 function read(storage, key) {
   try {
     return window[storage].getItem(key);
@@ -74,13 +48,8 @@ function trackingAllowed() {
 }
 
 function recordVisit() {
-  // The path rule is for visits only: a visit sends its landing path, the
-  // sign-up call below does not — and a new account usually first appears on
-  // /auth/callback itself.
   if (!trackingAllowed() || UNTRACKED_PATH.test(window.location.pathname)) return;
   if (read("sessionStorage", VISIT_KEY)) return;
-  // Marked before the request, so a slow or failed call is never retried into
-  // a second visit.
   if (!write("sessionStorage", VISIT_KEY, "1")) return;
 
   const touch = classifyVisit({
@@ -110,16 +79,12 @@ function recordVisit() {
     .then(() => {}, () => {});
 }
 
-// One attempt per tab when the call fails (e.g. before 0111 is applied), so a
-// missing function costs one request per visit, not one per render.
 let signupAttempted = false;
 
 function recordSignupSource(userId) {
   if (signupAttempted || !userId) return;
   if (read("localStorage", SENT_PREFIX + userId)) return;
   const touch = readTouch();
-  // Nothing kept means storage was blocked or the account predates tracking.
-  // Better "unknown" in the console than a made-up "direct".
   if (!touch) return;
   const supabase = getSupabaseClient();
   if (!supabase) return;
@@ -142,7 +107,6 @@ function recordSignupSource(userId) {
 export default function TrafficRecorder() {
   const { status, user, profile, profileLoaded } = useAuth();
 
-  // Off the critical path: the first paint and the session restore matter more.
   useEffect(() => {
     const timer = window.setTimeout(recordVisit, 1200);
     return () => window.clearTimeout(timer);

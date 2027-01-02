@@ -1,8 +1,5 @@
 "use client";
 
-// # saved: two tabs. "Works" is what the viewer bookmarked on builder
-// profiles (still needed to attach works to a brief); "Posts & topics" is
-// forum_saves — Showcase posts as tiles, then saved topics as rows.
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";

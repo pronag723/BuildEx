@@ -1,6 +1,3 @@
-// Compare a presented secret with the expected one without leaking, through
-// timing, how many leading characters were right. (The length can leak; the
-// secrets compared here are fixed-length random strings, so that says nothing.)
 export function safeEqual(presented: string, expected: string): boolean {
   const a = new TextEncoder().encode(presented);
   const b = new TextEncoder().encode(expected);

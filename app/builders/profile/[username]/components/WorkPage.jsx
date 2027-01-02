@@ -16,11 +16,6 @@ import { LikeButton, WorkCoauthors, WorkFacts, viewsLabel } from "./workParts";
 import { usePullToSwitch } from "./usePullToSwitch";
 import { SwitchHint, applyLeaveStyles, applyPullStyles } from "./switchHint";
 
-// Phone: one work as its own screen over the profile (opened by tapping a
-// card) — a swipeable photo carousel, the details, more of the builder's
-// works, and a fixed bar to save the builder or discuss a similar build.
-// Pulling past the bottom moves on to the next work, past the top back to the
-// previous one (usePullToSwitch).
 export default function WorkPage({
   work,
   builder,
@@ -48,7 +43,6 @@ export default function WorkPage({
 
   useScrollLock(true);
 
-  // A different work opened from "More works": start at its first photo, top.
   useEffect(() => {
     setPhoto(0);
     if (scrollerRef.current) scrollerRef.current.scrollLeft = 0;
@@ -67,8 +61,6 @@ export default function WorkPage({
   const nextBoxRef = useRef(null);
   const prevBoxRef = useRef(null);
 
-  // Every finger move lands here, outside React: the content follows the
-  // finger (or springs back on 0), and the hint's box opens with it.
   const applyPull = useCallback((px, to) => {
     applyPullStyles(bodyRef.current, (to === "next" ? nextBoxRef : prevBoxRef).current, px);
   }, []);
@@ -81,15 +73,11 @@ export default function WorkPage({
   });
   const pulling = phase === "drag" || phase === "settle" || phase === "leave";
 
-  // Letting go past the threshold: the work leaves towards the pull.
   useEffect(() => {
     if (phase === "leave") applyLeaveStyles(bodyRef.current, (dir === "next" ? nextBoxRef : prevBoxRef).current, dir);
   }, [phase, dir]);
 
-  // Blurring the bars over content that moves every frame is costly on a
-  // phone, so they turn solid for the length of a pull.
   const barSurface = pulling ? "bg-canvas" : "bg-canvas/90 backdrop-blur-md";
-  // Animations inside (a like's burst, a photo dot) bubble up too.
   const ownEvent = (handler) => (event) => {
     if (event.target === event.currentTarget) handler();
   };
@@ -234,8 +222,7 @@ export default function WorkPage({
       )}
       </div>
 
-      {/* The previous work's hint opens right under the header, in the gap
-          the content leaves as it is pulled down. */}
+
       {prevWork && (
         <div className="pointer-events-none fixed inset-x-0 top-[52px] z-10">
           <SwitchHint
@@ -252,7 +239,7 @@ export default function WorkPage({
           isOwner ? "safe-bottom pb-6" : ""
         }`}
       >
-        {/* The next work's hint opens just above the bar. */}
+
         {nextWork && (
           <SwitchHint
             boxRef={nextBoxRef}

@@ -1,24 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Cloudflare Turnstile — the bot check in front of "Send code" (see "Bot check
-// on the login page" in the privacy policy). Supabase verifies the token: it
-// is passed to signInWithOtp as captchaToken, and CAPTCHA is switched on under
-// Authentication → Attack Protection.
-//
-// Off unless the build has NEXT_PUBLIC_TURNSTILE_SITE_KEY: then nothing loads
-// and no token is sent, so local dev works while CAPTCHA is off in Supabase.
-// The order on a live site matters — turn CAPTCHA on in Supabase only after a
-// build carrying the key is deployed, or every email sign-in is refused.
-//
-// The script is injected by this component, and only the login page renders
-// it, so no other page talks to Cloudflare for this. Tokens are single-use:
-// the caller resets the widget after every send.
-//
-// appearance "interaction-only": the check runs out of sight and the box only
-// appears when Cloudflare wants a click. onInteractive(true/false) tells the
-// caller when it shows and hides, so the caller can keep it out of the layout.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
@@ -26,7 +7,6 @@ export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || 
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-// Turnstile's normal widget is 300px wide; "compact" fits narrower phones.
 const NORMAL_MIN_WIDTH = 300;
 
 let scriptPromise = null;
@@ -40,7 +20,6 @@ function loadTurnstile() {
       script.async = true;
       script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile_missing")));
       script.onerror = () => {
-        // Let a later mount try again (e.g. after a blocker is switched off).
         scriptPromise = null;
         script.remove();
         reject(new Error("turnstile_load_failed"));
@@ -65,7 +44,6 @@ const Turnstile = forwardRef(function Turnstile({ lang, onToken, onInteractive, 
   onInteractiveRef.current = onInteractive;
   onLoadErrorRef.current = onLoadError;
 
-  // Follow the header's theme switch; a re-render costs only a fresh token.
   const [theme, setTheme] = useState(null);
   useEffect(() => {
     setTheme(siteTheme());

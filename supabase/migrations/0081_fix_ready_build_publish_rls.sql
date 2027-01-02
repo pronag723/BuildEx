@@ -1,8 +1,3 @@
--- The initial ready-build RPCs were SECURITY DEFINER, but did not explicitly
--- disable RLS or pin the function owner. On projects where the migration role
--- does not bypass RLS, publishing fails before the first asset can be uploaded.
--- Keep the browser limited to the authenticated builder while the definer RPC
--- performs the tightly-scoped listing/version writes.
 
 create or replace function public.create_ready_build(
   p_title text,

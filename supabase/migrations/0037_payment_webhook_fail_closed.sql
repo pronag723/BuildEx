@@ -1,9 +1,3 @@
--- =============================================================================
--- BuildEx - fail-closed payment webhook reconciliation
---
--- A verified NOWPayments IPN must still contain the exact fiat amount and
--- currency requested by BuildEx.  Do not accept NULL/missing values as a match.
--- =============================================================================
 
 create or replace function public.mark_order_paid_internal(
   p_order uuid,

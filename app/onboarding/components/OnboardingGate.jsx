@@ -15,26 +15,6 @@ import { withBase } from "../../home/utils";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { translate } from "../../../lib/i18n/translate.mjs";
 
-/**
- * Client-side gate for the BUILDER onboarding steps.
- *
- * This used to be the router for four different role paths and the landing
- * page for every OAuth round-trip. It is neither any more: sign-in is one
- * click, lands on /auth/callback, and leaves the user wherever they were. The
- * gate now has exactly one job — guard the builder setup steps and resume a
- * half-finished builder signup at the right step.
- *
- * It never redirects a visitor anywhere. A signed-in user with no
- * builder_profiles row who opens a builder step is someone who just started
- * building a profile, so they land on step one and continue.
- *
- * Props:
- *   - expectedStep: the route path of the page using the gate
- *   - allowFutureSteps: when true the gate forwards the user to the step they
- *     actually belong on; when false it only pulls them back from a step they
- *     have not reached yet.
- *   - children: render prop receiving the loaded onboarding state
- */
 export default function OnboardingGate({ expectedStep, children, allowFutureSteps = true }) {
   const router = useRouter();
   const { status, user, configured, profile: authProfile, profileLoaded } = useAuth();
@@ -43,14 +23,12 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
   const [error, setError] = useState(null);
   const [phase, setPhase] = useState("loading");
 
-  // Watchdog: if AuthContext's `status` stays on "loading" too long the initial
-  // getSession() is hanging. Surface something useful instead of spinning.
   useEffect(() => {
     if (status !== "loading") return undefined;
     const t = setTimeout(() => {
       // eslint-disable-next-line no-console
       console.error(
-        "[onboarding-gate] auth status stuck on 'loading' — the initial session " +
+        "[onboarding-gate] auth status stuck on 'loading' - the initial session " +
           "lookup never resolved."
       );
       setError(translate("onboarding.gate.sessionStuck"));
@@ -66,20 +44,16 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
     }
     if (status === "loading") return;
     if (status === "unauthenticated") {
-      // Builder setup is for signed-in users only. Everyone else gets the login
-      // screen with this step preserved as the return target.
       router.replace(`/login?redirect=${encodeURIComponent(expectedStep)}`);
       return;
     }
 
     let cancelled = false;
-    // Watchdog: up to 8 s ensureProfile + up to 12 s fetchOnboardingState (each
-    // query uses withTimeout(12000)) + 5 s buffer.
     const watchdog = setTimeout(() => {
       if (cancelled) return;
       // eslint-disable-next-line no-console
       console.error(
-        "[onboarding-gate] profile load timed out — Supabase queries never returned. " +
+        "[onboarding-gate] profile load timed out - Supabase queries never returned. " +
           "Verify the migrations in supabase/migrations/ have been applied."
       );
       setError(translate("onboarding.gate.timeout"));
@@ -95,8 +69,6 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
         }
         return;
       }
-      // Guarantee the profiles row exists before any step tries to read or
-      // write it. Skipped when AuthContext has already settled one.
       if (!(profileLoaded && authProfile)) {
         await Promise.race([
           ensureProfile(supabase, user),
@@ -108,10 +80,6 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
       clearTimeout(watchdog);
       if (cancelled) return;
       if (result.error) {
-        // Fall back to AuthContext's already-loaded profile when possible. The
-        // profile row is the only piece of state the gate strictly needs;
-        // builder_profiles and portfolio_images can be treated as "not started
-        // yet" on a transient fetch failure.
         if (authProfile) {
           // eslint-disable-next-line no-console
           console.warn(
@@ -155,17 +123,11 @@ export default function OnboardingGate({ expectedStep, children, allowFutureStep
         return;
       }
 
-      // A user who clicks "Back" to revisit an earlier step lands here with
-      // ?revisit=1. Forward-routing would instantly bounce them away from the
-      // step they meant to return to, making Back look broken.
       const intentionalRevisit =
         typeof window !== "undefined" &&
         new URLSearchParams(window.location.search).has("revisit");
 
       if (target !== expectedStep) {
-        // Let the user move backwards on their own — only forward-route when
-        // allowFutureSteps is on, or when they landed on a step ahead of where
-        // they actually are.
         const expectedIdx = STEP_ORDER.indexOf(expectedStep);
         const targetIdx = STEP_ORDER.indexOf(target);
         const forwardRoute = allowFutureSteps && !intentionalRevisit;

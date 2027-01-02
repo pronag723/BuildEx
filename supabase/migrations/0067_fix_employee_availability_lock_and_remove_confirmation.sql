@@ -1,8 +1,4 @@
--- GitHub Pages deploys the app but does not execute database migrations. Apply
--- this in Supabase after 0066 to update the live RPCs.
 
--- Old completed/cancelled assignments can be left unreleased by legacy data.
--- They are historical and must not lock a builder's employment availability.
 update public.studio_order_assignments a
    set released_at = coalesce(a.released_at, now()),
        release_reason = coalesce(a.release_reason, 'historical_order_closed')
@@ -22,8 +18,6 @@ begin
     raise exception 'Invalid availability';
   end if;
 
-  -- Only an assignment for an order that is still in flight controls this
-  -- setting. Historical assignment rows must not leave the switch stuck.
   if exists (
     select 1
       from public.studio_order_assignments a

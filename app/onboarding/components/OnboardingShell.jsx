@@ -14,16 +14,8 @@ import ThemeToggle from "../../components/ThemeToggle";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import LanguageSwitcher from "../../../lib/i18n/LanguageSwitcher";
 
-/**
- * Shared shell for every onboarding step: the site header (with Cancel in
- * place of navigation) and a centred column with the step indicator.
- *
- * Auth + routing is handled by `<OnboardingGate>` (rendered as a child).
- * Putting the redirect logic in only one place avoids a race where two
- * `router.replace` calls fight each other and the wrong one wins.
- */
 export default function OnboardingShell({
-  currentStep,    // string path, e.g. "/onboarding/builder/identity"
+  currentStep,
   children,
   hideStepHeader = false,
   maxWidth = "max-w-2xl",
@@ -32,10 +24,6 @@ export default function OnboardingShell({
   const { user, profile, refresh } = useAuth();
   const [cancelling, setCancelling] = useState(false);
 
-  // Backing out of builder setup is no longer the same thing as abandoning an
-  // account. The user signed in with one click and already has a real, usable
-  // profile — leaving here only discards the half-built BUILDER profile and
-  // returns them to their account page, still signed in.
   async function handleCancel() {
     if (cancelling) return;
     const confirmed =

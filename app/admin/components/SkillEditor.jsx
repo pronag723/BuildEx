@@ -29,7 +29,7 @@ export default function SkillEditor({ builder }) {
   }
   return <form onSubmit={submit} className="text-xs">
     {values && <fieldset className="space-y-2 py-3" disabled={busy}>
-      <legend>{builder.username} · 0–100</legend>
+      <legend>{builder.username} · 0-100</legend>
       <label className="flex items-center justify-between">{ru?"Ранг":"Rank"}
         <select className="rounded border bg-transparent p-2" value={rank} onChange={e=>rankSet(e.target.value)}>
           <option value="">{ru?"Автоматически":"Automatic"}</option>

@@ -2,14 +2,10 @@
 
 import { Icon } from "../../../../lib/icons";
 
-// The quiet edit cue: a muted pencil after a block (see .edit-zone / .edit-pen
-// in globals.css for the desktop hover).
 export function PenGlyph({ size = 14, className = "" }) {
   return <Icon name="pencil" size={size} strokeWidth={2.2} className={`edit-pen ${className}`} />;
 }
 
-// One editable block of the profile: the whole block is the button. `label`
-// is announced instead of making screen readers guess from the content.
 export default function EditZone({ onClick, label, className = "", children }) {
   return (
     <button type="button" onClick={onClick} className={`edit-zone ${className}`}>
@@ -19,7 +15,6 @@ export default function EditZone({ onClick, label, className = "", children }) {
   );
 }
 
-// Errors stay in the open editor, in the site's usual banner.
 export function EditError({ message }) {
   if (!message) return null;
   return (

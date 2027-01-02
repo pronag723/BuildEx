@@ -7,10 +7,6 @@ export const metadata = {
   description: "Moderate builder profiles, portfolio images and chat reports.",
 };
 
-// Admin-only moderation console. Gating is enforced server-side: every
-// admin_* RPC it calls re-checks profiles.is_admin through _require_admin(),
-// so a non-admin who reaches this route sees an inert page and gets nothing
-// back from the database either way.
 export default function Page() {
   return (
     <Suspense

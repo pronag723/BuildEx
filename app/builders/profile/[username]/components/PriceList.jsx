@@ -4,14 +4,11 @@ import { useT } from "../../../../../lib/i18n/LanguageProvider";
 import { daysRange, formatPrice } from "../../../../../lib/works/format.mjs";
 import { Icon } from "../../../../../lib/icons";
 
-/** "2–4 days" for a tier's duration, or null when it has none. */
 export function tierDuration(tier, t) {
   const range = daysRange(tier.daysMin, tier.daysMax);
   return range ? t("profile.prices.days", { count: range.count, range: range.text }) : null;
 }
 
-// The builder's own price list. Prices are "from" figures the builder set;
-// the real price is agreed with them in chat and paid to them directly.
 export default function PriceList({ tiers }) {
   const t = useT();
 

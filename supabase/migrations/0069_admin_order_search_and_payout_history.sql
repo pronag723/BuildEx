@@ -1,8 +1,3 @@
--- BuildEx — moderator order search and payout-review history
---
--- The old moderator queue defaulted to disputes and required the browser to
--- rely on an unsearchable list. These admin-only RPCs keep the full order and
--- payout-review context behind one server-side authorization check.
 
 drop function if exists public.admin_list_orders(text);
 

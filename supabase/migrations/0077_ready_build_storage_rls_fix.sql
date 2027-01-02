@@ -1,5 +1,3 @@
--- Ready-build uploads must not evaluate public-table RLS from Storage RLS.
--- Keep the ownership lookup inside a narrowly scoped SECURITY DEFINER helper.
 create or replace function public.can_manage_ready_build(p_listing_id text)
 returns boolean
 language sql

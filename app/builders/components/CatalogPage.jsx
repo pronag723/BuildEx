@@ -35,7 +35,6 @@ import { BecomeBuilderBanner, BecomeBuilderInline, useBuilderPrompt } from "./Be
 import PaginationControls from "./PaginationControls";
 import SiteFooter from "../../home/components/SiteFooter";
 
-// ─── URL param helpers ────────────────────────────────────────────────────────
 
 function parseArray(value) {
   return value ? value.split(",").filter(Boolean) : [];
@@ -45,68 +44,42 @@ function serializeArray(arr) {
   return arr.length > 0 ? arr.join(",") : null;
 }
 
-// Read params synchronously from window.location (client-only, no Suspense).
 function readParamsFromLocation() {
   if (typeof window === "undefined") return new URLSearchParams();
   return new URLSearchParams(window.location.search);
 }
 
-// The path a filter change should write back to.
-//
-// The feed now lives at `/` (with `/builders` kept as a redirect), so this can
-// no longer be the hardcoded `/builders` it used to be — ticking a filter on
-// the homepage would have bounced the URL onto the legacy path.
-//
-// It reads window.location rather than usePathname() on purpose:
-// replaceState() resolves its argument against the document, and
-// usePathname() strips the deployment basePath, so `/` would drop the
-// `/BuildEx` prefix on GitHub Pages and rewrite the URL out of the app.
 function currentFeedPath() {
   if (typeof window === "undefined") return "/";
   return window.location.pathname;
 }
 
-// ─── Main client page ─────────────────────────────────────────────────────────
 
 export default function CatalogPage() {
   const t = useT();
 
-  // URL search params held as local state. Synced to history via replaceState.
-  // We avoid `useSearchParams()` because it forces a Suspense boundary that
-  // currently hangs the page in Next 16 + React 19 with `output: "export"`.
   const [params, setParams] = useState(() => readParamsFromLocation());
 
-  // Sync state when the user navigates back/forward
   useEffect(() => {
-    // The static server render cannot see the query string. Re-read it after
-    // hydration and after a Next client navigation back from a builder profile.
     setParams(readParamsFromLocation());
     const onPop = () => setParams(readParamsFromLocation());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  // ── Derived filter values ──────────────────────────────────────────────────
   const query = params.get("q") || "";
-  // Only the offered thresholds count; anything else in ?exp= is ignored.
   const minYears = EXPERIENCE_OPTIONS.includes(Number(params.get("exp"))) ? Number(params.get("exp")) : 0;
   const selectedBuildTypes = useMemo(() => parseArray(params.get("type")), [params]);
   const favoritesOnly = params.get("fav") === "1";
   const sort = params.get("sort") || DEFAULT_SORT;
 
-  // Seed for the default "Recommended" (randomised) order. A fresh visit rolls
-  // a new seed; returning from a builder profile reuses it so the order doesn't
-  // reshuffle. See data/feedOrder.js. Resolved in an effect (not a useState
-  // initializer) so it stays pure under React StrictMode's dev double-mount.
   const [feedSeed, setFeedSeed] = useState(0);
   useEffect(() => {
     setFeedSeed(resolveFeedSeed());
   }, []);
 
-  // ── Favorites (signed-in users can bookmark builders & filter to them) ──────
   const { favoriteIds, canFavorite } = useFavorites();
 
-  // ── Live builder feed ────────────────────────────────────────────────────────
   const [comparison, setComparison] = useState(null);
   const [builders, setBuilders] = useState([]);
   const [benefits,setBenefits] = useState(new Map());
@@ -142,12 +115,10 @@ export default function CatalogPage() {
     };
   }, []);
 
-  // ── Local UI state ──────────────────────────────────────────────────────────
   const [pageCount, setPageCount] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // ── Mobile menu / keyboard cleanup ─────────────────────────────────────────
   useScrollLock(mobileMenuOpen);
 
   useEffect(() => {
@@ -160,12 +131,10 @@ export default function CatalogPage() {
     return () => { document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); };
   }, []);
 
-  // ── Reset page on filter change ─────────────────────────────────────────────
   useEffect(() => {
     setPageCount(1);
   }, [params]);
 
-  // ── URL update helper (writes to history + updates local state) ────────────
   const updateURL = useCallback((updates) => {
     setParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -191,7 +160,6 @@ export default function CatalogPage() {
     });
   }, []);
 
-  // ── Filter handlers ─────────────────────────────────────────────────────────
   const handleQueryChange = useCallback(
     (value) => updateURL({ q: value }),
     [updateURL]
@@ -227,12 +195,8 @@ export default function CatalogPage() {
     setParams(new URLSearchParams());
   }, []);
 
-  // The favorites filter only does anything for a signed-in user (a logged-out
-  // visitor has no favorites, so honouring a stray ?fav=1 would wrongly empty
-  // the feed). Gate it on canFavorite.
   const effectiveFavoritesOnly = favoritesOnly && canFavorite;
 
-  // ── Computed builders ───────────────────────────────────────────────────────
   const filteredBuilders = useMemo(() => {
     const filtered = filterBuilders(builders, {
       query,
@@ -252,8 +216,6 @@ export default function CatalogPage() {
     [filteredBuilders, pageCount]
   );
 
-  // Filters only — the drawer button's badge. The search box shows its own
-  // state, so it is not counted here.
   const activeFilterCount = useMemo(() => {
     let n = 0;
     if (minYears) n++;
@@ -264,10 +226,8 @@ export default function CatalogPage() {
 
   const hasNarrowing = activeFilterCount > 0 || Boolean(query);
 
-  // "Are you a builder?" — a banner until dismissed, then a row in the grid.
   const builderPrompt = useBuilderPrompt();
 
-  // Shared filter props passed to the drawer
   const filterProps = {
     minYears,
     onExperienceChange: handleExperienceChange,
@@ -281,7 +241,6 @@ export default function CatalogPage() {
     activeFilterCount,
   };
 
-  // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="catalog-root">
       <CatalogNavbar overScene="hero" mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
@@ -301,7 +260,7 @@ export default function CatalogPage() {
         )}
         <div className="bx-catalog-paper">
         <div id="builders" className="scroll-mt-[var(--header-h)] mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-6 sm:pb-24 sm:pt-10 lg:px-8">
-          {/* ── Page header ─────────────────────────────────────────────── */}
+
           <header className="sr-only">
             <h2 className="feed-title">
               {t.rich("catalog.heading", {
@@ -310,7 +269,7 @@ export default function CatalogPage() {
             </h2>
           </header>
 
-          {/* ── Search + filters ────────────────────────────────────────── */}
+
           <div className="flex gap-2">
             <CatalogSearch query={query} onQueryChange={handleQueryChange} />
             <button type="button" className="btn btn-primary h-11 px-3" aria-haspopup="dialog"
@@ -339,10 +298,7 @@ export default function CatalogPage() {
             </GlassButton>
           </div>
 
-          {/* ── Experience shortcuts ────────────────────────────────────────
-              Styles are gone (builders describe theirs in the bio); how long
-              someone has been building is the quick filter now. Build type
-              and favourites stay in the drawer. */}
+
           <div
             className="quick-filters hide-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-wrap"
             role="group"
@@ -371,8 +327,7 @@ export default function CatalogPage() {
 
           {builderPrompt.mode === "banner" && <BecomeBuilderBanner onDismiss={builderPrompt.dismiss} />}
 
-          {/* ── Result count + sort ────────────────────────────────────────
-              relative + z-30 so the sort menu paints above the grid. */}
+
           <div className="relative z-30 mb-4 mt-6 flex min-h-[2rem] items-center justify-between gap-3 sm:mb-5">
             <p className="min-w-0 truncate text-sm text-ink-2" aria-live="polite">
               {!buildersLoading && (
@@ -402,7 +357,7 @@ export default function CatalogPage() {
             </div>
           </div>
 
-          {/* ── Builder grid ────────────────────────────────────────────── */}
+
           {comparison && <BuilderComparison builders={builders} first={comparison}
             second={filteredBuilders.find(b => b.id !== comparison.id)}
             close={() => setComparison(null)} />}
@@ -426,7 +381,7 @@ export default function CatalogPage() {
         </div>
       </main>
 
-      {/* Filter slide-over */}
+
       <FiltersMobileModal
         open={mobileFiltersOpen}
         onClose={() => setMobileFiltersOpen(false)}
@@ -434,10 +389,7 @@ export default function CatalogPage() {
         {...filterProps}
       />
 
-      {/* Google's OAuth branding review needs the homepage to say what
-          BuildEx is and link the privacy policy — that is this line. It sits
-          in the footer to keep the feed header clean, but it must stay
-          visible (no sr-only / display:none) or the verification can lapse. */}
+
       <SiteFooter
         intro={t.rich("catalog.intro", {
           brand: <strong className="font-semibold text-ink-2"><BrandName /></strong>,

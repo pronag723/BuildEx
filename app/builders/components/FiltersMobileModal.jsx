@@ -9,7 +9,6 @@ import { useScrollLock } from "../../../lib/useScrollLock";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// The filter drawer (all widths): slides in from the right over a dimmed page.
 export default function FiltersMobileModal({
   open,
   onClose,
@@ -20,8 +19,6 @@ export default function FiltersMobileModal({
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
 
-  // Lock body scroll while open. The shared hook ref-counts, so closing this
-  // never unlocks the page while another overlay still holds it.
   useScrollLock(open);
 
   useEffect(() => {
@@ -31,7 +28,6 @@ export default function FiltersMobileModal({
     return () => previousFocusRef.current?.focus();
   }, [open]);
 
-  // Close on Escape key
   useEffect(() => {
     function onKey(e) {
       if (e.key === "Escape" && open) onClose();
@@ -49,7 +45,7 @@ export default function FiltersMobileModal({
       role="dialog"
       aria-label={t("catalog.filterOptions")}
     >
-      {/* Backdrop */}
+
       <div
         className={`absolute inset-0 bg-black/50 transition-opacity duration-200 ${
           open ? "opacity-100" : "opacity-0"
@@ -57,7 +53,7 @@ export default function FiltersMobileModal({
         onClick={onClose}
       />
 
-      {/* Panel */}
+
       <div
         className={`absolute inset-y-0 right-0 flex w-[min(380px,92vw)] flex-col border-l border-line/10 bg-surface shadow-pop transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           open ? "translate-x-0" : "translate-x-full"

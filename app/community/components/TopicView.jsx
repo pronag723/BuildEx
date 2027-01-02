@@ -3,12 +3,6 @@
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// One discussion topic, opened in the channel column like a thread: a back
-// control (the phone has its bar in the header), the post, a flat list of
-// replies (a reply can quote another), the best answer on a solved question,
-// and a composer pinned to the bottom. The author card is in the right column
-// (RightRail), fed by `onLoaded`. Text is plain with links (SmartText turns
-// BuildEx links into labelled chips).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -113,12 +107,12 @@ export default function TopicView({ topicId, channel = "discussions", onBack, on
   const signedIn = status === "authenticated";
   const meId = user?.id || null;
   const isAdmin = profile?.is_admin === true;
-  const [data, setData] = useState(null); // { topic, replies } | { missing: true }
+  const [data, setData] = useState(null);
   const [draft, setDraft] = useState("");
   const [quote, setQuote] = useState(null);
   const [sending, setSending] = useState(false);
-  const [editing, setEditing] = useState(null); // "topic" | reply id
-  const [report, setReport] = useState(null); // { type, id }
+  const [editing, setEditing] = useState(null);
+  const [report, setReport] = useState(null);
   const [notice, setNotice] = useState(null);
   const taRef = useRef(null);
 
@@ -377,7 +371,7 @@ export default function TopicView({ topicId, channel = "discussions", onBack, on
           <ul className="card divide-y divide-line/[0.06]">{replies.map((r) => renderReply(r))}</ul>
         )}
 
-        {/* Composer, pinned to the bottom while reading */}
+
         <div className="safe-bottom sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line/[0.08] bg-canvas px-4 pt-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-t-xl lg:border-x lg:px-4">
           {signedIn ? (
             <>

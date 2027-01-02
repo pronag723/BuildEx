@@ -4,40 +4,6 @@ import BrandName from "../../components/BrandName";
 import { GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Moderator console
-// A dedicated operator surface for admins (profiles.is_admin). The orders,
-// studios and payouts tabs went with the features they served; what BuildEx
-// needs moderating now is a public directory of user-submitted profiles and
-// images, so the console has nine sections:
-//
-//   BUILDERS — every builder profile, searchable. Open the public page, hide or
-//              unhide the profile, take one work down (or put it back), or
-//              delete one bad portfolio image.
-//   REPORTS  — the conversation_reports queue (migration 0100). Read the
-//              reported thread, then mark it reviewed or dismissed.
-//   REVIEWS  — the review_reports queue (migration 0108), plus the newest
-//              reviews so a moderator can act before anyone reports one. Hide
-//              or unhide a review; close a report as reviewed or dismissed.
-//   USERS    — a flat account list, enough to find someone by @handle, with
-//              where each new account came from and a jump to their chats.
-//   CHATS    — every conversation, searchable by handle or message text, read
-//              in place (ChatsSection.jsx, migration 0111). Opening one is
-//              logged server-side.
-//   TRAFFIC  — where visits and sign-ups come from, plus a tagged-link maker
-//              for ads (TrafficSection.jsx, migration 0111).
-//   SUPPORT  — every user's support thread by status, answered in place
-//              (SupportSection.jsx, migration 0112).
-//   UPDATES  — write, preview and publish posts to the "BuildEx Updates"
-//              channel, optionally with a bell to everyone (UpdatesSection.jsx).
-//   COMMUNITY — reports on public requests and Showcase works (migration
-//              0116); hide a request from the board (CommunitySection.jsx).
-//
-// Everything routes through lib/admin/api.js → the admin RPCs in migrations
-// 0101, 0108, 0111 and 0112, each of which calls _require_admin() before it does anything. The
-// `isAdmin` check below decides what to RENDER; it is not what decides what a
-// request is allowed to do.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -92,8 +58,6 @@ import SupportSection from "./SupportSection";
 import UpdatesSection from "./UpdatesSection";
 import CommunitySection from "./CommunitySection";
 
-// Labels: `admin.sections.<key>`, `admin.reports.tabs.<key>` and
-// `admin.reviews.tabs.<key>`.
 const SECTIONS = [
   { key: "builders", icon: "hammer" },
   { key: "chats", icon: "chat" },
@@ -106,7 +70,6 @@ const SECTIONS = [
   { key: "community", icon: "grid" },
 ];
 
-// Labels: `admin.users.sort.<key>`.
 const USER_SORTS = [{ key: "newest" }, { key: "active" }];
 
 const REPORT_TABS = [
@@ -116,11 +79,8 @@ const REPORT_TABS = [
   { key: "all" },
 ];
 
-// The review report queue's tabs, plus "latest": every recent review, reported
-// or not.
 const REVIEW_TABS = [...REPORT_TABS, { key: "latest" }];
 
-// ─── Page shell ─────────────────────────────────────────────────────────────
 
 export default function AdminPage() {
   useRequireAuth();
@@ -160,7 +120,6 @@ function NotAuthorized() {
   );
 }
 
-// A bell for a new support message links to /admin?section=support&c=<id>.
 function initialSection() {
   if (typeof window === "undefined") return { section: "builders", conversation: null };
   const params = new URLSearchParams(window.location.search);
@@ -175,8 +134,6 @@ function Console() {
   const t = useT();
   const [initial] = useState(initialSection);
   const [section, setSection] = useState(initial.section);
-  // The Users list's "Chats" button opens this section already searched for
-  // that account.
   const [chatSearch, setChatSearch] = useState("");
 
   const openChats = useCallback((username) => {
@@ -222,13 +179,12 @@ function Console() {
   );
 }
 
-// ─── 1. BUILDERS ────────────────────────────────────────────────────────────
 
 function BuildersSection() {
   const t = useT();
   const [query, setQuery] = useState("");
   const search = useDebounced(query);
-  const [builders, setBuilders] = useState(null); // null = loading
+  const [builders, setBuilders] = useState(null);
   const [error, setError] = useState(null);
 
   const load = useCallback(() => {
@@ -244,9 +200,6 @@ function BuildersSection() {
     load();
   }, [load]);
 
-  // Patch one row in place after a hide/unhide instead of refetching the whole
-  // list — the list is sorted with hidden first, and having a row jump out from
-  // under the cursor on every toggle makes the console unusable.
   const patchBuilder = useCallback((builderId, patch) => {
     setBuilders((rows) =>
       (rows || []).map((b) => (b.builder_id === builderId ? { ...b, ...patch } : b))
@@ -517,13 +470,11 @@ function BuilderRow({ builder: b, onPatch }) {
   );
 }
 
-// The one destructive action in this console. Each delete is confirmed
-// individually — there is no "remove all", on purpose.
 function PortfolioManager({ builderId, onCountChange }) {
   const t = useT();
   const [images, setImages] = useState(null);
   const [error, setError] = useState(null);
-  const [pending, setPending] = useState(null); // image id awaiting confirmation
+  const [pending, setPending] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
@@ -618,9 +569,6 @@ function PortfolioManager({ builderId, onCountChange }) {
   );
 }
 
-// One bad build in an otherwise genuine portfolio costs one work, not the
-// profile. Taking a work down is reversible: the work, its photos and its
-// counters stay, and RLS hides them from everyone but the builder and admins.
 function WorksManager({ builderId }) {
   const t = useT();
   const [works, setWorks] = useState(null);
@@ -784,7 +732,6 @@ function WorkRow({ work: w, onPatch }) {
   );
 }
 
-// ─── 2. REPORTS ─────────────────────────────────────────────────────────────
 
 function ReportsSection() {
   const t = useT();
@@ -805,8 +752,6 @@ function ReportsSection() {
     load();
   }, [load]);
 
-  // A resolved report leaves whichever list it no longer belongs to. On the
-  // "all" tab it stays and just changes status.
   const onResolved = useCallback(
     (reportId, status) => {
       if (tab === "all") {
@@ -1120,7 +1065,6 @@ function AdminMessage({ message: m }) {
   );
 }
 
-// ─── 3. REVIEWS ─────────────────────────────────────────────────────────────
 
 function ReviewsSection() {
   const t = useT();
@@ -1139,7 +1083,7 @@ function ReviewsSection() {
       ? listAdminReviews(search).then(({ reviews, error: e }) => ({ rows: reviews, e }))
       : listReviewReports(tab).then(({ reports, error: e }) => ({ rows: reports, e }));
     request.then(({ rows: next, e }) => {
-      if (requestRef.current !== id) return; // a newer tab or search already landed
+      if (requestRef.current !== id) return;
       if (e) setError(errText(e, isLatest ? "admin.errors.loadReviews" : "admin.errors.loadReviewReports"));
       setRows(next || []);
     });
@@ -1150,8 +1094,6 @@ function ReviewsSection() {
     load();
   }, [load]);
 
-  // Several reports can point at one review, so hiding it updates every row
-  // that shows it. Report rows and "latest" rows name the columns differently.
   const onReviewHidden = useCallback((reviewId, hiddenAt, reason) => {
     setRows((list) =>
       (list || []).map((r) =>
@@ -1251,8 +1193,6 @@ function ReviewsSection() {
   );
 }
 
-// The review itself as a moderator sees it: who wrote it, about whom, the
-// rating and text, and whether it is currently hidden.
 function ReviewBlock({ author, builder, rating, body, createdAt, hiddenAt, hiddenReason }) {
   const t = useT();
   return (
@@ -1290,7 +1230,6 @@ function ReviewBlock({ author, builder, rating, body, createdAt, hiddenAt, hidde
   );
 }
 
-// Hide (with an optional reason) or unhide one review.
 function ReviewHideControls({ reviewId, hidden, onHidden }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
@@ -1528,10 +1467,7 @@ function AdminReviewCard({ review: r, onHidden }) {
   );
 }
 
-// ─── 4. USERS ───────────────────────────────────────────────────────────────
 
-// Read-only by design. Finding an account is the job; anything that acts on one
-// belongs in the Builders tab, where the takedown lever already lives.
 function UsersSection({ onOpenChats }) {
   const t = useT();
   const [query, setQuery] = useState("");
@@ -1546,7 +1482,7 @@ function UsersSection({ onOpenChats }) {
     setUsers(null);
     setError(null);
     listAdminUsers(search, sort).then(({ users: rows, error: e }) => {
-      if (requestRef.current !== id) return; // a newer search already landed
+      if (requestRef.current !== id) return;
       if (e) setError(errText(e, "admin.errors.loadUsers"));
       setUsers(rows || []);
     });

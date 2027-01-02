@@ -1,19 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Community (/community)
-//
-// Laid out like a Discord server. On a desktop: a channel sidebar, the channel
-// itself, and from 1280px a right column with pinned and popular topics. On a
-// phone: two screens — a navigation screen (a rail of spaces plus the space's
-// channel list) and the channel, full screen, with a topic as a third level.
-//
-// Channels live in `?s=` and an open topic in `&t=` (static export, so query
-// params instead of routes; see channels.js). Every push records its depth in
-// history.state so the phone's back control can walk real history (the
-// hardware back button then does the same thing), and falls back to replacing
-// the address when the viewer landed here directly.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
@@ -39,20 +25,17 @@ import LibrarySection from "./LibrarySection";
 import CommunityChat from "./CommunityChat";
 import { UnreadContext, useChannelUnread } from "./unread";
 
-const EDGE = 24; // px from the left edge where a back swipe may start
-const SWIPE = 72; // px of travel that counts as a swipe
+const EDGE = 24;
+const SWIPE = 72;
 
 function depthOf() {
   return Number(window.history.state?.cDepth) || 0;
 }
 
-// Typing somewhere: shortcuts stay out of the way.
 function isTyping(el) {
   return Boolean(el) && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName));
 }
 
-// Shown until the layout (desktop or phone) is known: a sidebar and a feed
-// from 1024px, the phone's rail and channel list below.
 function ShellSkeleton() {
   return (
     <main aria-busy="true" className="mx-auto flex w-full max-w-[1440px]">
@@ -113,7 +96,7 @@ export default function CommunityPage() {
   const [space, setSpace] = useState("home");
   const [topicData, setTopicData] = useState(null);
   const touch = useRef(null);
-  const moved = useRef(false); // the viewer navigated: focus follows
+  const moved = useRef(false);
 
   useEffect(() => {
     const first = readLocation();
@@ -127,7 +110,6 @@ export default function CommunityPage() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  // A guest who signs out while in "Mine" is sent to the default channel.
   useEffect(() => {
     if (status === "unauthenticated" && loc.channel && CHANNELS[loc.channel].auth) {
       window.history.replaceState(window.history.state, "", withBase("/community"));
@@ -155,8 +137,6 @@ export default function CommunityPage() {
     [navigate, loc.channel]
   );
 
-  // The phone's back: one level up through history when we pushed it, else
-  // by replacing the address (the viewer arrived here from a link).
   const goBack = useCallback(() => {
     if (depthOf() > 0) {
       window.history.back();
@@ -177,7 +157,6 @@ export default function CommunityPage() {
     if (p.clientX - start.x > SWIPE && Math.abs(p.clientY - start.y) < 60) goBack();
   };
 
-  // Include community dialogs rendered via portals. Stop observing on route exit.
   useLayoutEffect(() => animateIcons(), []);
 
   const channel = loc.channel || (desktop ? DEFAULT_CHANNEL : null);
@@ -186,17 +165,12 @@ export default function CommunityPage() {
   const unread = useChannelUnread(channel, user?.id || null, status !== "loading" && desktop !== null);
   const unreadValue = useMemo(() => ({ unread }), [unread]);
 
-  // After a navigation the channel (or the topic) takes focus, so a keyboard
-  // or screen-reader user lands on what they opened rather than on the link
-  // they left. Not on the first load: the page opens where the browser puts it.
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
     window.requestAnimationFrame(() => document.getElementById("community-channel")?.focus({ preventScroll: true }));
   }, [loc]);
 
-  // Esc closes an open topic or post (unless a dialog or menu is open, or a
-  // reply is half written); "/" focuses the channel search.
   useEffect(() => {
     const onKey = (e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;

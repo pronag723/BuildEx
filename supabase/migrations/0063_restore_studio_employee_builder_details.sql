@@ -1,5 +1,3 @@
--- Invitation-code registrations use the standard builder detail stages.
--- The studio owns the portfolio, so it remains the only optional stage.
 
 create or replace function public.complete_pending_studio_employee_registration()
 returns uuid
@@ -68,11 +66,6 @@ begin
 end;
 $$;
 
--- An independent builder becomes publicly available only after completing the
--- independent-builder flow. That flow itself requires a portfolio, but this
--- check deliberately relies on its completion marker rather than duplicating
--- every legacy profile field here: fully completed former employees must be
--- able to return to the feed even if an older row uses a legacy rate shape.
 create or replace function public.set_my_builder_availability(p_status text)
 returns void
 language plpgsql

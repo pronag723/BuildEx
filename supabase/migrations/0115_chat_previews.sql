@@ -1,26 +1,5 @@
--- =============================================================================
--- BuildEx — 3D previews in chat (chat + community plan, stage 3)
---
--- A builder picks a .schem, .litematic or world .zip. The browser reads it and
--- keeps only the outer blocks and their colours (the BXV1 format, lib/preview);
--- the file itself is never uploaded. What leaves the builder's machine is that
--- compact preview plus a small picture of it for the chat card.
---
---   1. Bucket `chat-previews`: public read like chat-media (random names under
---      the uploader's own folder), 4 MB per object, only the preview and its
---      picture. Flat paths `<uid>/<file>` so the account-deletion purge (the
---      delete-account Edge Function) clears it.
---   2. msg_type `preview`, written only by send_preview_message(), which checks
---      the caller is in the conversation, that both files are theirs and exist,
---      and stores a checked meta: paths, size, block counts, source format and
---      an optional caption.
---   3. Previews count as unread and notify like a photo.
---
--- Nothing here deletes user data. Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 1. BUCKET ──────────────────────────────────────────────────────────────
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('chat-previews', 'chat-previews', true, 4194304,
@@ -55,7 +34,6 @@ create policy "Users delete own chat previews"
   );
 
 
--- ─── 2. MESSAGES ────────────────────────────────────────────────────────────
 
 alter table public.messages drop constraint if exists messages_msg_type_check;
 alter table public.messages
@@ -98,7 +76,6 @@ $$;
 
 revoke all on function public._message_notifies(text, jsonb) from public, anon, authenticated;
 
--- 0114's mapping, plus the preview's body.
 create or replace function public._ru_message_text(p_body text)
 returns text
 language sql
@@ -126,7 +103,6 @@ $$;
 revoke all on function public._ru_message_text(text) from public, anon, authenticated;
 
 
--- ─── 3. SENDING A PREVIEW ───────────────────────────────────────────────────
 
 create or replace function public.send_preview_message(
   p_conversation uuid,

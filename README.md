@@ -13,10 +13,10 @@ for finished builds. The current site no longer offers these features.
 
 ## Stack
 
-- **Next.js 16** (App Router) with `output: "export"` — the whole site is static
+- **Next.js 16** (App Router) with `output: "export"` - the whole site is static
   HTML. There is no server and no API route at runtime, so anything privileged
   goes through a Supabase security-definer RPC.
-- **React 19**, **Tailwind CSS 3**, **lucide-react** for icons (no emoji — see
+- **React 19**, **Tailwind CSS 3**, **lucide-react** for icons (no emoji - see
   `lib/icons.jsx`).
 - **Supabase** for auth (Google and Discord OAuth), Postgres, Storage and
   realtime chat. Row-level security is the access boundary, not the UI.
@@ -40,7 +40,7 @@ NEXT_PUBLIC_BASE_PATH=
 
 `NEXT_PUBLIC_BASE_PATH` is for serving under a subpath (e.g. `/BuildEx` on
 GitHub Pages). Leave it empty for local work. Never hardcode a leading path in a
-href — wrap it with `withBase()` from `app/home/utils.js`.
+href - wrap it with `withBase()` from `app/home/utils.js`.
 
 `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` (optional) turns on Cloudflare Web Analytics.
 It is set only as a repository secret for the deploy build; leave it out of
@@ -55,16 +55,16 @@ Protection) only after a build with the key is live, or email sign-in breaks.
 Other scripts:
 
 ```bash
-npm run build   # static export into out/
-npm test        # node --test over tests/*.test.mjs
+npm run build
+npm test
 ```
 
 ## Database
 
 SQL lives in `supabase/migrations/`, numbered and idempotent. Paste each file
 into the Supabase SQL editor in order. `supabase/migrations/README.md` is a
-historical ledger — migrations 0008–0094 build features that later migrations
-(0095–0097) decommission, so read them as history, not as a description of the
+historical ledger - migrations 0008-0094 build features that later migrations
+(0095-0097) decommission, so read them as history, not as a description of the
 current schema.
 
 Migrations 0095 onward are the ones that matter now:
@@ -74,7 +74,7 @@ Migrations 0095 onward are the ones that matter now:
 | 0095 | Removes the payment, order, payout and dispute layer |
 | 0096 | Removes reviews and ranks |
 | 0097 | Removes studios and role-based registration |
-| 0098–0099 | Builder contact / social links (`builder_profiles.contact_links`) |
+| 0098-0099 | Builder contact / social links (`builder_profiles.contact_links`) |
 | 0100 | Chat abuse controls: rate limits and `conversation_reports` |
 | 0101 | Moderation: `builder_profiles.is_hidden` enforced in RLS |
 
@@ -94,7 +94,7 @@ Sign-in needs your Supabase project's **Redirect URLs** to include
 | `/account` | Your profile; where you opt in to becoming a builder |
 | `/onboarding/builder/{identity,styles,portfolio}` | The three-step builder setup |
 | `/login`, `/auth/callback` | OAuth sign-in |
-| `/admin` | Moderator console — gated by `profiles.is_admin`, enforced in the RPCs |
+| `/admin` | Moderator console - gated by `profiles.is_admin`, enforced in the RPCs |
 | `/legal`, `/legal/<slug>` | Terms, privacy, community & copyright, legal notice |
 
 Static export means `/builders/profile/[username]` cannot serve arbitrary
@@ -120,7 +120,7 @@ lib/
 Two rules worth knowing before you change anything:
 
 1. **"Is this person a builder?" is the existence of a `builder_profiles` row.**
-   Never `profiles.role` — that column is legacy and existing accounts still
+   Never `profiles.role` - that column is legacy and existing accounts still
    carry stale values in it.
 2. **Decommission, never delete, in the database.** Removed features leave their
    tables and records behind; migrations revoke grants and drop triggers instead

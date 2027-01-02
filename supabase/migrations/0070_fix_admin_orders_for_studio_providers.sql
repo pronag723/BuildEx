@@ -1,6 +1,3 @@
--- Include studio orders in the moderator order queue. Studio orders intentionally
--- leave orders.builder_id null, so this must use left joins and the assigned
--- builder / studio moderator identity where available.
 
 create or replace function public.admin_list_orders(
   p_filter text default 'all',

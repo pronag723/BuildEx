@@ -3,10 +3,6 @@
 import { GlassAnchor } from "../../lib/ui/GlassAction";
 
 
-// One legal document, in the interface language. The Russian text is a
-// convenience translation (documents.ru.js) and says so at the top; the
-// English document remains the version that applies. Section anchors are
-// always built from the English headings so a shared #link works in both.
 
 import Link from "next/link";
 import { legalDocuments } from "./documents";

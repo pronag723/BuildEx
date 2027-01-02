@@ -1,10 +1,3 @@
--- Preserve legacy studio payout rows while making studio settings updates
--- return useful validation errors instead of a check-constraint failure.
---
--- Migration 0050 added its constraint NOT VALID, which preserved malformed
--- destinations but caused every later update to those rows (even a name-only
--- edit) to fail. A trigger can distinguish a payout change from an unrelated
--- row update, so legacy values remain available for manual review.
 
 alter table public.studios
   drop constraint if exists studios_payout_details_format_check;

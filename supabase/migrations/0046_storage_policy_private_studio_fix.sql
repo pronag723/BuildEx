@@ -1,8 +1,3 @@
--- Storage evaluates all applicable SELECT policies when it returns an uploaded
--- object. The delivery/preview policies previously queried the private
--- studios.moderator_id column directly. That leaked a permission error into
--- unrelated uploads (including a studio logo). Keep the column private and
--- perform the moderator check through a narrow SECURITY DEFINER helper.
 
 create or replace function public.is_studio_order_moderator(p_order uuid)
 returns boolean

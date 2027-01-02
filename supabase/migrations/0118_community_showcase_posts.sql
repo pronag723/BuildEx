@@ -1,40 +1,5 @@
--- =============================================================================
--- BuildEx — Community redesign, stage 2: the Showcase holds community posts
---
--- Until now the Showcase listed every work from every builder profile
--- (0116's list_showcase). From here it holds only what people chose to
--- publish to the community. list_showcase and list_saved_works stay in place
--- (decommissioned, not dropped); the UI simply stops calling the first.
---
--- A Showcase post is a forum topic of kind 'showcase' (0117's forum_topics),
--- so replies, "helpful" (= like), saves, reports, hiding and pinning all work
--- as they do for topics:
---
---   1. forum_topics.kind gains 'showcase'; new columns images (1–10 paths in
---      the new public bucket community-media, path <uid>/<uuid>.<ext>) and
---      styles (values from the site's STYLES list). The title of a post is
---      the first 120 characters of its caption, so the title-length check is
---      relaxed for this kind only.
---   2. Bucket community-media: public read, a user writes only under their
---      own folder, and only paths shaped <uid>/<uuid>.<ext>.
---   3. RPCs: create_showcase_post / edit_showcase_post / list_showcase_posts;
---      get_forum_topic now returns images and styles; list_forum_topics
---      leaves posts out unless asked for them; create_forum_topic's daily
---      cap no longer counts posts (posts have their own: 5 a day).
---   4. community_rail(): one call for the right column — pinned topics in a
---      channel, the most helpful posts and topics of the last 7 days, and
---      the most active members of the last 7 days. Public fields only;
---      hidden content and hidden builders are left out.
---   5. admin_list_community_reports gains target_kind so the console can tell
---      a Showcase post from a topic.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated, then
--- grants back exactly what the app calls. Nothing here deletes user data.
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 0. TUNING ──────────────────────────────────────────────────────────────
 
 create or replace function public.forum_showcase_per_day()
 returns int language sql immutable set search_path = public as $$ select 5; $$;
@@ -44,14 +9,12 @@ create or replace function public.showcase_max_images()
 returns int language sql immutable set search_path = public as $$ select 10; $$;
 revoke all on function public.showcase_max_images() from public, anon, authenticated;
 
--- The style keys of app/builders/data/offers.js (STYLES).
 create or replace function public.showcase_styles()
 returns text[] language sql immutable set search_path = public as $$
   select array['medieval', 'fantasy', 'sci-fi', 'cyberpunk', 'modern', 'realistic', 'organic', 'terrain', 'pvp', 'other'];
 $$;
 revoke all on function public.showcase_styles() from public, anon, authenticated;
 
--- A moderator-hidden builder: their public content goes with the profile.
 create or replace function public._author_hidden(p_user uuid)
 returns boolean language sql stable set search_path = public as $$
   select exists (select 1 from public.builder_profiles bp where bp.id = p_user and bp.is_hidden);
@@ -59,7 +22,6 @@ $$;
 revoke all on function public._author_hidden(uuid) from public, anon, authenticated;
 
 
--- ─── 1. TABLE ───────────────────────────────────────────────────────────────
 
 alter table public.forum_topics add column if not exists images jsonb not null default '[]'::jsonb;
 alter table public.forum_topics add column if not exists styles text[] not null default '{}'::text[];
@@ -93,7 +55,6 @@ create index if not exists forum_topics_showcase_top_idx
   on public.forum_topics (helpful_count desc, created_at desc) where kind = 'showcase' and hidden_at is null;
 
 
--- ─── 2. BUCKET ──────────────────────────────────────────────────────────────
 
 insert into storage.buckets (id, name, public)
 values ('community-media', 'community-media', true)
@@ -104,8 +65,6 @@ create policy "Community media is publicly readable"
   on storage.objects for select
   using (bucket_id = 'community-media');
 
--- Only <uid>/<uuid>.<ext> under the uploader's own folder (chat-media allows
--- any file name; here the post RPC checks the same shape, so both agree).
 drop policy if exists "Users write own community media" on storage.objects;
 create policy "Users write own community media"
   on storage.objects for insert
@@ -124,9 +83,7 @@ create policy "Users delete own community media"
   );
 
 
--- ─── 3. POSTS ───────────────────────────────────────────────────────────────
 
--- The shape a stored image path must have: this user's folder, a uuid name.
 create or replace function public._showcase_path_ok(p_user uuid, p_path text)
 returns boolean language sql immutable set search_path = public as $$
   select p_path ~ ('^' || p_user::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(webp|jpg|jpeg|png)$');
@@ -206,8 +163,6 @@ $$;
 revoke all on function public.edit_showcase_post(uuid, text, text[]) from public, anon, authenticated;
 grant execute on function public.edit_showcase_post(uuid, text, text[]) to authenticated;
 
--- p_sort: 'new' | 'popular'. p_style: a style key or null. p_scope: 'all' |
--- 'saved' (posts I saved) | 'mine' (posts I published).
 create or replace function public.list_showcase_posts(
   p_sort text default 'new',
   p_style text default null,
@@ -271,10 +226,7 @@ revoke all on function public.list_showcase_posts(text, text, text, int, int) fr
 grant execute on function public.list_showcase_posts(text, text, text, int, int) to anon, authenticated;
 
 
--- ─── 4. TOPICS: leave posts out, return images, link replies to the post ───
 
--- 0117's list, unchanged except that posts only appear when asked for by
--- kind (so "all discussions", "my topics" and "saved topics" stay topics).
 create or replace function public.list_forum_topics(
   p_kind text default null,
   p_sort text default 'active',
@@ -333,7 +285,6 @@ $$;
 revoke all on function public.list_forum_topics(text, text, text, int, int) from public, anon, authenticated;
 grant execute on function public.list_forum_topics(text, text, text, int, int) to anon, authenticated;
 
--- 0117's create_forum_topic: the daily cap counts topics, not posts.
 create or replace function public.create_forum_topic(p_kind text, p_title text, p_body text)
 returns uuid
 language plpgsql
@@ -369,7 +320,6 @@ $$;
 revoke all on function public.create_forum_topic(text, text, text) from public, anon, authenticated;
 grant execute on function public.create_forum_topic(text, text, text) to authenticated;
 
--- 0117's edit_forum_topic is for topics; a post is edited with edit_showcase_post.
 create or replace function public.edit_forum_topic(p_topic uuid, p_title text, p_body text)
 returns void
 language plpgsql
@@ -396,8 +346,6 @@ $$;
 revoke all on function public.edit_forum_topic(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.edit_forum_topic(uuid, text, text) to authenticated;
 
--- 0117's get_forum_topic, now carrying images and styles, and hiding a
--- hidden builder's post along with their profile.
 create or replace function public.get_forum_topic(p_topic uuid)
 returns jsonb
 language plpgsql
@@ -457,7 +405,6 @@ $$;
 revoke all on function public.get_forum_topic(uuid) from public, anon, authenticated;
 grant execute on function public.get_forum_topic(uuid) to anon, authenticated;
 
--- The channel a topic lives in, for links in notifications.
 create or replace function public._forum_channel(p_kind text)
 returns text language sql immutable set search_path = public as $$
   select case p_kind when 'question' then 'questions' when 'guide' then 'guides'
@@ -465,8 +412,6 @@ returns text language sql immutable set search_path = public as $$
 $$;
 revoke all on function public._forum_channel(text) from public, anon, authenticated;
 
--- 0117's reply_to_forum_topic: the bell now links to the topic's own channel
--- (a post opens in the Showcase).
 create or replace function public.reply_to_forum_topic(p_topic uuid, p_body text, p_quote uuid default null)
 returns uuid
 language plpgsql
@@ -520,10 +465,7 @@ revoke all on function public.reply_to_forum_topic(uuid, text, uuid) from public
 grant execute on function public.reply_to_forum_topic(uuid, text, uuid) to authenticated;
 
 
--- ─── 5. THE RIGHT COLUMN ────────────────────────────────────────────────────
 
--- p_kind: the channel's kind (null = all discussions). Returns
--- { pinned: [...], popular: [...], active: [...] } with public fields only.
 create or replace function public.community_rail(p_kind text default null)
 returns jsonb
 language plpgsql
@@ -590,10 +532,7 @@ revoke all on function public.community_rail(text) from public, anon, authentica
 grant execute on function public.community_rail(text) to anon, authenticated;
 
 
--- ─── 6. MODERATION ──────────────────────────────────────────────────────────
 
--- 0117's queue, now saying what kind of topic was reported. The return type
--- gains target_kind, so the old function is dropped first.
 drop function if exists public.admin_list_community_reports(text);
 create function public.admin_list_community_reports(p_status text default 'open')
 returns table (
@@ -653,7 +592,6 @@ $$;
 revoke all on function public.admin_list_community_reports(text) from public, anon, authenticated;
 grant execute on function public.admin_list_community_reports(text) to authenticated;
 
--- Moderators see every post, hidden ones included, newest first.
 create or replace function public.admin_list_showcase_posts(p_limit int default 100)
 returns table (
   id uuid,

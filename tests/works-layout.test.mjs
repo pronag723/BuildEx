@@ -24,7 +24,7 @@ test("sizeFor maps spans to keys", () => {
 });
 
 test("a resize snaps once the outline passes halfway between spans", () => {
-  const m = spanMetrics(84, 6); // phone: span2 = 174, span4 = 354, halfway 264
+  const m = spanMetrics(84, 6);
   assert.deepEqual(m, { span2: 174, span4: 354 });
   assert.equal(snapSize(174, 174, m), "s");
   assert.equal(snapSize(264, 174, m), "s");

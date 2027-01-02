@@ -1,7 +1,3 @@
--- Storage upserts require SELECT in addition to INSERT/UPDATE. The app now
--- creates unique object paths with insert-only uploads, but builders should
--- still be able to read assets belonging to their own listings and older
--- clients must not fail solely because they request upsert semantics.
 
 drop policy if exists "ready build owners read assets" on storage.objects;
 

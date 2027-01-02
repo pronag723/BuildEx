@@ -1,6 +1,3 @@
--- The owner check used by Storage policies must itself run with a privileged
--- table read. Otherwise its query can still be filtered by public-table RLS
--- while Storage evaluates an insert, which rejects a builder's valid upload.
 
 create or replace function public.can_manage_ready_build(p_listing_id text)
 returns boolean

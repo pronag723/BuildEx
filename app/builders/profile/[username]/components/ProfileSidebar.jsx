@@ -27,9 +27,6 @@ function Row({ label, value, accent = false }) {
   );
 }
 
-// Desktop sticky column: how to reach the builder, the numbers worth knowing
-// before you do, and the start of their price list. Each block appears only
-// when it has something true to say.
 export default function ProfileSidebar({ builder, stats, tiers, isOwner, onContact, onShowPrices }) {
   const t = useT();
   const presence = presenceLabel(builder.online, builder.last_seen_at, t);

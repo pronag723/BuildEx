@@ -1,9 +1,5 @@
 "use client";
 
-// One row of a channel feed: avatar, who and when, a title, up to two lines of
-// text, tag chips, an optional image on the right and one line of numbers at
-// the bottom. The whole row is the button; there are no buttons inside it.
-// Rows sit in a `.feed` list divided by hairlines (see FeedList).
 
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../lib/icons";
@@ -30,19 +26,6 @@ export function FeedSkeleton({ rows = 4 }) {
   );
 }
 
-/**
- * @param {object} p
- * @param {{ name: string, avatar: string|null }} p.author
- * @param {string} p.time  already formatted ("3 h ago")
- * @param {string} p.title
- * @param {string} [p.text]  excerpt, clamped to two lines
- * @param {import("react").ReactNode} [p.chips]
- * @param {string} [p.image]  preview on the right
- * @param {Array<{ icon: string, value: string|number, label?: string }>} [p.metrics]
- * @param {import("react").ReactNode} [p.status]  a short line before the title (status, "Solved")
- * @param {boolean} [p.pinned]
- * @param {boolean} [p.muted]  closed or hidden items
- */
 export default function FeedRow({ author, time, title, text, chips, image, metrics = [], status, pinned, muted, onClick }) {
   const t = useT();
   return (

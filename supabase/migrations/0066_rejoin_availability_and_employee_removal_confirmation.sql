@@ -1,6 +1,3 @@
--- Removal writes a safe busy fallback. A later invitation creates a new
--- employment relationship, so it must not inherit that fallback as a manual
--- availability preference.
 
 create or replace function public.respond_to_studio_builder_invitation(
   p_invitation uuid,
@@ -43,8 +40,6 @@ $$;
 revoke all on function public.respond_to_studio_builder_invitation(uuid, text) from public;
 grant execute on function public.respond_to_studio_builder_invitation(uuid, text) to authenticated;
 
--- Require the same deliberate confirmation in the RPC, so a direct client
--- call cannot bypass the dashboard's confirmation dialog.
 drop function if exists public.remove_studio_employee(uuid);
 
 create or replace function public.remove_studio_employee(p_builder uuid, p_confirmation text)
@@ -82,8 +77,6 @@ $$;
 revoke all on function public.remove_studio_employee(uuid, text) from public;
 grant execute on function public.remove_studio_employee(uuid, text) to authenticated;
 
--- Repair employees who were re-added before this migration. Limit the repair
--- to the exact historical pattern and never override an active order.
 update public.studio_memberships current_membership
    set availability_status = 'available', busy_source = null
  where current_membership.status = 'active'

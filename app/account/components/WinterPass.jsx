@@ -86,7 +86,7 @@ export default function WinterPass({ data, ru, busy, run, children, preview = fa
     <section className="winter-pass">
       <header className="pass-heading shop-glass flex flex-wrap items-start justify-between gap-4 rounded-3xl p-6">
         <Title className="winter-title">BuildEx Battle Pass</Title>
-        <div className="ml-auto flex items-center gap-2 text-sm"><Coins size={18}/><strong className="text-lg tabular-nums">{data.balance ?? "—"}</strong> BuildEx Coins</div>
+        <div className="ml-auto flex items-center gap-2 text-sm"><Coins size={18}/><strong className="text-lg tabular-nums">{data.balance ?? "-"}</strong> BuildEx Coins</div>
       </header>
       <div className="winter-carousel">
 

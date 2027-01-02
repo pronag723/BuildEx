@@ -1,38 +1,5 @@
--- =============================================================================
--- BuildEx — Builder reviews, review reports, work takedown (redesign, stage 3)
---
--- Why this exists
--- ---------------
--- Reviews died with the money layer (0096): they were gated on a completed
--- order, and there are no orders any more. The redesigned profile brings them
--- back on the one signal a directory can actually verify — that two people
--- really talked. A review can be left only by someone with a real chat with
--- the builder: both sides have written at least review_min_messages_each_side()
--- messages, and the thread is at least review_min_thread_age_hours() old.
--- One review per person per builder, editable; reviews_per_day() new ones a
--- day. A builder cannot delete a review about them — they report it, and a
--- moderator decides.
---
---   1. Tunable limits (functions, same pattern as 0100).
---   2. public.builder_reviews — written only through the RPCs below. The old
---      public.reviews table stays as it is (decommission, never delete); its
---      order_id NOT NULL makes it unusable for reviews without orders.
---   3. can_review_builder / upsert_builder_review / delete_my_review.
---   4. public.review_reports + report_review — the queue a moderator works.
---   5. Admin RPCs: list reports, list latest reviews, hide/unhide a review,
---      resolve a report, take a single work down (works.removed_at from 0106).
---   6. get_builder_public_stats gains reviews_count and rating_avg.
---
--- builder_reviews has TWO foreign keys to profiles (builder_id, reviewer_id),
--- so every embed names its constraint — the 0101 PGRST201 lesson.
--- Every function names anon/authenticated in its revoke: Supabase grants new
--- functions to both roles directly, so revoking from PUBLIC is not enough.
---
--- Nothing here deletes user data. Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 1. TUNING ──────────────────────────────────────────────────────────────
 create or replace function public.review_min_messages_each_side()
 returns int language sql immutable set search_path = public as $$ select 3; $$;
 
@@ -46,18 +13,15 @@ create or replace function public.review_reports_per_day()
 returns int language sql immutable set search_path = public as $$ select 20; $$;
 
 
--- ─── 2. builder_reviews ─────────────────────────────────────────────────────
 create table if not exists public.builder_reviews (
   id uuid primary key default gen_random_uuid(),
   builder_id uuid not null references public.profiles(id) on delete cascade,
   reviewer_id uuid not null references public.profiles(id) on delete cascade,
-  -- Optional "what I ordered" — one of the builder's own price tiers.
   price_tier_id uuid references public.builder_price_tiers(id) on delete set null,
   rating smallint not null,
   body text not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  -- A moderator's takedown. Editing a review never clears it.
   hidden_at timestamptz,
   hidden_reason text,
   constraint builder_reviews_rating check (rating between 1 and 5),
@@ -73,18 +37,12 @@ create index if not exists builder_reviews_reviewer_idx
 
 alter table public.builder_reviews enable row level security;
 
--- Readable by everyone, minus the moderator's note: hidden_reason is for
--- moderators, and admins read it through the admin RPCs below. No write
--- privileges at all — every write is an RPC.
 revoke all on public.builder_reviews from anon, authenticated;
 grant select (
   id, builder_id, reviewer_id, price_tier_id, rating, body,
   created_at, updated_at, hidden_at
 ) on public.builder_reviews to anon, authenticated;
 
--- Visitors see reviews that are not taken down, about builders who are not
--- hidden. The author always sees their own review (so the form can say it was
--- hidden instead of silently offering to write a new one), and admins see all.
 drop policy if exists "reviews are viewable" on public.builder_reviews;
 create policy "reviews are viewable"
   on public.builder_reviews for select
@@ -97,13 +55,6 @@ create policy "reviews are viewable"
   );
 
 
--- ─── 3. Who may review, and the write RPCs ──────────────────────────────────
--- 'ok' | 'not_signed_in' | 'self' | 'not_builder' | 'no_conversation' | 'too_soon'.
--- "A real chat" = one thread between the two in which BOTH have sent at least
--- review_min_messages_each_side() real messages (text or image — not the old
--- order-event rows), and whose first message is older than
--- review_min_thread_age_hours(). messages.created_at is server time since 0107,
--- so neither number can be backdated.
 create or replace function public._review_eligibility(p_reviewer uuid, p_builder uuid)
 returns text
 language plpgsql
@@ -156,7 +107,6 @@ $$;
 
 revoke all on function public._review_eligibility(uuid, uuid) from public, anon, authenticated;
 
--- What the review form needs: may I review, and my existing review if any.
 create or replace function public.can_review_builder(p_builder uuid)
 returns jsonb
 language plpgsql
@@ -190,7 +140,6 @@ $$;
 revoke all on function public.can_review_builder(uuid) from public, anon;
 grant execute on function public.can_review_builder(uuid) to authenticated;
 
--- Writes or rewrites the caller's review of a builder. Returns its id.
 create or replace function public.upsert_builder_review(
   p_builder uuid,
   p_rating int,
@@ -284,9 +233,6 @@ revoke all on function public.delete_my_review(uuid) from public, anon;
 grant execute on function public.delete_my_review(uuid) to authenticated;
 
 
--- ─── 4. review_reports ──────────────────────────────────────────────────────
--- Same shape and rules as conversation_reports (0100/0101): one OPEN report
--- per (review, reporter), a daily cap, writes only through RPCs.
 create table if not exists public.review_reports (
   id uuid primary key default gen_random_uuid(),
   review_id uuid not null references public.builder_reviews(id) on delete cascade,
@@ -323,8 +269,6 @@ create policy "admins read all review reports"
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
   );
 
--- Anyone signed in can report a review they can see — the reviewed builder
--- first of all, since this is their only recourse. Not your own review.
 create or replace function public.report_review(p_review uuid, p_reason text)
 returns uuid
 language plpgsql
@@ -384,9 +328,6 @@ revoke all on function public.report_review(uuid, text) from public, anon;
 grant execute on function public.report_review(uuid, text) to authenticated;
 
 
--- ─── 5. Moderator RPCs ──────────────────────────────────────────────────────
--- All gated by _require_admin() (0026). "author" is who wrote the review,
--- "builder" who it is about, "moderator" who closed the report.
 
 create or replace function public.admin_list_review_reports(p_status text default null)
 returns table (
@@ -447,8 +388,6 @@ $$;
 revoke all on function public.admin_list_review_reports(text) from public, anon;
 grant execute on function public.admin_list_review_reports(text) to authenticated;
 
--- The newest reviews, hidden ones included, so a moderator can act without
--- waiting for a report.
 create or replace function public.admin_list_reviews(p_search text default null)
 returns table (
   review_id uuid,
@@ -566,12 +505,6 @@ $$;
 revoke all on function public.admin_resolve_review_report(uuid, text, text) from public, anon;
 grant execute on function public.admin_resolve_review_report(uuid, text, text) to authenticated;
 
--- One bad work in an otherwise genuine portfolio. Reversible and lossless: the
--- work, its photos and its counters stay; works and portfolio_images RLS (0106)
--- hide it from everyone but its builder and admins. The files stay in Storage
--- — a definer function can no longer delete storage objects on current
--- Supabase projects, which is also why 0101's admin_remove_portfolio_image is
--- not used for works.
 create or replace function public.admin_set_work_removed(
   p_work uuid,
   p_removed boolean,
@@ -604,8 +537,6 @@ revoke all on function public.admin_set_work_removed(uuid, boolean, text) from p
 grant execute on function public.admin_set_work_removed(uuid, boolean, text) to authenticated;
 
 
--- ─── 6. get_builder_public_stats + reviews ──────────────────────────────────
--- Same function as 0107, plus the review summary. Only visible reviews count.
 create or replace function public.get_builder_public_stats(p_builder uuid)
 returns jsonb
 language plpgsql
@@ -665,16 +596,3 @@ grant execute on function public.get_builder_public_stats(uuid) to anon, authent
 
 
 notify pgrst, 'reload schema';
-
-
--- ─── Checks (run by hand after applying) ────────────────────────────────────
--- Eligibility for a pair with no chat is 'no_conversation':
---   select public._review_eligibility('<user uuid>', '<builder uuid>');
---
--- Reviews are not client-writable, and the moderator note is not readable
--- (both expect "permission denied"):
---   set role authenticated;
---   insert into public.builder_reviews (builder_id, reviewer_id, rating, body)
---     values (gen_random_uuid(), gen_random_uuid(), 5, 'xxxxxxxxxxxxxxxxxxxxxxxx');
---   select hidden_reason from public.builder_reviews;
---   reset role;

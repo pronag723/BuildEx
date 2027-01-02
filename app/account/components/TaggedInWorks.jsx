@@ -10,8 +10,6 @@ import { serverMessage } from "../../../lib/i18n/serverText.mjs";
 import { fetchTaggedWorks, removeMeFromWork } from "../../../lib/works/edit";
 import { Icon } from "../../../lib/icons";
 
-// Works other builders credited you on. Credits need no acceptance, so this is
-// where you take your name off one. Renders nothing when there are none.
 export default function TaggedInWorks({ userId }) {
   const t = useT();
   const [works, setWorks] = useState([]);

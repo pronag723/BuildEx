@@ -3,34 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { haptic } from "../../../../../lib/haptics";
 
-// How far the content follows the finger (it slows towards this), and how far
-// it has to travel before letting go switches works.
 export const PULL_MAX = 150;
 export const PULL_GO = 72;
-// The outgoing work's exit, before the next one is swapped in.
 export const LEAVE_MS = 200;
 
-/**
- * Telegram-style switching on the phone work screen: at the very bottom of a
- * work, keep pulling up and the next work is offered; at the very top, pull
- * down for the previous one. Let go past PULL_GO and it switches, short of it
- * and the content springs back. Ordinary scrolling and the sideways photo
- * carousel are left alone: the gesture only starts at an edge, moving away
- * from it, on a vertical drag.
- *
- * The pull itself never goes through React: every finger move calls
- * `onPull(px, dir)` (signed px, negative = up, towards "next") and the caller
- * writes styles directly, so dragging re-renders nothing. React state changes
- * only when something visible switches:
- *   phase — "idle" | "drag" | "settle" (springing back) | "leave" (the work
- *           exits) | "enter" (the new work arrives; call done() when its
- *           entry animation ends);
- *   dir   — "next" | "prev" for the current gesture;
- *   armed — letting go now would switch.
- *
- * Listeners are attached by hand because React's touch listeners are passive
- * and the pull has to stop the native overscroll with preventDefault.
- */
 export function usePullToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
   const [state, setState] = useState({ phase: "idle", dir: null, armed: false });
   const live = useRef(state);
@@ -81,8 +57,6 @@ export function usePullToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
       const step = p.clientY - track.lastY;
       track.lastY = p.clientY;
 
-      // Not pulling yet: scroll as usual until an edge is reached while still
-      // moving away from it, then take over from that point.
       if (track.origin == null) {
         const { canNext, canPrev } = opts.current;
         if (step < 0 && canNext && atBottom()) track.dir = "next";
@@ -93,7 +67,6 @@ export function usePullToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
 
       const raw = p.clientY - track.origin;
       const signed = track.dir === "next" ? Math.min(0, raw) : Math.max(0, raw);
-      // Back past where the pull began: hand the finger back to scrolling.
       if (signed === 0 && raw !== 0) {
         track.origin = null;
         setPull(0, track.dir);
@@ -114,8 +87,6 @@ export function usePullToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
       track = null;
       if (!ended || ended.origin == null) return;
       if (Math.abs(pull) >= PULL_GO) {
-        // touchend counts as a user gesture on iOS, so this one is felt on
-        // iPhones too (the threshold tick above is Android-only there).
         haptic("confirm");
         update({ phase: "leave", dir: ended.dir, armed: true });
         timer.current = window.setTimeout(() => {

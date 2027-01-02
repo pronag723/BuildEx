@@ -1,14 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Public builder profile — query-param route (/builders/profile?u=<handle>).
-//
-// The sibling `[username]` route can only ever serve the handful of usernames
-// listed in its generateStaticParams (a hard requirement of `output: "export"`),
-// so it can't show real, DB-created builders. This single static page reads the
-// handle from the URL on the client and fetches the builder from Supabase,
-// which works for any user without a rebuild.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -25,8 +16,6 @@ export default function ProfileByQueryPage() {
   );
 }
 
-// Follows ?u= as it changes: a link from one profile to another (a work's
-// co-author) is a client navigation to this same page, which stays mounted.
 function ProfileByQuery() {
   const handle = useSearchParams().get("u");
   const [state, setState] = useState({ handle: undefined, builder: null });
@@ -52,7 +41,5 @@ function ProfileByQuery() {
 
   if (!state.builder) return <BuilderNotFound />;
 
-  // Keyed so the next builder starts fresh: no open work, works or likes
-  // carried over from the previous profile.
   return <BuilderProfilePage key={state.builder.id} builder={state.builder} />;
 }

@@ -28,7 +28,6 @@ begin
  if me is null then raise exception 'Login required'; end if;
  perform pg_advisory_xact_lock(hashtext('bp:'||me::text));
  select coalesce(sum(amount),0) into wallet from public.bp_events where person=me;
- -- Rebuild all elapsed cycles so returning users also earn offline progress.
  with activity(code,at_time) as (
    select 'publish',w.created_at from public.works w
     where w.builder_id=me and w.removed_at is null and w.created_at between start_day and now()
@@ -90,7 +89,6 @@ declare
  rewards jsonb:='[]';
  handled boolean:=false;
 begin
- -- bp_shop takes the per-user transaction lock before reading progress.
  shop:=public.bp_shop(case when left(p_action,7)='winter_' then null else p_action end);
  season_start:=(shop->>'season')::date;
  steps:=(shop->>'steps')::int;

@@ -3,13 +3,6 @@
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// The testimonials that used to live here were invented, and a page being
-// rewritten to stop making claims we cannot back is no place for invented
-// endorsements. What replaced them is the plainest thing we can put on the
-// page: the two lists below, which say exactly what this site does and does
-// not do. They match app/legal/documents.js word for word in substance. The
-// lists themselves are `about.why.does` / `about.why.doesNot` in the
-// dictionaries (lib/i18n/messages/<lang>/about.mjs).
 
 const PARTNER_URL = "https://discord.gg/helpingworld";
 
@@ -49,9 +42,7 @@ export default function WhyBuildExSection() {
             <ClaimList title={t("about.why.doesNotTitle")} items={t("about.why.doesNot")} />
           </div>
         </div>
-        {/* A link swapped for an ad on the partner's server. It is marked as a
-            partner link and rel="sponsored" so it reads as an ad, not as us
-            vouching for anyone — that would contradict the list above. */}
+
         <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 lg:ml-[calc((100%-4rem)/3+4rem)]">
           <span className="text-sm font-semibold uppercase tracking-wide text-ink">{t("about.why.partnerLabel")}</span>
           <a

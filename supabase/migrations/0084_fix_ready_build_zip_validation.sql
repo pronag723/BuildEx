@@ -1,6 +1,3 @@
--- Avoid regex/backslash differences when migrations are copied through SQL
--- editors. A normalized suffix check accepts ordinary .zip filenames while
--- keeping the server-side file-type guard explicit.
 
 create or replace function public.attach_ready_build_version(
   p_listing uuid,

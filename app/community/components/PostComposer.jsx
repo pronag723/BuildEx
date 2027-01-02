@@ -3,11 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// "Create a post": pick or drop 1–10 photos (compressed in the browser and
-// put in community-media) and write a caption. A builder may also
-// copy the photos of one of their works into the post — a deliberate
-// publication, not an automatic feed. Posting goes through
-// create_showcase_post, which checks the count, the paths and the daily cap.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -27,13 +22,10 @@ import {
 } from "../../../lib/community/api";
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
-// An original a phone hands over can be 20 MB; anything past this is refused
-// before the browser even tries to decode it.
 const ORIGINAL_MAX_BYTES = 25 * 1024 * 1024;
 
 let nextKey = 1;
 
-// One photo in the composer: a local preview while it uploads, then its path.
 function makeItem(file) {
   return { key: nextKey++, file, preview: URL.createObjectURL(file), path: null, error: null, busy: true };
 }
@@ -47,7 +39,7 @@ export default function PostComposer({ open, onClose, onCreated }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [dragging, setDragging] = useState(false);
-  const [works, setWorks] = useState(null); // null = not loaded, [] = none
+  const [works, setWorks] = useState(null);
   const [worksOpen, setWorksOpen] = useState(false);
   const inputRef = useRef(null);
   const itemsRef = useRef(items);
@@ -120,8 +112,6 @@ export default function PostComposer({ open, onClose, onCreated }) {
     setWorks(rows || []);
   }
 
-  // Copy a work's photos: fetch each public image, then upload it like a
-  // picked file (so it is compressed and lands in the viewer's own folder).
   async function pickWork(work) {
     setWorksOpen(false);
     setError(null);
@@ -138,7 +128,6 @@ export default function PostComposer({ open, onClose, onCreated }) {
         const blob = await (await fetch(p.url)).blob();
         if (/^image\/(jpeg|png|webp)$/.test(blob.type)) files.push(new File([blob], "work", { type: blob.type }));
       } catch {
-        // skipped: the post can still be made from the photos that did load
       }
     }
     if (files.length === 0) setError(t("community.post.copyFailed"));
@@ -179,7 +168,7 @@ export default function PostComposer({ open, onClose, onCreated }) {
         </header>
 
         <div className="bx-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
-          {/* Photos */}
+
           <div>
             <p className="mb-1.5 flex text-sm font-medium">
               {t("community.post.photos")}
@@ -263,7 +252,7 @@ export default function PostComposer({ open, onClose, onCreated }) {
             <p className="mt-1.5 text-xs text-ink-3">{t("community.post.photosHint", { mb: Math.round(POST_IMAGE_MAX_BYTES / 1048576) })}</p>
           </div>
 
-          {/* Caption */}
+
           <label className="block">
             <span className="mb-1.5 flex text-sm font-medium">
               {t("community.post.caption")}

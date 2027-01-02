@@ -12,9 +12,6 @@ import { chatImageUrl } from "../../../lib/chat/api";
 import { fetchWork } from "../../../lib/works/api";
 import { budgetText, DECLINE_REASONS, formatRub, shortDate, sizeText } from "../../../lib/orders/brief.mjs";
 
-// ─── The brief itself ────────────────────────────────────────────────────────
-// Shared by the card in the thread and the live preview in the brief builder,
-// so the builder sees exactly what the client is about to send.
 
 function RefThumb({ item }) {
   const t = useT();
@@ -36,7 +33,6 @@ function RefThumb({ item }) {
     try {
       host = new URL(item.url).hostname.replace(/^www\./, "");
     } catch {
-      // keep the raw value
     }
     return (
       <a
@@ -157,7 +153,6 @@ export function BriefSummary({ brief, order = null }) {
   );
 }
 
-// ─── Review after a completed order ──────────────────────────────────────────
 
 const BODY_MIN = 20;
 const BODY_MAX = 1500;
@@ -248,9 +243,7 @@ function ReviewBlock({ order, peerName, review, onReview }) {
   );
 }
 
-// ─── The card in the thread ──────────────────────────────────────────────────
 
-// Labels: `orders.status.<status>`.
 function StatusTag({ status }) {
   const t = useT();
   const live = status === "in_progress";
@@ -265,16 +258,10 @@ function StatusTag({ status }) {
   );
 }
 
-/**
- * The brief card with the order's current state and the actions open to the
- * viewer. `role` is "client" or "builder". Handlers come from the page; each
- * resolves to { error } and the page shows the toast and refreshes orders.
- */
 export default function BriefCard({ order, message, role, peerName, review, actions }) {
   const t = useT();
   const brief = order?.brief;
   if (!order || !brief) {
-    // The card arrived before its order did (realtime outran the fetch).
     return (
       <div className="card my-2 max-w-md p-4">
         <div className="h-4 w-1/2 rounded skeleton" />
@@ -306,8 +293,6 @@ export default function BriefCard({ order, message, role, peerName, review, acti
       </div>
     );
   } else if (s === "pending" && isResponse) {
-    // A builder answered the client's public request: the next move is the
-    // builder's price, so the client can only talk or say no.
     footer = (
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-xs text-ink-3">{t("orders.hints.responded", { name: peerName })}</p>

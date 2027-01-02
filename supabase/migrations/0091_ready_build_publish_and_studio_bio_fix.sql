@@ -1,5 +1,3 @@
--- Fix production ready-build publishing and consistently expose studio About
--- text in public catalog/profile reads.
 
 grant select (about, bio) on public.studios to anon, authenticated;
 
@@ -42,8 +40,6 @@ begin
     raise exception 'Listing image not found';
   end if;
 
-  -- Move the current positions out of the destination range first so the
-  -- listing's unique (listing_id, position) index cannot conflict mid-update.
   select coalesce(max(position), 0) + cardinality(p_media_ids) + 1
     into v_offset
     from public.ready_build_media

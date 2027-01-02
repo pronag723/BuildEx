@@ -1,25 +1,4 @@
--- =============================================================================
--- BuildEx — Moderator console (admin moderation tooling)
---
--- The /admin area was a bare open-disputes queue. Moderators need to actually
--- investigate: see every rejected (disputed) order, read its chat, download the
--- delivered world file, and open the 3D preview — none of which the orders /
--- messages / storage RLS lets a non-party do. This migration adds the admin
--- read paths, all gated on profiles.is_admin (set in 0015):
---
---   • admin_list_orders(filter)  — orders + parties + delivery + dispute context
---   • admin_get_messages(order)  — an order's conversation, read-only
---   • storage SELECT policies     — admins may read deliverables + order_previews
---     so the client can mint signed URLs for the file + preview.
---
--- Every function self-checks is_admin (returns empty rather than erroring for
--- non-admins), mirroring list_open_disputes in 0015. Idempotent.
--- =============================================================================
 
--- ─── 1. Admin storage read access (deliverables + order_previews) ────────────
--- createSignedUrl is gated by a storage.objects SELECT policy, so granting
--- admins SELECT on these buckets is what lets the moderator download the world
--- file (regardless of escrow state) and load the 3D preview.
 drop policy if exists "deliverables: admins read all" on storage.objects;
 create policy "deliverables: admins read all"
   on storage.objects for select
@@ -40,13 +19,6 @@ create policy "order_previews: admins read all"
     )
   );
 
--- ─── 2. admin_list_orders RPC ───────────────────────────────────────────────
--- Filters:
---   'open_disputes' (default) → orders currently 'disputed' (open dispute)
---   'rejected'                → orders that have ANY dispute row (open/resolved)
---   'all'                     → every order
--- Returns the full moderation context for each row in one shot, including the
--- delivery storage paths the client signs for download/preview.
 create or replace function public.admin_list_orders(p_filter text default null)
 returns table (
   order_id uuid,
@@ -93,7 +65,7 @@ begin
   if not exists (
     select 1 from public.profiles p where p.id = auth.uid() and p.is_admin
   ) then
-    return;  -- not an admin → empty result, no error
+    return;
   end if;
 
   return query
@@ -116,7 +88,7 @@ begin
       case v_filter
         when 'all' then true
         when 'rejected' then dp.id is not null
-        else o.status = 'disputed'  -- 'open_disputes'
+        else o.status = 'disputed'
       end
     order by coalesce(dp.created_at, o.created_at) desc;
 end;
@@ -125,8 +97,6 @@ $$;
 revoke all on function public.admin_list_orders(text) from public;
 grant execute on function public.admin_list_orders(text) to authenticated;
 
--- ─── 3. admin_get_messages RPC ──────────────────────────────────────────────
--- An order's full conversation, read-only, with each sender's public identity.
 create or replace function public.admin_get_messages(p_order uuid)
 returns table (
   id uuid,
@@ -149,7 +119,7 @@ begin
   if not exists (
     select 1 from public.profiles p where p.id = auth.uid() and p.is_admin
   ) then
-    return;  -- not an admin → empty result
+    return;
   end if;
 
   select o.conversation_id into v_conv from public.orders o where o.id = p_order;

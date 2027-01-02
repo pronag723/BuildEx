@@ -1,16 +1,3 @@
-// Signed one-click unsubscribe tokens for message-notification emails.
-//
-// A token is `<user id>.<base64url HMAC-SHA256(UNSUBSCRIBE_SECRET, purpose + id)>`.
-// Holding one proves you received an email addressed to that account, which is
-// all an opt-out needs — so it works without signing in, from any device, and
-// never expires (an unsubscribe link in a year-old email must still work).
-//
-// The purpose prefix ties the signature to this one use: the same secret can
-// never be replayed to authorise something else. Rotating UNSUBSCRIBE_SECRET
-// invalidates every link already sent.
-//
-// Plain Web Crypto, so the same file runs in Deno (Edge Functions) and in Node
-// (tests/message-emails.test.mjs).
 
 const PURPOSE = "buildex:email-unsubscribe:v1:";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -22,8 +9,6 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// Return type left to inference: a freshly allocated Uint8Array is what Web
-// Crypto's BufferSource wants under both older and newer TypeScript libs.
 function fromBase64Url(value: string) {
   if (!/^[A-Za-z0-9_-]+$/.test(value)) return null;
   try {
@@ -59,7 +44,6 @@ export async function signUnsubscribeToken(userId: string, secret: string): Prom
   return `${id}.${toBase64Url(new Uint8Array(signature))}`;
 }
 
-/** The user id the token was issued for, or null if it is malformed or forged. */
 export async function verifyUnsubscribeToken(token: unknown, secret: string): Promise<string | null> {
   if (typeof token !== "string" || token.length > 200) return null;
   const parts = token.trim().split(".");
@@ -68,7 +52,6 @@ export async function verifyUnsubscribeToken(token: unknown, secret: string): Pr
   if (!UUID.test(id)) return null;
   const signature = fromBase64Url(parts[1]);
   if (!signature) return null;
-  // crypto.subtle.verify compares in constant time.
   const valid = await crypto.subtle.verify(
     "HMAC",
     await hmacKey(secret, "verify"),

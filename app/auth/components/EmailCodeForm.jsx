@@ -2,23 +2,6 @@
 
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
-// Passwordless email sign-in: the address gets a 6-digit code, the person types
-// it here. Sign-in and sign-up are the same step, and both answers look the
-// same, so the form never reveals whether an address has an account.
-//
-// Step "email": address + Turnstile (unseen unless Cloudflare wants a click) +
-//               Send code.
-// Step "code":  the code in six boxes, Resend code after a 60-second countdown
-//               (with a fresh Turnstile, since tokens are single-use), Use a
-//               different email.
-//
-// The six boxes are drawn over ONE transparent input rather than being six
-// inputs: autocomplete="one-time-code", pasting a whole code and mobile autofill
-// all fill a single field, and focus never has to hop between boxes.
-//
-// Errors show inside the form, next to the field they are about. AuthCard owns
-// the pending state shared with the OAuth buttons, and redirects once the
-// session lands — this form never redirects.
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
@@ -29,8 +12,6 @@ import { Icon } from "../../../lib/icons";
 import Turnstile, { TURNSTILE_SITE_KEY } from "./Turnstile";
 
 const CODE_LENGTH = 6;
-// Supabase refuses a second email to the same address within 60 seconds
-// (Authentication → Emails → SMTP settings → minimum interval).
 const RESEND_SECONDS = 60;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -43,7 +24,6 @@ function Spinner({ size = 18 }) {
   );
 }
 
-// A pasted email line ("Your code is 123 456") → its six digits.
 function codeFromText(text) {
   const run = /(?<!\d)\d{6}(?!\d)/.exec(text);
   return (run ? run[0] : text.replace(/\D/g, "")).slice(0, CODE_LENGTH);
@@ -60,13 +40,11 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
   const [sentTo, setSentTo] = useState("");
   const [code, setCode] = useState("");
   const [codeFocused, setCodeFocused] = useState(false);
-  // The last code was rejected: the boxes turn red until the next digit.
   const [codeRejected, setCodeRejected] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaFailed, setCaptchaFailed] = useState(false);
-  // Turnstile is invisible unless Cloudflare wants a click.
   const [captchaShown, setCaptchaShown] = useState(false);
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(0);
@@ -100,7 +78,6 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
     stageAccountAcceptance();
 
     const { error: sendError } = await sendEmailCode(address, { captchaToken: captchaToken || undefined });
-    // Tokens are single-use: get a fresh one whatever the answer was.
     turnstileRef.current?.reset();
     onPending(null);
 
@@ -142,7 +119,6 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
       setCode("");
       codeInputRef.current?.focus();
     }
-    // On success "verify" stays pending until AuthCard's redirect.
   }
 
   function handleCodeChange(event) {
@@ -164,7 +140,6 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
     verify(next);
   }
 
-  // The boxes only draw the value, so the caret always sits at its end.
   function keepCaretAtEnd(event) {
     const el = event.currentTarget;
     const end = el.value.length;
@@ -179,8 +154,6 @@ export default function EmailCodeForm({ disabled, pending, onPending }) {
     setStep("email");
   }
 
-  // While hidden, the widget's box is collapsed and pulled up by the column's
-  // gap (gap-3 in both steps), so the invisible check takes no room.
   const turnstile = needsCaptcha && (
     <>
       <div className={captchaShown ? undefined : "-mt-3 h-0 overflow-hidden"}>

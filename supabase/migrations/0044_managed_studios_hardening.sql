@@ -1,4 +1,3 @@
--- Managed studios: close the remaining legacy builder-only delivery/dispute paths.
 
 drop policy if exists "participants and admins read disputes" on public.disputes;
 create policy "participants and admins read disputes"
@@ -71,8 +70,6 @@ create trigger messages_tag_studio_sender
   before insert on public.messages
   for each row execute function public.tag_studio_message_sender();
 
--- The studio-aware response adds an OUT column. PostgreSQL cannot alter a
--- function's TABLE return type in place, so remove the previous RPC first.
 drop function if exists public.get_delivery_info(uuid);
 
 create function public.get_delivery_info(p_order uuid)
@@ -199,7 +196,7 @@ begin
   insert into public.messages (conversation_id, sender_id, body, msg_type, meta)
   values (
     v_order.conversation_id, me,
-    'Buyer opened a dispute — the BuildEx team will review the delivery.',
+    'Buyer opened a dispute - the BuildEx team will review the delivery.',
     'order_event', jsonb_build_object('event', 'disputed', 'order_id', p_order)
   );
   if v_order.studio_id is not null then
@@ -260,7 +257,7 @@ begin
     insert into public.messages (conversation_id, sender_id, body, msg_type, meta)
     values (
       v_order.conversation_id, me,
-      'Dispute resolved — payment released and the order completed.',
+      'Dispute resolved - payment released and the order completed.',
       'order_event', jsonb_build_object('event', 'dispute_released', 'order_id', p_order)
     );
     if v_order.studio_id is not null then
@@ -285,7 +282,7 @@ begin
     insert into public.messages (conversation_id, sender_id, body, msg_type, meta)
     values (
       v_order.conversation_id, me,
-      'Dispute resolved — the buyer was refunded and the order cancelled.',
+      'Dispute resolved - the buyer was refunded and the order cancelled.',
       'order_event', jsonb_build_object('event', 'dispute_refunded', 'order_id', p_order)
     );
     if v_order.studio_id is not null then
@@ -313,8 +310,6 @@ $$;
 revoke all on function public.resolve_dispute(uuid, text, text) from public;
 grant execute on function public.resolve_dispute(uuid, text, text) to authenticated;
 
--- This response removes the legacy size_label field, which changes the
--- function's TABLE return type and therefore requires a drop/recreate.
 drop function if exists public.list_open_disputes();
 
 create function public.list_open_disputes()
@@ -494,9 +489,6 @@ $$;
 revoke all on function public.admin_list_managed_studios() from public;
 grant execute on function public.admin_list_managed_studios() to authenticated;
 
--- Public catalog consumers receive storefront fields only. Commission,
--- ownership and payout destination fields are available solely through the
--- guarded moderator/admin RPCs above.
 revoke select on public.studios from anon, authenticated;
 grant select (
   id, name, slug, logo_url, bio, status, rates, accepting_orders,

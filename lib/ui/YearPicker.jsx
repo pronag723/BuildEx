@@ -8,19 +8,12 @@ import { useDismiss } from "./useDismiss";
 
 const YEARS_SHOWN = 16;
 
-/** "7 years" / "under a year", for the trigger and the popover's hint. */
 export function yearsText(year, t) {
   const years = experienceYears(year);
   if (years == null) return null;
   return years === 0 ? t("account.editor.year.lessThanYear") : t("account.editor.year.years", { count: years });
 }
 
-// "Building since <year>": a trigger that opens a grid of the last 16 years
-// (this one first), not a native <select>. Picking a year, a press outside and
-// Escape all close it; "Don't specify" clears the value (null).
-//
-//   variant="inline" — the profile's meta row: "Building since 2019 · 7 years ▾"
-//   variant="field"  — an input-shaped button for forms (onboarding)
 export default function YearPicker({ value, onChange, variant = "inline", id, disabled = false, className = "" }) {
   const t = useT();
   const [open, setOpen] = useState(false);

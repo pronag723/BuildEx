@@ -1,35 +1,8 @@
--- =============================================================================
--- BuildEx — Chat ↔ Order integration (Stage 5)
---
--- Lifecycle events on public.orders now post a system message into the 1:1
--- conversation between buyer and builder, so both parties can coordinate in
--- one place. The PAID event in particular carries the full order summary +
--- brief — that's the "brief copied into the chat" behaviour the buyer
--- described.
---
--- Approach:
---   1. Add a discriminated type column (msg_type) + structured meta (jsonb)
---      to public.messages so the UI can render system events distinctly
---      without touching plain text messages.
---   2. Add two SECURITY DEFINER helpers:
---        _ensure_order_conversation(order)  → idempotent get-or-create of the
---          canonical conversation, also stamps orders.conversation_id.
---        _post_order_event(order, conv, event, body, meta) → inserts the
---          system message with msg_type='order_event'. Runs as definer so
---          RLS doesn't fight us (the chat INSERT policy is sender-checked).
---   3. Rewrite the five lifecycle RPCs (mark_order_paid, builder_start_work,
---      builder_deliver, buyer_confirm_complete, cancel_order) so each
---      transition fans out an order_event message after the status update.
---
--- Idempotent — safe to re-run.
--- =============================================================================
 
--- ─── 1. messages.msg_type + meta ────────────────────────────────────────────
 alter table public.messages
   add column if not exists msg_type text not null default 'text',
   add column if not exists meta jsonb;
 
--- Constraint is added separately so re-runs don't fail with "already exists".
 do $$
 begin
   if not exists (
@@ -41,10 +14,6 @@ begin
   end if;
 end$$;
 
--- ─── 2. Helper: get-or-create conversation for an order ─────────────────────
--- Pulls buyer/builder from the order row, find-or-creates the canonical
--- (user_a < user_b) conversation, and stamps it on the order so the UI can
--- "Open chat" straight from /orders/?id=.
 create or replace function public._ensure_order_conversation(p_order_id uuid)
 returns uuid
 language plpgsql
@@ -92,11 +61,6 @@ $$;
 
 revoke all on function public._ensure_order_conversation(uuid) from public;
 
--- ─── 3. Helper: post an order_event system message ──────────────────────────
--- sender_id is set to auth.uid() (the user who triggered the transition) so
--- the existing chat INSERT policy is satisfied even if a future migration
--- enables `force row level security` on messages. The UI keys on
--- msg_type='order_event' to render as a card regardless of sender.
 create or replace function public._post_order_event(
   p_order_id uuid,
   p_conv_id  uuid,
@@ -122,12 +86,7 @@ $$;
 
 revoke all on function public._post_order_event(uuid, uuid, text, text, jsonb) from public;
 
--- ─── 4. Rewrite the lifecycle RPCs to fan out order_event messages ──────────
--- The status-transition logic is identical to 0009_orders.sql; the only
--- additions are the _ensure_order_conversation + _post_order_event calls
--- after each successful update.
 
--- 4a. mark_order_paid — MOCK PAYMENT; brief copied into the chat here.
 create or replace function public.mark_order_paid(p_order uuid)
 returns void
 language plpgsql
@@ -170,7 +129,7 @@ begin
   v_conv := public._ensure_order_conversation(p_order);
   perform public._post_order_event(
     p_order, v_conv, 'paid',
-    'Order paid — escrowed until you confirm the delivery.',
+    'Order paid - escrowed until you confirm the delivery.',
     jsonb_build_object(
       'size', v_size,
       'style', v_style,
@@ -184,7 +143,6 @@ $$;
 revoke all on function public.mark_order_paid(uuid) from public;
 grant execute on function public.mark_order_paid(uuid) to authenticated;
 
--- 4b. builder_start_work
 create or replace function public.builder_start_work(p_order uuid)
 returns void
 language plpgsql
@@ -225,7 +183,6 @@ $$;
 revoke all on function public.builder_start_work(uuid) from public;
 grant execute on function public.builder_start_work(uuid) to authenticated;
 
--- 4c. builder_deliver
 create or replace function public.builder_deliver(p_order uuid)
 returns void
 language plpgsql
@@ -257,7 +214,7 @@ begin
   v_conv := public._ensure_order_conversation(p_order);
   perform public._post_order_event(
     p_order, v_conv, 'delivered',
-    'Builder marked the order as delivered — review and confirm to release escrow.',
+    'Builder marked the order as delivered - review and confirm to release escrow.',
     '{}'::jsonb
   );
 end;
@@ -266,7 +223,6 @@ $$;
 revoke all on function public.builder_deliver(uuid) from public;
 grant execute on function public.builder_deliver(uuid) to authenticated;
 
--- 4d. buyer_confirm_complete
 create or replace function public.buyer_confirm_complete(p_order uuid)
 returns void
 language plpgsql
@@ -298,7 +254,7 @@ begin
   v_conv := public._ensure_order_conversation(p_order);
   perform public._post_order_event(
     p_order, v_conv, 'completed',
-    'Buyer confirmed the delivery — order completed.',
+    'Buyer confirmed the delivery - order completed.',
     '{}'::jsonb
   );
 end;
@@ -307,7 +263,6 @@ $$;
 revoke all on function public.buyer_confirm_complete(uuid) from public;
 grant execute on function public.buyer_confirm_complete(uuid) to authenticated;
 
--- 4e. cancel_order
 create or replace function public.cancel_order(p_order uuid)
 returns void
 language plpgsql
@@ -333,7 +288,6 @@ begin
     raise exception 'Order can no longer be cancelled';
   end if;
 
-  -- TODO(Stage 12): if v_status = 'paid', refund the buyer through the PSP.
 
   update public.orders
      set status = 'cancelled',
@@ -352,5 +306,4 @@ $$;
 revoke all on function public.cancel_order(uuid) from public;
 grant execute on function public.cancel_order(uuid) to authenticated;
 
--- Reload PostgREST so the changed function signatures are visible immediately.
 notify pgrst, 'reload schema';

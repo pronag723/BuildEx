@@ -8,8 +8,6 @@ import { createPortal } from "react-dom";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { useScrollLock } from "../../../lib/useScrollLock";
 
-// "Report" for anything public in the Community. `onSubmit(reason)` resolves
-// to { error }; the dialog stays open on failure.
 export default function ReportDialog({ open, title, onClose, onSubmit }) {
   const t = useT();
   const [reason, setReason] = useState("");

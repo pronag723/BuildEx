@@ -16,8 +16,6 @@ export default function AuthCard() {
   const { status, configured, profile, signInWithDiscord, signInWithGoogle } = useAuth();
   const t = useT();
 
-  // "discord" | "google" while an OAuth redirect starts, or the email form's
-  // "send" | "resend" | "verify". One thing at a time.
   const [pending, setPending] = useState(null);
   const [error, setError] = useState(null);
   const [redirectTarget, setRedirectTarget] = useState("/");
@@ -34,10 +32,6 @@ export default function AuthCard() {
     }
   }, []);
 
-  // A signed-in user who lands on /login goes straight back to wherever they
-  // came from. There is no registration to detour through any more, so we don't
-  // wait on the profile fetch — that round-trip can take seconds and used to
-  // make "login" feel frozen.
   useEffect(() => {
     if (status !== "authenticated") return;
     router.replace(resolvePostLoginPath(profile, redirectTarget));
@@ -112,16 +106,13 @@ export default function AuthCard() {
           disabled={!configured || pending === "discord" || pending === "google"}
           pending={pending}
           onPending={(next) => {
-            // The banner above is for OAuth; the email form shows its own errors.
             if (next) setError(null);
             setPending(next);
           }}
         />
 
         <p className="mt-5 text-xs leading-5 text-ink-3">
-          {/* Consent copy lives in lib/i18n/messages/<lang>/auth.mjs ("By
-              continuing you confirm you are at least 13…"); the two policy
-              links are spliced into it here. */}
+
           {t.rich("auth.consent", {
             terms: <a href={withBase("/legal/terms/")} className="underline underline-offset-2 hover:text-ink">{t("auth.termsLink")}</a>,
             privacy: <a href={withBase("/legal/privacy/")} className="underline underline-offset-2 hover:text-ink">{t("auth.privacyLink")}</a>,

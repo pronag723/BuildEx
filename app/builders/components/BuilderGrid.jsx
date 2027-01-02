@@ -9,8 +9,6 @@ import { useT } from "../../../lib/i18n/LanguageProvider";
 
 const GRID = "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3";
 
-// Placeholder card with the real card's proportions, so the page doesn't
-// jump when the feed arrives.
 function CardSkeleton() {
   return (
     <div className="card overflow-hidden" aria-hidden="true">
@@ -29,8 +27,6 @@ function CardSkeleton() {
   );
 }
 
-// A full-width row (`inline`) goes in after this many cards — three rows on a
-// phone, two on desktop — and only when more cards follow it.
 const INLINE_AFTER = 6;
 
 export default function BuilderGrid({ builders, onCompare, loading = false, hasNarrowing = false, onClearAll, inline = null }) {
@@ -64,8 +60,6 @@ export default function BuilderGrid({ builders, onCompare, loading = false, hasN
     );
   }
 
-  // Two per row on every width: a phone used to show one card at a time, which
-  // turned browsing into scrolling past one builder per screen.
   return (
     <div className={GRID}>
       {builders.map((builder, i) => (

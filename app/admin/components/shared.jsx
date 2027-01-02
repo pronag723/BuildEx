@@ -1,8 +1,5 @@
 "use client";
 
-// Small pieces every section of the moderator console uses. They lived at the
-// top of AdminPage.jsx until the Traffic and Chats sections moved into files
-// of their own.
 
 import { useEffect, useState } from "react";
 import { Icon } from "../../../lib/icons";
@@ -15,10 +12,8 @@ import { serverMessage } from "../../../lib/i18n/serverText.mjs";
 import { relativeAgo } from "../../../lib/works/format.mjs";
 import { isOnline } from "../../../lib/presence/api";
 
-// Dates follow the interface language. Every component that prints one also
-// calls useT(), so a language switch re-renders it with the new locale.
 export function formatDate(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return formatLocaleDate(iso, getLang(), {
     month: "short",
     day: "numeric",
@@ -27,7 +22,7 @@ export function formatDate(iso) {
 }
 
 export function formatDateTime(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return formatLocaleDateTime(iso, getLang(), {
     month: "short",
     day: "numeric",
@@ -41,8 +36,6 @@ export function profileHref(username) {
   return `/builders/profile?u=${encodeURIComponent(username || "")}`;
 }
 
-// The RPC's own message (mapped to the current language where known), or the
-// dictionary fallback.
 export function errText(error, fallbackKey) {
   return serverMessage(error, fallbackKey);
 }
@@ -63,8 +56,6 @@ export function Spinner({ small = false }) {
   );
 }
 
-// Debounced search box. The debounce lives in useDebounced so every section
-// gets the same 250ms feel without repeating the timer.
 export function SearchBox({ value, onChange, placeholder, label }) {
   const t = useT();
   return (
@@ -117,10 +108,6 @@ export function ErrorLine({ children }) {
   return <p className="text-sm text-danger">{children}</p>;
 }
 
-// When someone was last on the site: profiles.last_seen_at, which the presence
-// heartbeat (lib/presence) stamps every minute while a signed-in tab is open.
-// Inside the presence window it reads "online", like the dot on profiles. Null
-// means the account has not been on since presence shipped.
 export function LastSeen({ iso, className = "" }) {
   const t = useT();
   if (isOnline(iso)) {
@@ -139,7 +126,6 @@ export function LastSeen({ iso, className = "" }) {
   );
 }
 
-// The pill row the report and review queues switch lists with.
 export function PillTabs({ items, value, onChange, label }) {
   return items.map((item) => (
     <button

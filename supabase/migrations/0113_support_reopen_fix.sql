@@ -1,14 +1,3 @@
--- =============================================================================
--- BuildEx — Support threads: only a real message reopens a closed request
---
--- 0112's support_thread_on_message() reopened a thread on ANY row from the
--- thread's owner. When a moderator closes their own support thread, the
--- "Request closed" system line is written under their id — the owner's id —
--- so the close reopened itself at once. Only text and photos count as the user
--- writing again now; system lines never touch the timestamps or the flag.
---
--- Idempotent — safe to re-run.
--- =============================================================================
 
 create or replace function public.support_thread_on_message()
 returns trigger
@@ -37,8 +26,6 @@ $$;
 
 revoke all on function public.support_thread_on_message() from public, anon, authenticated;
 
--- Threads a close already reopened by mistake: closed again where the last
--- row is a "Request closed" line.
 with last_row as (
   select distinct on (m.conversation_id)
          m.conversation_id, m.created_at, m.sender_id, m.msg_type, m.meta

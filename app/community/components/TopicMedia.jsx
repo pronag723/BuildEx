@@ -3,9 +3,6 @@
 import { GlassAnchor } from "../../../lib/ui/GlassAction";
 
 
-// What an open topic carries besides text (migration 0119): its photos (a
-// contest's or a Library item's), a contest's prize and end date, and a
-// Library item's file with the Download button.
 
 import { useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
@@ -86,7 +83,6 @@ function LibraryPanel({ topic }) {
   const ext = fileExtension(topic.file_name);
 
   async function onDownload() {
-    // Signed-in downloads are counted (once per person); guests just download.
     if (status !== "authenticated") return;
     const { count: next } = await registerLibraryDownload(topic.id);
     if (typeof next === "number") setCount(next);

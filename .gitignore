@@ -1,25 +1,19 @@
-# dependencies
 node_modules/
 
-# next.js
 .next/
 out/
 
-# env
 .env
 .env*.local
 
-# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 dev-server.log
 dev-server.err.log
 
-# misc
 .DS_Store
 *.pem
 .vercel
 
-# scratch / unsorted local assets (not part of the app)
 projects_img/

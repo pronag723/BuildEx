@@ -1,6 +1,3 @@
--- Expand the buyer checkout catalog while keeping a finite, reconciled set of
--- currencies. Edge Functions additionally require merchant enablement and a
--- live NOWPayments minimum before an invoice can be created.
 
 alter table public.payments
   drop constraint if exists payments_requested_currency_check;

@@ -5,7 +5,7 @@ const types={
   likes:[Heart,"Лайки чужим работам","Other builds liked"],
   answers:[MessagesSquare,"Ответы на разные вопросы","Questions answered"],
   favorites:[Bookmark,"Билдеры в избранном","Builders added to favorites"],
-  review:[Star,"Полученные отзывы на 4–5 звёзд","4–5 star reviews received"]
+  review:[Star,"Полученные отзывы на 4-5 звёзд","4-5 star reviews received"]
 };
 
 export default function PassQuests({data,ru,advance}){

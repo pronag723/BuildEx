@@ -1,8 +1,3 @@
--- Active ready-made listings advertise an interactive preview to every visitor.
--- Signed URL creation still evaluates storage.objects RLS, so the owner-only
--- policy from 0083 made the same preview appear missing to every other account.
--- Keep world archives private and expose only preview paths attached to an
--- active listing.
 
 create or replace function public.can_read_active_ready_build_preview(p_path text)
 returns boolean

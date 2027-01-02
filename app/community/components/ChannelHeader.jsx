@@ -3,13 +3,6 @@
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// The top of a channel. On a desktop: `# name`, the description, and on the
-// right the channel search, the sort and the channel's one primary action. On
-// a phone: a compact `← # name` bar, the search and sort on a second line, and
-// the primary action as a floating button at the bottom right.
-//
-// With `thread` set (a topic is open) the header shows the channel on a
-// desktop and `← <topic title>` on a phone, without tools or action.
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -43,8 +36,6 @@ function SortControl({ sort }) {
   );
 }
 
-// `/` focuses it (CommunityPage); Esc inside it clears it. The desktop field
-// shows the shortcut as a key cap while it is empty.
 function SearchField({ search, className = "", showKey = false }) {
   const t = useT();
   return (
@@ -94,8 +85,6 @@ function ActionButton({ action, className = "" }) {
   );
 }
 
-// The phone's floating action button, rendered on body so it is never caught
-// in a transformed or clipped ancestor.
 function Fab({ action }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -117,7 +106,6 @@ function Fab({ action }) {
   );
 }
 
-// The phone's compact bar: a 44px back target and a title.
 export function MobileBar({ onBack, children, right }) {
   const t = useT();
   return (
@@ -131,7 +119,6 @@ export function MobileBar({ onBack, children, right }) {
   );
 }
 
-// "Channel rules": opens the rules channel at this channel's own section.
 function RulesLink({ rule, compact = false }) {
   const t = useT();
   const href = ruleHref(rule);
@@ -157,15 +144,6 @@ function RulesLink({ rule, compact = false }) {
   );
 }
 
-/**
- * @param {object} p
- * @param {string} p.channel  a key of CHANNELS
- * @param {() => void} p.onBack  the phone's back
- * @param {{ value, onChange, placeholder? }} [p.search]
- * @param {{ value, options: string[], labels: Record<string,string>, onChange }} [p.sort]
- * @param {{ label, icon?, href?, onClick? }} [p.action]
- * @param {string} [p.thread]  an open topic's title
- */
 export default function ChannelHeader({ channel, onBack, search, sort, action, thread = null }) {
   const t = useT();
   const c = CHANNELS[channel];
@@ -175,7 +153,7 @@ export default function ChannelHeader({ channel, onBack, search, sort, action, t
 
   return (
     <>
-      {/* Desktop */}
+
       <header className={`${BAR_TOP} hidden lg:block`}>
         <div className="flex min-h-[3.5rem] items-center gap-3 px-6">
           <h1 className="flex min-w-0 flex-shrink-0 items-center gap-1 text-[15px] font-semibold">
@@ -197,7 +175,7 @@ export default function ChannelHeader({ channel, onBack, search, sort, action, t
         </div>
       </header>
 
-      {/* Phone */}
+
       {thread ? (
         <MobileBar onBack={onBack}>
           <span className="truncate">{thread}</span>

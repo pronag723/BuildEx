@@ -46,7 +46,7 @@ test("the payload drops the budget when the builder prices it", () => {
 
 test("budget and size read as one line", () => {
   const plain = (s) => s.replace(/[  ]/g, " ");
-  assert.equal(plain(budgetText({ budget_min_rub: 25000, budget_max_rub: 35000 }, "ru", t)), "25 000–35 000 ₽");
+  assert.equal(plain(budgetText({ budget_min_rub: 25000, budget_max_rub: 35000 }, "ru", t)), "25 000-35 000 ₽");
   assert.equal(budgetText({ budget_max_rub: 10000 }, "en", t), "orders.budget.upTo:₽10,000");
   assert.equal(budgetText({ budget_open: true }, "en", t), "orders.budget.open");
   assert.equal(budgetText({}, "en", t), null);

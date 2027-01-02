@@ -4,34 +4,13 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { isAboutPath } from "./navItems";
 
-// Which /about section the header should mark as current: "how-it-works",
-// or null (the hero and "why BuildEx", which belong to the
-// plain "About" item). See isNavActive() in ./navItems.js.
-//
-// The URL can't tell us this: usePathname() carries no hash, and a same-page
-// <Link href="/about#how-it-works"> moves the page with history.pushState, which
-// fires no `hashchange`. So it is a scroll-spy: an IntersectionObserver whose
-// root is shrunk to a one-pixel line part-way down the visible page, under the
-// sticky header. Whichever watched section crosses that line is current.
-//
-// One exception: at the very end of the page the line may still sit in "How
-// it works" (the closing section is short), but what the reader has reached
-// is the end, which belongs to "About".
 
 export const ABOUT_SECTIONS = ["how-it-works"];
 
-// Where the detection line sits, as a fraction of the viewport below the header.
 const LINE = 0.38;
 
-// After a click (or a visit to /about#…) the page smooth-scrolls through the
-// sections in between, so the clicked section is pinned until the page has
-// stopped moving, and the underline doesn't flicker through them on the way.
-// Both waits are counted in rendered frames, not milliseconds — a busy page
-// that hasn't drawn the frames its scroll runs on must not lose the pin early —
-// and `scrollend` is no use: it also fires when one smooth scroll is cut short
-// by the next (ours, then Next's), halfway there.
-const SETTLE_FRAMES = 10; // still this long after moving: it has arrived
-const START_FRAMES = 30; // never moved in this long: no scroll is coming
+const SETTLE_FRAMES = 10;
+const START_FRAMES = 30;
 
 function headerHeight() {
   const root = document.documentElement;
@@ -70,11 +49,7 @@ export function useActiveAboutSection() {
     let frame = 0;
     const release = () => {
       pinned = false;
-      // The page has only just stopped, and the observer reports it a task
-      // later, so read where the line is now rather than its last report.
       atEnd = atPageEnd();
-      // A clicked section stays marked when the page ran out before it could
-      // bring it up to the line (a tall window): it is on screen, at the end.
       const target = pinnedTo && box(pinnedTo);
       if (atEnd && target && target.bottom > headerHeight() && target.top < window.innerHeight) return;
       const under = ABOUT_SECTIONS.find((id) => {
@@ -133,14 +108,10 @@ export function useActiveAboutSection() {
       }
     };
 
-    // A direct visit to /about#how-it-works is right before the first callback.
     const fromHash = sectionFromHash(window.location.hash);
     if (fromHash) pin(fromHash);
     observe();
 
-    // Any same-page link — the header, the mobile menu, the hero's buttons —
-    // names where the page is about to scroll to. Next's <Link> has already
-    // called preventDefault() by the time the click reaches the document.
     const onClick = (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
@@ -149,15 +120,6 @@ export function useActiveAboutSection() {
       if (url.origin !== window.location.origin || !samePage(url.pathname, window.location.pathname)) return;
       pin(sectionFromHash(url.hash));
 
-      // Next's <Link> (the one that has already called preventDefault) does
-      // not reliably move the page on a same-page click: it ignores a click on
-      // the URL already showing — and the hash stays in the address bar after
-      // the reader scrolls away by hand — and "About" from the foot of
-      // /about#how-it-works changed the URL without scrolling to the top. So
-      // the item was underlined but the page stayed put. Do the scroll here.
-      // A plain <a href="#…"> is left to the browser, which always scrolls.
-      // Neither call names a behaviour, so the page's scroll-behavior applies
-      // (smooth, or instant under reduced motion).
       if (event.defaultPrevented) {
         const id = decodeURIComponent(url.hash.slice(1));
         if (!id) window.scrollTo({ top: 0 });

@@ -9,8 +9,6 @@ import WhyBuildExSection from "../home/components/WhyBuildExSection";
 import SiteFooter from "../home/components/SiteFooter";
 import { useScrollLock } from "../../lib/useScrollLock";
 
-// /about — what BuildEx is, in three plain sections, under the same header as
-// the rest of the product. The header's "How it works" link lands on its anchor here.
 export default function AboutPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -33,7 +31,7 @@ export default function AboutPage() {
 
   return (
     <div className="catalog-root">
-      {/* The hero runs up under the header, which is see-through over it. */}
+
       <CatalogNavbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} overScene="hero" />
       <CatalogMobileMenu mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
 

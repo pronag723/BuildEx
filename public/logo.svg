@@ -13,7 +13,7 @@
       <stop offset="1" stop-color="#15883b"/>
     </linearGradient>
 
-    <!-- Blocky glyphs drawn in a 0..100 unit square, projected onto each face. -->
+
     <g id="bx-glyph-b">
       <rect x="28" y="18" width="14" height="64"/>
       <rect x="28" y="18" width="34" height="13"/>
@@ -36,25 +36,25 @@
     </g>
   </defs>
 
-  <!-- Solid silhouette behind the faces removes any antialiasing hairline seams. -->
+
   <path d="M256 96 L416 176 L416 344 L256 424 L96 344 L96 176 Z" fill="#23bf55"/>
 
-  <!-- Faces -->
+
   <path d="M256 96 L416 176 L256 256 L96 176 Z" fill="url(#bx-top)"/>
   <path d="M96 176 L256 256 L256 424 L96 344 Z" fill="url(#bx-left)"/>
   <path d="M256 256 L416 176 L416 344 L256 424 Z" fill="url(#bx-right)"/>
 
-  <!-- $ engraved on the top face -->
+
   <g transform="matrix(1.6,0.8,-1.6,0.8,256,96)">
     <use href="#bx-glyph-d" fill="#62ec8d" transform="translate(1.2,2.6)"/>
     <use href="#bx-glyph-d" fill="#1ba94f"/>
   </g>
-  <!-- B engraved on the left face -->
+
   <g transform="matrix(1.6,0.8,0,1.68,96,176)">
     <use href="#bx-glyph-b" fill="#4ed873" transform="translate(1.2,2.6)"/>
     <use href="#bx-glyph-b" fill="#13923f"/>
   </g>
-  <!-- X engraved on the right face -->
+
   <g transform="matrix(1.6,-0.8,0,1.68,256,256)">
     <use href="#bx-glyph-x" fill="#40c564" transform="translate(1.2,2.6)"/>
     <use href="#bx-glyph-x" fill="#0e7a33"/>

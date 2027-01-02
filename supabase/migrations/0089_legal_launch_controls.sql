@@ -1,5 +1,3 @@
--- Versioned legal acceptance, listing disclosures, dispute deadline, and
--- confirmed manual-refund controls required for the legal launch baseline.
 
 create table public.legal_acceptances (
   id uuid primary key default gen_random_uuid(),
@@ -57,8 +55,6 @@ alter table public.ready_builds
   add column dependencies text not null default 'None',
   add column license_version text not null default '1.0';
 
--- Existing rows lack the newly required compatibility disclosure. Return them
--- to draft until their sellers complete it truthfully.
 update public.ready_builds set is_active=false where minecraft_version='Not specified';
 
 create or replace function public.set_ready_build_disclosures(
@@ -132,8 +128,6 @@ revoke all on function public.record_checkout_acceptance(text,uuid,text,text,tex
 revoke all on function public.set_ready_build_disclosures(uuid,text,text,text,text,text,text) from public;
 grant execute on function public.record_legal_acceptance(text,text,text), public.record_checkout_acceptance(text,uuid,text,text,text,text,text,boolean,boolean), public.set_ready_build_disclosures(uuid,text,text,text,text,text,text) to authenticated;
 
--- Preserve the hardened implementation, then place the seven-day deadline in
--- front of it. Both checks execute in the same transaction.
 alter function public.open_dispute(uuid,text) rename to open_dispute_pre_legal;
 revoke all on function public.open_dispute_pre_legal(uuid,text) from public;
 create function public.open_dispute(p_order uuid,p_reason text) returns uuid
@@ -193,8 +187,6 @@ end; $$;
 revoke all on function public.resolve_dispute(uuid,text,text,text) from public;
 grant execute on function public.resolve_dispute(uuid,text,text,text) to authenticated;
 
--- Keep the old call shape for release-only clients; a refund can no longer be
--- recorded without the new confirmed-reference argument.
 create function public.resolve_dispute(p_order uuid,p_outcome text,p_note text default null)
 returns void language plpgsql security definer set search_path=public as $$
 begin

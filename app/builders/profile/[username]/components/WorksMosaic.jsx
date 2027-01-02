@@ -11,26 +11,9 @@ import { useFlip, FLIP_EASING } from "../../../../../lib/ui/useFlip";
 import { usePrefersReducedMotion } from "../../../../../lib/ui/usePrefersReducedMotion";
 import { WORK_SIZES, moveItem, resizeOutline, snapSize, spanMetrics } from "../../../../../lib/works/layout.mjs";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// The works mosaic — one component for the public profile and the owner's
-// editor, so the two can't drift apart. Square cells, 4 columns on a phone and
-// 8 from `lg` (see .mosaic in globals.css); each work spans the cells of its
-// saved size, and `grid-auto-flow: dense` fills the holes.
-//
-// Read-only, a tap opens the work. With `editable`, `arranging` turns on the
-// phone-widget mode: tiles sway, a press-and-drag lifts one and reorders the
-// others under it, the corner arc resizes it, "−" removes it. The mosaic owns
-// only the gesture; the order and sizes live with the parent, which gets every
-// change through onLayoutChange and saves them on Done.
-//
-// Pinning holds one work first: the pin button (arranging) moves it to the
-// front, nothing can be dropped in front of it, and dragging it away unpins
-// it. Visitors see a "Pinned" badge on it.
-// ─────────────────────────────────────────────────────────────────────────────
 
 const DRAG_THRESHOLD = 6;
 
-// Column count, gap and cell size of the grid as laid out right now.
 function gridMetrics(grid) {
   const style = getComputedStyle(grid);
   const cols = style.gridTemplateColumns.split(" ").filter(Boolean).length || 4;
@@ -39,7 +22,6 @@ function gridMetrics(grid) {
   return { cols, gap, cell };
 }
 
-// Each tile's own sway: tempo, phase and direction, from the canvas.
 const jiggleStyle = (i) => ({
   "--jextra": `${((i * 0.037) % 0.12).toFixed(3)}s`,
   "--jdelay": `-${((i * 0.29) % 0.5).toFixed(2)}s`,
@@ -118,12 +100,10 @@ export function WorksMosaicSkeleton() {
 export default function WorksMosaic({
   works,
   onOpen,
-  // Public profile: pagination.
   total = works.length,
   loading = false,
   loadingMore = false,
   onLoadMore,
-  // Owner's editor.
   owner = false,
   editable = false,
   arranging = false,
@@ -135,13 +115,11 @@ export default function WorksMosaic({
   const reduced = usePrefersReducedMotion();
   const capture = useFlip(gridRef, { disabled: reduced });
   const [dragId, setDragId] = useState(null);
-  const [ghost, setGhost] = useState(null); // { id, w, h } while resizing
-  // The gesture in progress: { mode: "drag" | "resize", id, ... }.
+  const [ghost, setGhost] = useState(null);
   const gesture = useRef(null);
   const worksRef = useRef(works);
   worksRef.current = works;
 
-  // Square cells: the row height follows the column width.
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid || typeof ResizeObserver === "undefined") return undefined;
@@ -155,7 +133,6 @@ export default function WorksMosaic({
     return () => observer.disconnect();
   }, [loading, works.length > 0]);
 
-  // Keeps the dragged tile under the pointer, whatever slot it holds now.
   const placeDragged = () => {
     const g = gesture.current;
     const grid = gridRef.current;
@@ -180,9 +157,6 @@ export default function WorksMosaic({
     [capture, onLayoutChange]
   );
 
-  // ─── Pointer handling (arrange mode) ───────────────────────────────────────
-  // The pointer is captured by the grid, not the tile: React moves tiles
-  // around the DOM as they reorder, and a moved node can lose its capture.
   const onTileDown = (event, work) => {
     if (!arranging || gesture.current) return;
     if (event.button !== 0 && event.pointerType === "mouse") return;
@@ -213,7 +187,6 @@ export default function WorksMosaic({
     try {
       grid.setPointerCapture(event.pointerId);
     } catch {
-      /* capture is a nicety; the gesture still works without it */
     }
     const box = tile.getBoundingClientRect();
     const { cell, gap } = gridMetrics(grid);
@@ -254,12 +227,10 @@ export default function WorksMosaic({
       try {
         gridRef.current?.setPointerCapture(g.pointerId);
       } catch {
-        /* see above */
       }
       setDragId(g.id);
     }
 
-    // The tile under the pointer, ignoring the one being dragged.
     let overId = null;
     for (const node of document.elementsFromPoint(event.clientX, event.clientY)) {
       const tile = node.closest?.("[data-flip-id]");
@@ -277,7 +248,6 @@ export default function WorksMosaic({
     const list = worksRef.current;
     const target = list.find((w) => String(w.id) === overId);
     if (!target) return;
-    // The pinned work keeps the first slot.
     if (list[0]?.pinned && list[0].id !== g.id && target.id === list[0].id) {
       placeDragged();
       return;
@@ -301,8 +271,6 @@ export default function WorksMosaic({
   const onGridUp = (event) => {
     const g = gesture.current;
     if (!g || event.pointerId !== g.pointerId) return;
-    // A tile handing its implicit (touch) capture over to the grid bubbles a
-    // lostpointercapture up here too; only the grid losing it ends the drag.
     if (event.type === "lostpointercapture" && event.target !== gridRef.current) return;
     gesture.current = null;
     if (g.mode === "resize") {
@@ -321,11 +289,10 @@ export default function WorksMosaic({
     setDragId(null);
   };
 
-  // ─── Render ───────────────────────────────────────────────────────────────
   if (loading) return <WorksMosaicSkeleton />;
 
   if (works.length === 0) {
-    if (editable) return null; // the editor shows its own empty state
+    if (editable) return null;
     return (
       <div className="block-grid flex aspect-[16/10] items-center justify-center rounded-xl px-6 text-center text-sm text-ink-3 lg:aspect-[21/9]">
         {t("profile.works.empty")}
@@ -410,7 +377,7 @@ export default function WorksMosaic({
                     className="mosaic-pop absolute -bottom-1.5 -right-1.5 z-[3] flex h-10 w-10 cursor-nwse-resize touch-none items-end justify-end lg:h-[42px] lg:w-[42px]"
                     style={{ animationDelay: `${(i * 0.03).toFixed(2)}s` }}
                   >
-                    {/* The iOS-style corner arc; drawn, not an icon glyph. */}
+
                     <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true" className="drop-shadow-[0_1px_3px_rgb(0_0_0/0.6)] lg:h-8 lg:w-8">
                       <path d="M24 9v5a10 10 0 0 1-10 10H9" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
                     </svg>

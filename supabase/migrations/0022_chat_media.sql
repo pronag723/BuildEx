@@ -1,18 +1,4 @@
--- =============================================================================
--- BuildEx — Chat media (image attachments)
--- Adds an image bucket for chat photos and teaches the messages table about a
--- new 'image' message type. Image messages carry the photo URL in `meta`
--- (jsonb) and may have an empty `body` (an optional caption), so the original
--- "body length 1..4000" check is relaxed for non-text messages.
---
--- Layout convention: chat-media/<user_id>/<filename> — the first path segment
--- (user_id) is enforced by the write policies so a user can only upload to
--- their own folder. Public read (URLs are random/unguessable), mirroring the
--- avatars/portfolios buckets in 0003.
--- Run after 0010 (which added messages.msg_type + meta). Idempotent.
--- =============================================================================
 
--- ─── 1. Bucket (public read) ────────────────────────────────────────────────
 insert into storage.buckets (id, name, public)
 values ('chat-media', 'chat-media', true)
 on conflict (id) do update set public = excluded.public;
@@ -46,16 +32,11 @@ create policy "Users delete own chat media"
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
--- ─── 2. Allow msg_type = 'image' ────────────────────────────────────────────
 alter table public.messages drop constraint if exists messages_msg_type_check;
 alter table public.messages
   add constraint messages_msg_type_check
   check (msg_type in ('text', 'order_event', 'image'));
 
--- ─── 3. Relax the body-length check for non-text messages ───────────────────
--- The original inline check (Postgres names it messages_body_check) required
--- 1..4000 chars. Image messages may have no caption, so allow an empty body
--- when the message isn't plain text.
 alter table public.messages drop constraint if exists messages_body_check;
 alter table public.messages
   add constraint messages_body_check

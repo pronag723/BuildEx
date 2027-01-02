@@ -6,14 +6,6 @@ import Link from "next/link";
 import { useT } from "../../lib/i18n/LanguageProvider";
 import { useSlidingIndicator } from "../../lib/ui/useSlidingIndicator";
 
-// The one header every page uses: a full-width bar that sticks to the top of
-// the viewport, with the wordmark, an optional row of navigation links and a
-// slot for controls on the right. It replaced five near-identical floating
-// "pill" headers (feed, about, sign-in, onboarding, legal) that each kept their
-// own copy of the logo, theme switch and spacing.
-//
-// It sits in the page flow, so pages no longer pad their content down by a
-// guessed header height.
 export function Wordmark({ className = "" }) {
   return (
     <span className={`wordmark ${className}`}>
@@ -22,10 +14,6 @@ export function Wordmark({ className = "" }) {
   );
 }
 
-// The row of links. The current page (aria-current="page") is underlined by
-// one accent bar that slides from link to link, and from page to page: each
-// page mounts its own header, so the bar's last spot is remembered across
-// them (see lib/ui/useSlidingIndicator.js).
 function HeaderNav({ children }) {
   const t = useT();
   const { containerRef, barRef } = useSlidingIndicator('[aria-current="page"]', {
@@ -44,17 +32,6 @@ function HeaderNav({ children }) {
   );
 }
 
-// `overScene` names a full-bleed picture at the top of the page (the /about
-// hero, a builder's profile background) that the header may lie over. While
-// it does, the header is see-through: clear at the very top of the page,
-// frosted once the page scrolls under it, and the ordinary bar again once the
-// picture has gone by. Returns "top", "scrolled" or null (not over it). The
-// first render says "top", so the static HTML of a page opened at the top is
-// already right.
-//
-// The picture may mount after the header (a profile's background arrives with
-// its data, and comes and goes with the builder's choice), so it is looked up
-// on every check, and announces itself with SCENE_EVENT.
 export const SCENE_EVENT = "site-header:scene";
 
 export function announceScene() {

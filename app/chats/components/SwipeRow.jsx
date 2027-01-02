@@ -182,7 +182,6 @@ export default function SwipeRow({
       if (haptic && grip.current?.touch) navigator.vibrate?.(8);
     }
   };
-  // A full swipe requests confirmation. Only the parent can collapse a saved change.
   const commit = a => {
     setSpread(false);
     setOpen(false);

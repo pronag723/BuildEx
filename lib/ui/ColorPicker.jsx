@@ -8,10 +8,6 @@ import Slider from "./Slider";
 const HUE_TRACK =
   "linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)";
 
-// A full colour picker: a saturation/brightness square with a draggable
-// handle, a hue slider and the hex value (editable). It keeps its own HSV so
-// the hue doesn't jump when the colour passes through grey or black, where a
-// hex has no hue to give back.
 export default function ColorPicker({ value, onChange, className = "" }) {
   const t = useT();
   const [hsv, setHsv] = useState(() => hexToHsv(value || "#000000"));
@@ -20,7 +16,6 @@ export default function ColorPicker({ value, onChange, className = "" }) {
   const dragging = useRef(null);
   const current = hsvToHex(hsv.h, hsv.s, hsv.v);
 
-  // A value set from outside (a preset swatch) moves the handles.
   useEffect(() => {
     const next = normalizeHex(value);
     if (next && next !== current) setHsv(hexToHsv(next));
@@ -76,7 +71,6 @@ export default function ColorPicker({ value, onChange, className = "" }) {
           try {
             squareRef.current.setPointerCapture(event.pointerId);
           } catch {
-            /* still sets the colour */
           }
           dragging.current = event.pointerId;
           fromPointer(event);

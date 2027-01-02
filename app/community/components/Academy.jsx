@@ -102,7 +102,7 @@ export default function Academy({ category, select, ru, hasTopics, items, onOpen
         <table className="w-full text-center text-xs sm:text-sm">
           <thead><tr>{(ru ? ["Ранг","Работы","Средний балл"] : ["Rank","Builds","Average"]).map(x => <th className="py-2 first:text-left" key={x}>{x}</th>)}</tr></thead>
           <tbody>{ranks.map(([rank,w,score]) =>
-            <tr key={rank} className="border-t border-neutral-500/25"><th data-rank={rank} className="py-2 text-left">{rank}</th><td>{w || "—"}</td><td>{score ? score.toFixed(1).replace(".", ru ? "," : ".") : "—"}</td></tr>)}</tbody>
+            <tr key={rank} className="border-t border-neutral-500/25"><th data-rank={rank} className="py-2 text-left">{rank}</th><td>{w || "-"}</td><td>{score ? score.toFixed(1).replace(".", ru ? "," : ".") : "-"}</td></tr>)}</tbody>
         </table>
       </section>
       {(category === 3 || (hasTopics && category === null)) && <div className="flex justify-between font-semibold">

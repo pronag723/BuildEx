@@ -5,9 +5,6 @@ import { dock } from "./dock";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// The desktop channel sidebar: the server name, categories that fold, one row
-// per channel, and at the bottom the viewer (avatar, name, a link to their
-// account) or a sign-in button.
 
 import Link from "next/link";
 import { useAuth } from "../../../lib/auth/AuthContext";

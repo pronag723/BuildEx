@@ -10,7 +10,6 @@ import "./TrafficHero.css";
 const speeds = ["1/15", "1/4", "1", "4", "15", "30"];
 const lengths = [2, 6, 18, 46, 75, 100];
 
-// Each lane approaches the same bend. Paired headlights travel toward the viewer.
 function Traffic({ speed }) {
   const uid = useId().replace(/:/g, "");
   return (
@@ -75,12 +74,12 @@ function SiteStats() {
   }, []);
   const ru = lang === "ru";
   const locale = ru ? "ru-RU" : "en-GB";
-  const number = n => n == null ? "—" : n.toLocaleString(locale);
+  const number = n => n == null ? "-" : n.toLocaleString(locale);
   const build = new Date(process.env.NEXT_PUBLIC_SITE_BUILD);
   const valid = Number.isFinite(build.getTime());
   const updated = valid ? build.toLocaleDateString(locale, {
     day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC"
-  }) : "—";
+  }) : "-";
   const items = [
     [ru ? "Регистрации" : "Registrations", number(stats?.registrations)],
     [ru ? "Визиты" : "Visits", number(stats?.visits)],

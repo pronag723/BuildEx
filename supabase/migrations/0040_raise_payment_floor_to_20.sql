@@ -1,11 +1,3 @@
--- =============================================================================
--- BuildEx - raise the marketplace payment floor to $20
---
--- NOWPayments' live USDT TRC-20 minimum has risen above the old $10 floor.
--- Keep the database-side order validation aligned with lib/pricing.js and the
--- create-invoice Edge Function so low-value orders cannot be created only to
--- fail later at checkout.
--- =============================================================================
 
 create or replace function public.place_order(
   p_builder uuid,

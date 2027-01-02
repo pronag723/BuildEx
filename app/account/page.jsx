@@ -40,11 +40,6 @@ import { PROFILE_SCENE_ID } from "../builders/profile/[username]/components/Head
 import { useRouter, useSearchParams } from "next/navigation";
 import { useT } from "../../lib/i18n/LanguageProvider";
 
-// ─── Section switcher ────────────────────────────────────────────────────────
-// The three top-level views of the account page. A segmented control sits above
-// the avatar and toggles which group of cards is shown, so the page no longer
-// stacks everything in one long scroll.
-// Labels: `account.sections.<key>` (full) and `account.sections.<key>Short`.
 const ACCOUNT_SECTIONS = [
   { key: "profile" },
   { key: "danger" },
@@ -72,14 +67,9 @@ function SectionTabs({ section, setSection, navigation, className = "mb-3" }) {
   );
 }
 
-// ─── Email notifications ─────────────────────────────────────────────────────
-// One switch: email me when a message stays unread (migration 0104). The flag
-// has no client SELECT grant, so it is read through get_my_email_settings();
-// the address shown is the session's own — the one the server sends to.
 function EmailNotificationsSection() {
   const { user } = useAuth();
   const t = useT();
-  // null until loaded, so the switch never flashes "off" before it knows.
   const [enabled, setEnabled] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -99,7 +89,6 @@ function EmailNotificationsSection() {
     };
   }, [user?.id]);
 
-  // Optimistic: flip now, put it back if the write fails.
   async function toggle() {
     if (enabled === null || saving || !user?.id) return;
     const next = !enabled;
@@ -156,7 +145,6 @@ function EmailNotificationsSection() {
   );
 }
 
-// ─── Account actions + danger zone ───────────────────────────────────────────
 function AccountActionsSection() {
   const { user, profile, signOut } = useAuth();
   const t = useT();
@@ -197,11 +185,9 @@ function AccountActionsSection() {
       );
       return;
     }
-    // The account row is gone — sign out clears the session and sends home.
     await signOut("/");
   }
 
-  // Close on Escape
   useEffect(() => {
     if (!confirmOpen) return undefined;
     function onKey(e) {
@@ -215,8 +201,7 @@ function AccountActionsSection() {
     <section className="card p-5 sm:p-6">
       <h2 className="text-lg font-semibold">{t("account.actions.title")}</h2>
 
-      {/* "Browse builders" and "Back to home" used to be two tiles; the feed is
-          the site root now, so they were the same destination twice. */}
+
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <GlassAnchor href={withBase("/")} className="btn btn-secondary">
           {t("account.actions.browse")}
@@ -231,7 +216,7 @@ function AccountActionsSection() {
         </GlassButton>
       </div>
 
-      {/* Danger zone */}
+
       <div className="mt-6 border-t border-line/[0.08] pt-6">
         <div className="flex flex-col justify-between gap-4 rounded-lg border border-danger/30 p-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
@@ -250,9 +235,7 @@ function AccountActionsSection() {
         </div>
       </div>
 
-      {/* Confirmation modal — portaled to <body> so it sits outside the
-          card, so no ancestor style can become the containing block for this
-          fixed overlay and break its full-screen centering. */}
+
       {confirmOpen && typeof document !== "undefined" && createPortal(
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center p-4"
@@ -321,9 +304,6 @@ function AccountActionsSection() {
   );
 }
 
-// ─── Hero header (avatar + identity) ─────────────────────────────────────────
-// For visitors (no builder profile): their name, @handle and avatar. Builders
-// edit all of that on their profile itself (OwnerProfileEditor).
 function AccountHeader({ profile, onSaved }) {
   const { user, updateProfile } = useAuth();
   const t = useT();
@@ -357,8 +337,6 @@ function AccountHeader({ profile, onSaved }) {
     if (!supabase || !user?.id) return;
     setSaving(true);
     setError(null);
-    // Name, handle and avatar only: no builder fields, so this never creates
-    // a builder_profiles row (which would list a visitor publicly).
     const { error: err } = await saveBuilderIdentity(supabase, user.id, {
       displayName: trimmedName,
       handle,
@@ -374,8 +352,6 @@ function AccountHeader({ profile, onSaved }) {
       }
       return;
     }
-    // Push the new identity into AuthContext right away so the navbar avatar
-    // and name update immediately instead of waiting on the background re-fetch.
     updateProfile?.({
       avatar_url: avatarUrl ?? null,
       display_name: trimmedName,
@@ -388,9 +364,7 @@ function AccountHeader({ profile, onSaved }) {
   return (
     <header ref={cardRef} className="mb-4">
 
-      {/* Top row: avatar, identity, and the card's action in the corner. On a
-          phone, editing puts Cancel/Save on a row of their own: beside the
-          uploader they would squeeze the name to a letter per line. */}
+
       <div
         className={`flex items-start gap-4 sm:gap-5 ${editing ? "flex-wrap sm:flex-nowrap" : ""}`}
       >
@@ -506,10 +480,6 @@ function AccountHeader({ profile, onSaved }) {
   );
 }
 
-// ─── Become a builder ───────────────────────────────────────────────────────
-// One of the entrances to builder onboarding (the feed banner and the menu are
-// the others). Anyone signed in is a visitor until they have a
-// builder_profiles row; onboarding step one creates it.
 function BecomeABuilderCard() {
   const t = useT();
   return (
@@ -522,7 +492,6 @@ function BecomeABuilderCard() {
   );
 }
 
-// ─── Page ───────────────────────────────────────────────────────────────────
 export default function AccountPage() {
   return (
     <Suspense
@@ -551,9 +520,6 @@ function AccountPageInner() {
   } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // Top-level account view: "profile" (visuals/identity) or "danger" (account
-  // controls + delete). Keep it in the URL so a refresh or a shared account
-  // link restores the selected tab.
   const navigation = useRef({});
   const [section, setSection] = useState(() => searchParams.get("section") || "profile");
   const selectSection = useCallback((nextSection) => {
@@ -562,27 +528,17 @@ function AccountPageInner() {
     const url = new URL(window.location.href);
     if (nextSection === "profile") url.searchParams.delete("section");
     else url.searchParams.set("section", nextSection);
-    // Keep Next's app router in sync.
     router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
   }, [router]);
 
   useEffect(() => {
     setSection(searchParams.get("section") || "profile");
   }, [searchParams]);
-  // AuthContext owns the profile row (hydrated from localStorage on mount,
-  // refreshed from Supabase in the background). The page reads it directly
-  // from there instead of re-fetching, which was the source of the duplicate
-  // profiles query that timed out on slow Supabase.
   const profile = authProfile;
   const [builderProfile, setBuilderProfile] = useState(null);
   const [builderLoaded, setBuilderLoaded] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
-  // `refresh` reads the latest profile only as a prefetch hint. We keep it in a
-  // ref so `refresh`'s identity does NOT change when AuthContext swaps in a new
-  // profile object — otherwise refresh→refreshAuthProfile→setProfile→new
-  // authProfile ref→refresh recreated→effect reruns→refresh again would loop
-  // forever, flooding Supabase until every query times out.
   const authProfileRef = useRef(authProfile);
   authProfileRef.current = authProfile;
 
@@ -590,18 +546,12 @@ function AccountPageInner() {
     const supabase = getSupabaseClient();
     if (!supabase || !user?.id) return;
     setLoadError(null);
-    // Refresh AuthContext's profile (background — don't gate render on it).
     refreshAuthProfile?.();
-    // Builder profile: single attempt, no retry. If they
-    // fail (TIMEOUT etc.) we still render the page with whatever profile
-    // AuthContext has — the user can hit Edit and re-save to retry.
     const { builderProfile: bp, error } = await fetchOnboardingState(
       supabase,
       user.id,
       { prefetchedProfile: authProfileRef.current || undefined }
     );
-    // A failed re-read (a timeout after a save) keeps what we had, so the
-    // builder's open editor isn't swapped for the visitor's page.
     setBuilderProfile((prev) => (error && !bp ? prev : bp));
     setBuilderLoaded(true);
   }, [user?.id, refreshAuthProfile]);
@@ -612,12 +562,7 @@ function AccountPageInner() {
 
   useScrollLock(mobileMenuOpen);
 
-  // Builder-ness is the existence of a builder_profiles row — never
-  // profiles.role, which visitors leave null and older accounts carry stale
-  // values in. `builderLoaded` guards the gap before that row has been fetched
-  // so we don't flash the "create a builder profile" CTA at a real builder.
   const isBuilder = Boolean(builderProfile);
-  // A builder's Profile tab is their profile itself, edited in place.
   const editorShown = section === "profile" && isBuilder;
 
   useEffect(() => {
@@ -626,10 +571,6 @@ function AccountPageInner() {
     }
   }, [profile, section, selectSection]);
 
-  // Render the spinner only when we have NOTHING to show. As soon as either
-  // the cached profile from AuthContext or a fresh fetch lands, paint the
-  // page — that gives us a near-instant reload on the cached path. Builder
-  // data fills in once `refresh()` resolves.
   if (status === "loading" || (!profile && !profileLoaded)) {
     return (
       <main className="min-h-screen flex items-center justify-center px-4">
@@ -663,9 +604,7 @@ function AccountPageInner() {
       />
       <CatalogMobileMenu mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
 
-      {/* Builders keep the Profile | Account tabs in one place on both
-          sections (the editor's top row), so switching only swaps what's
-          below them, and that fades in. */}
+
       {editorShown ? (
         <OwnerProfileEditor
           onSaved={refresh}
@@ -685,7 +624,7 @@ function AccountPageInner() {
               </> : <>
               <EmailNotificationsSection />
               <AccountActionsSection />
-              {/* Works other builders credited this builder on. */}
+
               <TaggedInWorks userId={profile?.id} />
               </>}
             </div>
@@ -699,8 +638,7 @@ function AccountPageInner() {
               <span className="accent-word">{t("account.intro.titleAccent")}</span>
             </h1>
 
-            {/* Section switcher — sits above the avatar and picks which group
-                of cards is shown, so the page is no longer one long stack. */}
+
             <SectionTabs navigation={navigation} section={section} setSection={selectSection} />
 
             {section === "profile" &&
@@ -715,8 +653,6 @@ function AccountPageInner() {
                   </div>
                 </>
               ) : (
-                // Until we know whether this is a builder, don't flash the
-                // visitor's card at someone whose profile is about to open.
                 <div className="card h-40 skeleton" aria-busy="true" />
               ))}
 

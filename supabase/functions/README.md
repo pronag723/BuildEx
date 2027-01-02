@@ -7,7 +7,7 @@
 | `email-unsubscribe` | signed token, checked in-function (`verify_jwt = false`) | Turns message emails off (or back on) without signing in. Serves the `/unsubscribe/` page and RFC 8058 one-click unsubscribe from mail clients. |
 
 The payment, payout and ready-build functions were removed with the money layer.
-Their database tables are retained deliberately for record-keeping — see
+Their database tables are retained deliberately for record-keeping - see
 [`supabase/migrations/0095_decommission_payments.sql`](../migrations/0095_decommission_payments.sql).
 Their deployments outlived the source until 2026-10-18, when `create-invoice`,
 `payment-webhook`, `payment-options`, `create-payout`, `verify-payout`,
@@ -36,7 +36,7 @@ How it fits together:
 1. Every chat message runs the `messages_queue_email` trigger (migration
    [`0104`](../migrations/0104_message_email_notifications.sql)). It opens an
    *unread burst* for the recipient and conversation in `public.message_emails`,
-   due 10 minutes later — or does nothing if that conversation already has a
+   due 10 minutes later - or does nothing if that conversation already has a
    burst the recipient has not read.
 2. Every 2 minutes pg_cron runs `_kick_message_email_sender()`. If a burst is
    due, it POSTs to `send-message-emails` through pg_net, with the function URL
@@ -46,7 +46,7 @@ How it fits together:
    service-role-only `message_emails_cron_secret()` RPC, so nobody ever copies it.
 3. `send-message-emails` calls `claim_message_emails()`, which re-checks the
    read cursor (`conversation_reads`), the opt-out, reports, moderation and the
-   rate caps, and returns only what should go out — including the recipient's
+   rate caps, and returns only what should go out - including the recipient's
    address from `auth.users`, which no client can read.
 4. Each email goes to Resend with `Idempotency-Key: message-email/<burst id>`,
    `List-Unsubscribe` (pointing at `email-unsubscribe`) and
@@ -55,7 +55,7 @@ How it fits together:
    10 minutes).
 
 Tunables (delay, per-recipient caps, site-wide daily cap, retries) are
-functions at the top of migration 0104 — edit and re-run the file.
+functions at the top of migration 0104 - edit and re-run the file.
 
 ### Secrets
 
@@ -84,7 +84,7 @@ select vault.create_secret(
 ```
 
 To rotate the cron secret: `select vault.update_secret(id, '<new value>')` with
-the id from `select id, name from vault.secrets;` — the function picks it up on
+the id from `select id, name from vault.secrets;` - the function picks it up on
 its next call.
 
 ### Checking on it

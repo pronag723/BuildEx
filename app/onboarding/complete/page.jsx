@@ -20,8 +20,6 @@ export default function OnboardingCompletePage() {
   const t = useT();
   const [profile, setProfile] = useState(null);
 
-  // Fetch the now-final profile so the celebration can show the user's name
-  // even before AuthContext refreshes its cached row.
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -32,8 +30,6 @@ export default function OnboardingCompletePage() {
       const { profile: row } = await fetchOnboardingState(supabase, user.id);
       if (cancelled) return;
       setProfile(row);
-      // If they landed here without finishing builder setup for some reason,
-      // bounce them back to the start of the flow.
       if (row && !row.onboarding_completed_at) {
         router.replace(STEPS.builderIdentity);
       }

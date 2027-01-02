@@ -35,9 +35,6 @@ export function GoogleIcon({ className = "w-5 h-5" }) {
   );
 }
 
-// Provider sign-in button. Discord gets its own brand colour (the provider
-// most of this audience uses); Google follows its brand guidance — a neutral
-// button with the four-colour mark.
 export default function OAuthButton({
   provider,
   onClick,

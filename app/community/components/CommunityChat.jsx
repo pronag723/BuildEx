@@ -4,12 +4,6 @@ import { ChatName } from "../../../lib/ui/ProfileColors";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// # chat: the global chat (migration 0120) — one room for the whole
-// community. Messages arrive live (Supabase Realtime); consecutive messages
-// from one person within a few minutes are grouped under one name. Anyone can
-// read; signed-in members write (Enter sends, Shift+Enter is a new line),
-// reply to a message, or report it. Moderators can hide a message or pause
-// someone's messages for a day.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -89,7 +83,7 @@ export default function CommunityChat({ onBack }) {
   const [sending, setSending] = useState(false);
   const [report, setReport] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [fresh, setFresh] = useState(0); // new messages below while scrolled up
+  const [fresh, setFresh] = useState(0);
   const authors = useRef({});
   const inputRef = useRef(null);
 
@@ -104,7 +98,6 @@ export default function CommunityChat({ onBack }) {
     });
   };
 
-  // First page, then live inserts.
   useEffect(() => {
     let cancelled = false;
     fetchChat().then(({ messages: rows }) => {
@@ -166,7 +159,6 @@ export default function CommunityChat({ onBack }) {
     setLoadingMore(false);
     setMore(rows.length >= 50);
     setMessages((prev) => [...rows.filter((r) => !prev.some((p) => p.id === r.id)), ...prev]);
-    // Keep the reader where they were.
     window.requestAnimationFrame(() => window.scrollBy({ top: doc.scrollHeight - before }));
   }
 
@@ -180,7 +172,6 @@ export default function CommunityChat({ onBack }) {
       showNotice(serverMessage(error, "community.errors.failed"));
       return;
     }
-    // Realtime normally brings it back; add it now in case the socket is slow.
     const me = authors.current[meId] || {
       id: meId,
       username: profile?.username || null,
@@ -332,7 +323,7 @@ export default function CommunityChat({ onBack }) {
           </div>
         )}
 
-        {/* Composer */}
+
         <div className="safe-bottom sticky bottom-0 z-10 border-t border-line/[0.08] bg-canvas px-3 py-3 sm:px-5">
           {signedIn ? (
             <>

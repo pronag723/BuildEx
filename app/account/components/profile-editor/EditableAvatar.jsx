@@ -8,9 +8,6 @@ import { getSupabaseClient } from "../../../../lib/supabase/client";
 import { uploadAvatar } from "../../../../lib/onboarding/api";
 import { PORTFOLIO_ACCEPTED_MIME, PORTFOLIO_MAX_FILE_MB } from "../../../../lib/onboarding/constants";
 
-// The avatar with a camera badge. A tap opens the file picker; the photo
-// uploads, then `onUploaded(url)` saves it. While it uploads the avatar dims
-// under a spinner.
 export default function EditableAvatar({ userId, src, name, onUploaded, onError }) {
   const t = useT();
   const inputRef = useRef(null);

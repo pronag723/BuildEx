@@ -1,25 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// The platform picker in the contact-links editor.
-//
-// This was a native <select>. Native selects cannot be styled below the
-// trigger, so the open list rendered as an OS menu — white background, blue
-// system highlight, no platform icons — on a dark green-accented form. It also
-// gave a builder no way to see which platforms they had already added: the
-// already-used rows were `disabled`, which most browsers render as grey text
-// with no explanation.
-//
-// This is a listbox with the same semantics and the same keyboard behaviour a
-// select has, so nothing is lost:
-//   Enter / Space / ArrowDown / ArrowUp  open the list
-//   ArrowUp / ArrowDown / Home / End     move between selectable options
-//   typing a letter                      jumps to the next option starting with it
-//   Enter                                picks the active option
-//   Escape / Tab / outside click         close without changing anything
-// Options already used by another row stay in the list, greyed out and marked
-// "added", so the set of platforms is always visible.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "../../../lib/icons";
@@ -37,8 +17,6 @@ export default function PlatformSelect({
   const label = labelProp ?? t("onboarding.links.type");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  // Flip the panel above the trigger when the last row of a long form sits
-  // near the bottom of the window.
   const [dropUp, setDropUp] = useState(false);
 
   const rootRef = useRef(null);
@@ -68,8 +46,6 @@ export default function PlatformSelect({
     (startAt = "selected") => {
       const rect = triggerRef.current?.getBoundingClientRect();
       if (rect) {
-        // The panel is at most ~344px tall. With less than that below the
-        // trigger, and more above it, it opens upwards instead.
         const needed = Math.min(344, window.innerHeight * 0.52) + 12;
         setDropUp(window.innerHeight - rect.bottom < needed && rect.top > needed);
       }
@@ -95,7 +71,6 @@ export default function PlatformSelect({
     [isDisabled, onChange, value, close]
   );
 
-  // Step to the next selectable option, wrapping around.
   const move = useCallback(
     (delta) => {
       setActiveIndex((current) => {
@@ -111,8 +86,6 @@ export default function PlatformSelect({
     [options, isDisabled]
   );
 
-  // Close on an outside click or on a scroll that would leave the panel
-  // detached from its trigger.
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (event) => {
@@ -135,7 +108,6 @@ export default function PlatformSelect({
     };
   }, [open, close]);
 
-  // Keep the active option in view when the arrows walk past the panel edge.
   useEffect(() => {
     if (!open || activeIndex < 0) return;
     const node = listRef.current?.querySelector(`[data-index="${activeIndex}"]`);
@@ -178,7 +150,6 @@ export default function PlatformSelect({
       event.preventDefault();
       pick(options[activeIndex]);
     } else if (key.length === 1 && /\S/.test(key)) {
-      // Type-ahead, the one select behaviour people miss when it is gone.
       const now = Date.now();
       const state = typeahead.current;
       state.text = now - state.at > 900 ? key.toLowerCase() : state.text + key.toLowerCase();

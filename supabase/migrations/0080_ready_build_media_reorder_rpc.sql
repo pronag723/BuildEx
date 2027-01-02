@@ -1,6 +1,3 @@
--- Saving an existing listing reorders its current images before a new version
--- is attached. Keep that multi-row update behind a guarded RPC: browser RLS
--- evaluation can otherwise reject a legitimate owner update mid-save.
 create or replace function public.reorder_ready_build_media(
   p_listing uuid,
   p_media_ids uuid[]
@@ -38,8 +35,6 @@ begin
     raise exception 'Listing images are invalid';
   end if;
 
-  -- The final position has a per-listing unique constraint, so move all rows
-  -- out of the way before assigning the requested order.
   update public.ready_build_media
      set position = 10000 + positions.ordinality - 1
     from unnest(p_media_ids) with ordinality as positions(id, ordinality)

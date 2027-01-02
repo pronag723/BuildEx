@@ -12,12 +12,6 @@ import { useScrollLock } from "../../../lib/useScrollLock";
 import { getConversationQuota, searchPeople } from "../../../lib/chat/api";
 import { PersonRow } from "./ConversationList";
 
-// "New chat": find a person by @handle or name and open (or start) the thread.
-// Who the search can find is decided by search_people (0112) — builders by part
-// of a handle, everyone else only by their exact @handle.
-//
-// The daily allowance for new threads (0100) is only mentioned when it is
-// nearly used up; before that it is noise.
 const QUOTA_WARN_REMAINING = 5;
 
 export default function NewChatDialog({ open, onClose, onPick,onCreated,contacts=[] }) {

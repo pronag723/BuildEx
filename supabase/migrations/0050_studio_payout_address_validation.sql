@@ -1,6 +1,3 @@
--- Keep studio payout destinations safe at the data boundary as well as in the
--- account UI. NOT VALID preserves any legacy row that predates validation while
--- enforcing the rule for every new or updated destination.
 
 alter table public.studios
   drop constraint if exists studios_payout_details_format_check;

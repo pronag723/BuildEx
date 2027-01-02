@@ -1,6 +1,3 @@
--- Restore the preview availability flag accidentally omitted when migration
--- 0043 expanded builder_attach_delivery for managed studios. The chat delivery
--- card uses this flag to decide whether to offer its inline 3D viewer.
 
 create or replace function public.builder_attach_delivery(
   p_order uuid,

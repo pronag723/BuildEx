@@ -3,35 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LEAVE_MS, PULL_GO, PULL_MAX } from "./usePullToSwitch";
 
-// Wheel travel (px) past an end that switches works: about three notches of
-// a mouse wheel (~100 px each), or a short swipe on a trackpad.
 export const WHEEL_GO = 240;
-// Converts wheel travel into how far the content moves: it slows towards
-// PULL_MAX and reaches PULL_GO (where the ring is full) exactly at WHEEL_GO.
 const K = -Math.log(1 - PULL_GO / PULL_MAX) / WHEEL_GO;
-// Wheel events further apart than this start a new gesture.
 const GAP_MS = 160;
-// Stop scrolling short of WHEEL_GO and the pull springs back after this.
 const SETTLE_MS = 240;
-// Each wheel step eases into place instead of jumping a notch at a time.
 const STEP = "120ms ease-out";
 
-/**
- * The desktop dialog's version of usePullToSwitch: with the details column
- * scrolled to its end, keep scrolling the wheel the same way and the next
- * (or, at the top, the previous) work is offered, the content easing away
- * from the end as the ring fills; reach WHEEL_GO and it switches at once.
- * Stop short and it springs back.
- *
- * Trackpads keep sending wheel events for a while after the fingers lift
- * (momentum), so the pull only starts in a gesture that *began* at the end:
- * scrolling down to the bottom never carries straight on into the next work,
- * and after a switch the rest of that gesture is swallowed.
- *
- * Same contract as usePullToSwitch: `onPull(px, dir, step)` writes styles
- * directly (`step` is the transition for a non-zero step); state is
- * { phase, dir, armed, done }.
- */
 export function useWheelToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
   const [state, setState] = useState({ phase: "idle", dir: null, armed: false });
   const live = useRef(state);
@@ -50,8 +27,8 @@ export function useWheelToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    let gesture = null; // { dir } while this gesture may pull; null when it may not
-    let blocked = false; // the rest of a gesture that just switched works
+    let gesture = null;
+    let blocked = false;
     let travel = 0;
     let lastWheel = 0;
     let settleTimer = null;
@@ -68,7 +45,7 @@ export function useWheelToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
     };
 
     const onWheel = (event) => {
-      if (event.ctrlKey) return; // pinch zoom
+      if (event.ctrlKey) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1;
       const dy = event.deltaY * unit;
       if (Math.abs(event.deltaX * unit) > Math.abs(dy) || dy === 0) return;
@@ -94,7 +71,6 @@ export function useWheelToSwitch(ref, { canPrev, canNext, onSwitch, onPull }) {
       const { dir } = gesture;
       travel = Math.max(0, travel + (dir === "next" ? dy : -dy));
       window.clearTimeout(settleTimer);
-      // Scrolled back the other way past the end: an ordinary scroll again.
       if (travel === 0) {
         settle(dir);
         return;

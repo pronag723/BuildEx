@@ -9,9 +9,6 @@ import { BIO_MAX, DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from "../../../../lib/onb
 import HandleInput from "../../../onboarding/components/HandleInput";
 import { EditError, Spinner } from "./EditZone";
 
-// The inline editors that open in place of a profile block. Each one keeps
-// its own draft and hands it to `onSave`, which resolves to an error message
-// (shown here, editor stays open) or null (the owner closes it).
 
 function useSave(onSave) {
   const [saving, setSaving] = useState(false);
@@ -36,12 +33,10 @@ function DoneButton({ onClick, disabled, saving, label, className = "" }) {
   );
 }
 
-// ─── Name + @handle ─────────────────────────────────────────────────────────
 export function NameEditor({ userId, name, handle, onSave }) {
   const t = useT();
   const [draftName, setDraftName] = useState(name || "");
   const [draftHandle, setDraftHandle] = useState(handle || "");
-  // The saved handle is valid until HandleInput says otherwise.
   const [handleValid, setHandleValid] = useState(Boolean(handle));
   const { saving, error, run } = useSave(onSave);
   const nameRef = useRef(null);
@@ -93,7 +88,6 @@ export function NameEditor({ userId, name, handle, onSave }) {
   );
 }
 
-// ─── Bio ────────────────────────────────────────────────────────────────────
 export function BioEditor({ bio, onSave, onCancel }) {
   const t = useT();
   const [draft, setDraft] = useState(bio || "");

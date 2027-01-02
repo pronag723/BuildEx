@@ -6,8 +6,6 @@ export const metadata = {
   alternates: { canonical: "/legal/" }
 };
 
-// The page body is a client component (LegalIndexView) so it can follow the
-// interface language; this file stays a server component for its metadata.
 export default function LegalIndexPage() {
   return <LegalIndexView />;
 }

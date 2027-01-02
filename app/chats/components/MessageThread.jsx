@@ -27,10 +27,6 @@ import OrderStrip from "./OrderStrip";
 import { PreviewCard, PreviewComposer, Viewer3D } from "./Preview3D";
 import { activeOrder, DECLINE_REASONS, formatRub, shortDate } from "../../../lib/orders/brief.mjs";
 
-// Pinned at the very top of every thread. The old version of this notice
-// promised that BuildEx would review the conversation to settle a dispute — a
-// promise the payments layer used to back and no longer can. What it says now is
-// what is actually true: the arrangement is theirs, and abuse gets reported.
 function SafetyNotice() {
   const t = useT();
   return (
@@ -40,14 +36,6 @@ function SafetyNotice() {
   );
 }
 
-// ─── Lines that are not chat bubbles ────────────────────────────────
-// Legacy order events: orders were removed from the product, but real threads
-// still contain the rows the old lifecycle RPCs wrote. They degrade to a neutral
-// muted line so an old conversation still reads end to end.
-//
-// System lines (0112, msg_type='system') are written by database functions —
-// "Request closed" in a support thread, for now. Their body is English server
-// text, translated like every other server string.
 function SystemLine({ message, label }) {
   const t = useT();
   return (
@@ -60,9 +48,6 @@ function SystemLine({ message, label }) {
   );
 }
 
-// The text of an order step's system line (migration 0114), written from the
-// reader's side: "you" for their own steps, the other person's name otherwise.
-// Labels: `orders.events.<event>`.
 const ORDER_EVENTS = [
   "brief_edited", "offered", "taken", "offer_accepted", "offer_rejected",
   "declined", "delivered", "completed", "cancelled", "reminded", "chosen_other",
@@ -99,7 +84,6 @@ function DayChip({ iso }) {
   );
 }
 
-// The thread menu: mute, report. A small popover anchored to the "⋯" button.
 function ThreadMenu({ items }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -164,8 +148,6 @@ function ThreadMenu({ items }) {
   );
 }
 
-// The composer's "+": a photo, a 3D preview, or a brief when the other side
-// is a builder. Support threads only take photos.
 function AttachMenu({ disabled, canBrief, canPreview, onPhoto, onPreview, onBrief }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -240,9 +222,6 @@ function AttachMenu({ disabled, canBrief, canPreview, onPhoto, onPreview, onBrie
   );
 }
 
-// The opening of a new thread with a builder (stage-0 proposal П1): the brief
-// is the quickest way to a useful first answer, so it is offered before the
-// first message rather than hidden behind "+".
 function BriefIntro({ peerName, onBrief }) {
   const t = useT();
   return (
@@ -258,9 +237,6 @@ function BriefIntro({ peerName, onBrief }) {
   );
 }
 
-// The opening of an empty support thread: what support is for, the four
-// topics, and the two things people most often write in about that support
-// cannot actually fix.
 function SupportIntro({ topic, onPickTopic }) {
   const t = useT();
   return (
@@ -349,27 +325,19 @@ export default function MessageThread({
   const taRef = useRef(null);
   const fileRef = useRef(null);
 
-  // Lock page scroll while the image lightbox or the report dialog is open so the
-  // thread behind the dimmed overlay can't scroll.
   useScrollLock(!!lightboxUrl || reportOpen);
 
-  // Stick to the bottom as messages arrive / the thread switches.
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, loading, peer?.id, mode]);
 
-  // Reset the composer — and any half-written report — when switching threads.
-  // A thread opened from "Discuss a similar build" starts with that draft.
   useEffect(() => {
     setDraft(initialDraft || "");
     setReportOpen(false);
     setReportReason("");
   }, [peer?.id, isDraft, initialDraft, mode]);
 
-  // A report needs a thread that exists in the database, so it is offered once
-  // the first message has been sent, never on an unsent draft. Support threads
-  // are already a line to the moderators.
   const canReport = !isSupport && !isDraft && typeof onReport === "function";
   const canMute = !isDraft && typeof onToggleMute === "function";
 
@@ -388,10 +356,6 @@ export default function MessageThread({
     }
   }
 
-  // Clear the box optimistically so the thread feels instant, but put the text
-  // back if the send was refused — a new conversation can now be turned down by
-  // the rate limit in migration 0100, and the toast explaining that is no
-  // consolation for a message you have to retype.
   async function submit() {
     const body = draft.trim();
     if (length>limit || !body || sending || !canWrite) return;
@@ -418,14 +382,11 @@ export default function MessageThread({
 
   function onPickImage(e) {
     const file = e.target.files?.[0];
-    e.target.value = ""; // allow re-picking the same file
+    e.target.value = "";
     if (!file || sending) return;
     onSendImage?.(file);
   }
 
-  // Paste an image straight from the clipboard (screenshot, copied file) — same
-  // upload path as the photo button, just sourced from the paste event instead
-  // of the file picker. Non-image pastes fall through to normal text behavior.
   function onPaste(e) {
     if (sending) return;
     const items = e.clipboardData?.items;
@@ -442,18 +403,11 @@ export default function MessageThread({
     files.forEach((file) => onSendImage?.(file));
   }
 
-  // The other side of a thread is a person, not necessarily a builder — they
-  // may well be someone hiring. Fall back to their @handle, then to a neutral
-  // word, never to "Builder".
   const peerName = isSupport
     ? t("chat.support.fullName")
     : peer?.display_name || peer?.username || t("common.member");
   const canWrite = isSupport || isDraft || conversationMeta?.can_write !== false;
 
-  // Only builders have a page at /builders/profile, so only their @handle is a
-  // link. For everyone else the handle still shows — it just isn't clickable,
-  // rather than leading to a "builder not found" dead end. The inbox already
-  // knows (other_is_builder, 0112); a draft or an older database asks.
   const [lookedUpBuilder, setLookedUpBuilder] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -472,15 +426,11 @@ export default function MessageThread({
   const canBrief = !isSupport && peerHasProfile && typeof onOpenBrief === "function";
   const ordersById = Object.fromEntries((orders || []).map((o) => [o.id, o]));
   const openOrder = activeOrder(orders);
-  // "Ask a question" / "I have remarks" just hand the conversation back to the
-  // composer.
   const actions = orderActions && {
     ...orderActions,
     ask: () => taRef.current?.focus(),
   };
 
-  // While a support request is closed, its last "Request closed" line says how
-  // to reopen it: just write again.
   const lastClosedIndex = isSupport && supportStatus === "closed"
     ? messages.reduce((acc, m, i) => (m.msg_type === "system" && m.meta?.event === "support_closed" ? i : acc), -1)
     : -1;
@@ -504,7 +454,7 @@ export default function MessageThread({
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Header */}
+
       <div className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-line/[0.08] px-3 sm:px-4">
         <GlassButton
           type="button"
@@ -557,7 +507,7 @@ export default function MessageThread({
 
       {!isSupport && <OrderStrip order={openOrder} />}
 
-      {/* Messages */}
+
       <div className="bx-chat-paper relative flex min-h-0 flex-1 flex-col">
       <div ref={scrollRef} className="bx-scroll flex-1 overflow-y-auto px-3 py-5 space-y-1 min-h-0 sm:px-5">
         {!loading && !isSupport && <SafetyNotice />}
@@ -591,8 +541,6 @@ export default function MessageThread({
               !prev ||
               new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString();
 
-            // Order events and system lines render as a neutral centred line,
-            // not as left/right chat bubbles. Day chip still leads if needed.
             if (m.msg_type === "preview") {
               const mine = m.sender_id === meId;
               return (
@@ -650,11 +598,7 @@ export default function MessageThread({
             }
 
             const mine = m.sender_id === meId;
-            // Direct threads have exactly two participants, so the bubble side
-            // already says who is speaking — no per-message sender label.
             const imageUrl = m.msg_type === "image" ? chatImageUrl(m.meta) : null;
-            // In support, the moderators' messages carry a small "Moderator"
-            // label at the start of each run: the team answering, not a person.
             const staffRunStart =
               isSupport && !mine && (!prev || showDay || prev.sender_id === meId || prev.msg_type === "system");
             return (
@@ -731,7 +675,7 @@ export default function MessageThread({
       <JumpToLatest scrollRef={scrollRef} />
       </div>
 
-      {/* Composer */}
+
       <div className="flex-shrink-0 border-t border-line/[0.08] p-2.5 sm:p-3">
         {!canWrite && (
           <p className="mb-2 text-center text-xs text-ink-2">

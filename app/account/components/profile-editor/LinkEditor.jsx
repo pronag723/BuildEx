@@ -8,11 +8,6 @@ import { useT } from "../../../../lib/i18n/LanguageProvider";
 import { CONTACT_LINK_KEYS, contactLinkError, normalizeContactLink } from "../../../../lib/onboarding/contactLinks";
 import { EditError, Spinner } from "./EditZone";
 
-// Add or change one contact link: the platform, then the handle or URL.
-// `link` is the link being changed ({ type, value }) or null for a new one;
-// `taken` are the platforms other links already use (one link per platform).
-// onSave(next | null) gets the new link, or null for Delete, and resolves to
-// an error message or null.
 export default function LinkEditor({ link, taken, onSave, onCancel, className = "" }) {
   const t = useT();
   const existing = Boolean(link);

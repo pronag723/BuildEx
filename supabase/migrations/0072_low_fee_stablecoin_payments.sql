@@ -1,7 +1,4 @@
--- Crypto-only checkout: $5 marketplace floor, live multi-network USDT invoices,
--- and fee-free-to-the-builder USDT-BSC weekly payouts.
 
--- Preserve the latest placement logic while lowering both authoritative floors.
 do $$
 declare v_definition text;
 begin
@@ -156,8 +153,6 @@ $$;
 revoke all on function public.record_payment_event(uuid, text, jsonb) from public;
 grant execute on function public.record_payment_event(uuid, text, jsonb) to service_role;
 
--- Existing non-BSC preferences are deliberately cleared so nobody can
--- accidentally send a BEP-20 payout to a legacy TRON destination.
 update public.builder_profiles
    set payout_method = null, payout_details = null
  where payout_method is distinct from 'usdt_bsc'
@@ -200,8 +195,6 @@ alter table public.studios
   add constraint studios_payout_method_check
   check (payout_method is null or payout_method = 'usdt_bsc');
 
--- Historical payout rows keep their original network for auditability. New
--- request functions below can only create USDT-BSC rows.
 alter table public.payouts
   drop constraint if exists payouts_method_check;
 alter table public.payouts
@@ -231,8 +224,6 @@ begin
 end;
 $$;
 
--- Update the current studio settings function without discarding later business
--- rules that were added after the original studio migration.
 do $$
 declare v_definition text;
 begin

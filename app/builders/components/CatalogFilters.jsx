@@ -4,7 +4,6 @@ import { BUILD_TYPES, EXPERIENCE_OPTIONS } from "../data/builders";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// ─── Checkbox row (button-based for guaranteed click handling) ───────────────
 function FilterCheckbox({ label, checked, onChange }) {
   return (
     <button
@@ -38,9 +37,6 @@ function FilterGroup({ label, children }) {
   );
 }
 
-// ─── Main panel ───────────────────────────────────────────────────────────────
-// Lives inside the filter drawer. Groups are always open — there are only two,
-// and collapsing a short list of checkboxes saved nothing but a click.
 export default function CatalogFilters({
   minYears,
   onExperienceChange,
@@ -54,7 +50,7 @@ export default function CatalogFilters({
   const t = useT();
   return (
     <div>
-      {/* Favorites — signed-in users only */}
+
       {canFavorite && (
         <div className="border-b border-line/[0.08] py-4">
           <button

@@ -28,7 +28,7 @@ const HOVER_SCALE = 1.04;
 const HOVER_GROW = 0.08;
 const MAX_GROW_PX = 6;
 const DROPLET_GAP = 0.25;
-const lightOf = /* @__PURE__ */ new WeakMap();
+const lightOf =   new WeakMap();
 const lightGlass = (host) => lightOf.get(host)?.();
 const PULSE = 0.16;
 const NOD_AT = 0.15;
@@ -51,18 +51,18 @@ const GROW = 24;
 const GROW_WIDE = 128;
 const GLASS_CSS = `
 ${TEMPO_CSS}
-/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
+
 @layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
-/* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
-/* No grey flash on a tap: the glass answers the press itself. */
+
+
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
-/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
+
 @keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
 [data-glass-in]{animation:glass-in var(--glass-swap-time,.38s) var(--glass-swap-ease,cubic-bezier(.2,.8,.2,1)) both}
-/* What a button says changes letter by letter, each letter out of a blur and the dark (GlassSwap). */
+
 @keyframes glass-letter{from{opacity:0;filter:blur(10px) brightness(0)}}
 [data-glass-letter]{animation:glass-letter var(--glass-letter-time,.4s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-c,0) * .01s)}
 @keyframes glass-draw{from{stroke-dashoffset:25}}
@@ -70,9 +70,9 @@ ${TEMPO_CSS}
 @keyframes glass-spin{to{transform:rotate(1turn)}}
 [data-glass-spin]{animation:glass-spin .8s linear infinite}
 [data-glass-ready] [data-glass-fallback]{visibility:hidden}
-/* A hidden fallback stops moving too. Its marquee ran on unseen, on the main thread, and made the browser work out the page's layers again on every frame of anything else on the page. */
+
 [data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
-/* Reduced motion keeps what is not movement: a swap fades, a spinner breathes instead of turning. */
+
 @keyframes glass-fade{from{opacity:0}}
 @keyframes glass-breathe{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}[data-glass-spin]{animation:glass-breathe 1.6s ease-in-out infinite}}
@@ -84,7 +84,7 @@ function sameLook(a, b) {
   if (a.type !== b.type || a.key !== b.key) return false;
   const pa = a.props;
   const pb = b.props;
-  for (const key of /* @__PURE__ */ new Set([...Object.keys(pa), ...Object.keys(pb)])) {
+  for (const key of   new Set([...Object.keys(pa), ...Object.keys(pb)])) {
     const x = pa[key];
     const y = pb[key];
     if (key === "children") {
@@ -143,20 +143,14 @@ function GlassReveal({ word, shown, keep = false, children }) {
     const open = `max(var(--glass-open, 0), ${shown ? 1 : 0})`;
     return <span className="inline-flex items-center">
         {children}
-        {
-      /* (Until the word is measured it is as wide as it is, or not there: right from the first paint.) */
-    }
-        {
-      /* (`interpolate-size: numeric-only`: once measured, the width goes from `auto` to a number. On a page that sets `interpolate-size: allow-keywords` that is a transition, from the whole word to none: a closed button opened and shut by itself as the page loaded.) */
-    }
+
+
         <span
       aria-hidden={!shown}
       className={`block overflow-hidden [interpolate-size:numeric-only] transition-[width,opacity] ${GLASS_REVEAL}`}
       style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: open } : { maxWidth: `calc(999px * ${open})`, opacity: open }}
     >
-          {
-      /* (The space between the icon and the word is the word's own, so it opens with it: `--glass-gap`, else half an em.) */
-    }
+
           <span ref={text} className="block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap">
             {word}
           </span>
@@ -176,12 +170,12 @@ function GlassReveal({ word, shown, keep = false, children }) {
       </span>
     </span>;
 }
-const followed = /* @__PURE__ */ new WeakSet();
+const followed =   new WeakSet();
 function followGlass(root) {
   const engine = getGlassEngine();
   if (!engine || followed.has(root)) return;
   followed.add(root);
-  const placed = /* @__PURE__ */ new Map();
+  const placed =   new Map();
   let still = 0;
   engine.drive((dt) => {
     let moved = false;
@@ -282,22 +276,16 @@ function GlassLayer({
       key: "",
       at: 0,
       stale: true,
-      /** The surface colour the picture was last filled with. */
       fill: "",
-      // Where the glass and the page were when the picture was taken, and what the walk found:
-      // elements pinned to the viewport, and whether everything else scrolls as one piece.
       size: "",
       lx: 0,
       ly: 0,
       sx: 0,
       sy: 0,
       pinned: [],
-      /** Those of them the glass touched when the picture was taken, the only ones painted into it, and where, measured from the glass's place then. */
       painted: [],
       pins: [],
       rigid: false,
-      // A picture with room to spare (`slack`): how much each way (device px), the scale and offset
-      // it was drawn at, and the part of the page it holds, measured from where the glass was.
       ex: 0,
       ey: 0,
       a: 1,
@@ -305,12 +293,9 @@ function GlassLayer({
       e: 0,
       f: 0,
       box: { left: 0, top: 0, right: 0, bottom: 0 },
-      /** The size of the glass's canvas and the place the picture was read from, the last time it was. */
       read: "",
-      /** A scroll asked for the frame being drawn: the page went by as one piece, nothing behind the glass changed. */
       scrolled: false,
       timer: 0,
-      /** The glass this one melted into when the picture was taken (COHESION): left out of it. */
       near: void 0
     };
     const press = { x: 0, v: 0 };
@@ -362,10 +347,7 @@ function GlassLayer({
       ctx,
       dirty: true,
       visible: false,
-      // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
-      // button and takes the flash of a press; one that holds still (a card) is a surface.
       button: swell,
-      // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
       pull: pull && swell,
       grow: 1,
       step: (dt, still) => {
@@ -557,7 +539,6 @@ function GlassLayer({
           return [{ x, y: b.y + rise / 2, r: b.r * size, k: soft * (1 - 0.6 * closing) }];
         });
         return {
-          // The canvas is placed against the padding box; the glass is measured on the border box.
           left: -padX - host.clientLeft,
           top: -padTop - host.clientTop,
           width: w + 2 * padX + spare,
@@ -577,8 +558,6 @@ function GlassLayer({
             r: hy * py,
             k: lerp(bridge, Math.min(bridge, 4 * dip), closing)
           } : void 0,
-          // Shading bands deeper than a square corner would meet in diagonal seams: the bevel
-          // stays within the corner, and the bend keeps the depth it has on a pill.
           bevel: (corner === null ? bevel : Math.min(bevel, radius / unit * 1.2)) * Math.max(0.05, o?.bevel ?? 1),
           band: corner === null || hasDroplet ? void 0 : bevel * 0.35 * Math.max(0.05, o?.bendDepth ?? 1),
           shadow: 0.12 * lerp(0.55, 1, pc) * Math.max(0, o?.shadow ?? 1) / strength,
@@ -608,7 +587,6 @@ function GlassLayer({
           edgeClear: 0.2,
           cursorLight: o?.cursorLight ?? true,
           pointerLight: true,
-          // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
           reflection: !clear ? void 0 : {
             height: sh,
             live,
@@ -693,7 +671,6 @@ function GlassLayer({
                 drawDom(pc2, root, {
                   origin: { left: lx, top: ly },
                   region: reach2,
-                  // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
                   pinnedIn: region,
                   skip: (el) => el === host || el.hasAttribute("data-glass-skip") || !!view.near?.includes(el) || !!except && el.matches(except),
                   onStale: () => {
@@ -750,7 +727,6 @@ function GlassLayer({
           } : void 0,
           screenX: rect.left + rect.width / 2,
           screenY: rect.top + rect.height / 2,
-          // The host's scale on screen (its own and its ancestors'), without a pull's stretch, which the canvas undoes.
           scale: rect.width / Math.max(w * px, 1e-3)
         };
       },

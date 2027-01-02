@@ -2,16 +2,6 @@
 
 import { useState } from "react";
 
-/**
- * A person's avatar: a rounded square — the shape of a Minecraft player head —
- * everywhere on the site. Falls back to their initial on a neutral tile when
- * there is no image or it fails to load, so a missing avatar never shows up as
- * a blank or broken box.
- *
- * Give it either `size` (px; the corner radius and the initial scale with it)
- * or size it yourself through `className`. Callers resolve `src` (publicAsset
- * etc.) before passing it in.
- */
 export default function Avatar({ src, name, alt, size, className = "" }) {
   const [broken, setBroken] = useState(false);
   const initial = ((name || "?").trim().charAt(0) || "?").toUpperCase();

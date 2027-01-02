@@ -1,9 +1,4 @@
--- =============================================================================
--- BuildEx — managed studios: registration, team access, catalog orders + chat
--- Depends on 0041_managed_studios_core.sql.
--- =============================================================================
 
--- ─── Shared guards ───────────────────────────────────────────────────────────
 
 create or replace function public._require_buildex_admin()
 returns void
@@ -37,7 +32,6 @@ end;
 $$;
 revoke all on function public._require_studio_moderator(uuid) from public;
 
--- ─── BuildEx moderator invitation/admin RPCs ────────────────────────────────
 
 create or replace function public.admin_create_studio_moderator_invite(
   p_internal_name text,
@@ -119,7 +113,6 @@ $$;
 revoke all on function public.admin_configure_managed_studio(uuid, int, text) from public;
 grant execute on function public.admin_configure_managed_studio(uuid, int, text) to authenticated;
 
--- ─── Studio moderator registration ─────────────────────────────────────────
 
 create or replace function public.validate_studio_moderator_invite(p_code text)
 returns jsonb
@@ -189,7 +182,6 @@ begin
 
   insert into public.studios (
     name, slug, logo_url, moderator_id, rates, status, accepting_orders, claimed_at,
-    -- Legacy fields are inert but remain NOT NULL in the 0026 schema.
     studio_share_bps, promo_bps
   )
   values (
@@ -223,7 +215,6 @@ $$;
 revoke all on function public.complete_studio_registration(text, text, text, text, jsonb) from public;
 grant execute on function public.complete_studio_registration(text, text, text, text, jsonb) to authenticated;
 
--- ─── Studio moderator settings and employee codes ──────────────────────────
 
 create or replace function public.update_my_studio(
   p_name text,
@@ -349,7 +340,6 @@ $$;
 revoke all on function public.set_studio_employee_code_status(uuid, text) from public;
 grant execute on function public.set_studio_employee_code_status(uuid, text) to authenticated;
 
--- ─── Employee registration and availability ────────────────────────────────
 
 create or replace function public.validate_studio_employee_code(p_code text)
 returns jsonb
@@ -503,7 +493,6 @@ $$;
 revoke all on function public.remove_studio_employee(uuid) from public;
 grant execute on function public.remove_studio_employee(uuid) to authenticated;
 
--- ─── Conversation access helpers and policies ───────────────────────────────
 
 create or replace function public._can_read_conversation_message(
   p_conversation uuid,
@@ -652,7 +641,6 @@ $$;
 revoke all on function public.get_or_create_studio_conversation(uuid) from public;
 grant execute on function public.get_or_create_studio_conversation(uuid) to authenticated;
 
--- ─── Studio order placement ─────────────────────────────────────────────────
 
 create or replace function public.place_studio_order(
   p_studio uuid,
@@ -733,8 +721,6 @@ $$;
 revoke all on function public.place_studio_order(uuid, text, text, text) from public;
 grant execute on function public.place_studio_order(uuid, text, text, text) to authenticated;
 
--- Independent-builder placement must reject employee profiles even if someone
--- bypasses the catalog and calls the legacy RPC directly.
 create or replace function public.place_order(
   p_builder uuid,
   p_size text,
@@ -792,7 +778,6 @@ $$;
 revoke all on function public.place_order(uuid, text, text, text) from public;
 grant execute on function public.place_order(uuid, text, text, text) to authenticated;
 
--- ─── Assignment and reassignment ────────────────────────────────────────────
 
 create or replace function public.assign_studio_order(
   p_order uuid,
@@ -890,7 +875,6 @@ $$;
 revoke all on function public.assign_studio_order(uuid, uuid) from public;
 grant execute on function public.assign_studio_order(uuid, uuid) to authenticated;
 
--- ─── Read policies for studio order participants ────────────────────────────
 
 drop policy if exists "participants read orders" on public.orders;
 create policy "participants read orders"

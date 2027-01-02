@@ -1,6 +1,3 @@
--- Let a studio moderator delete their login without erasing order, payout, or
--- studio history. The studio is suspended and released so an administrator can
--- recover it later; the existing auth.users cascade then removes the profile.
 
 create or replace function public.delete_own_account()
 returns void

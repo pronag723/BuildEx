@@ -1,17 +1,4 @@
--- =============================================================================
--- BuildEx - payment reconciliation + fiat/card payout queue   [Stage 12 hardening]
---
--- Follow-up to 0031/0033:
---   * aligns builder_profiles.payout_method with the account UI
---     (usdt_trc20 / usdt_erc20 / fiat_card instead of legacy crypto/card)
---   * queues fiat/card withdrawal requests for admin off-ramp handling without
---     storing raw card numbers
---   * rejects paid webhooks whose fiat amount/currency does not match the order
---
--- Idempotent - safe to re-run.
--- =============================================================================
 
--- 1. Builder payout methods.
 
 do $$
 declare
@@ -62,7 +49,6 @@ begin
   end if;
 end$$;
 
--- 2. Payout queue status shape.
 
 do $$
 declare
@@ -241,7 +227,6 @@ $$;
 revoke all on function public.admin_mark_fiat_payout_sent(uuid, text) from public;
 grant execute on function public.admin_mark_fiat_payout_sent(uuid, text) to authenticated;
 
--- 3. Payment reconciliation hardening.
 
 create or replace function public.mark_order_paid_internal(
   p_order uuid,

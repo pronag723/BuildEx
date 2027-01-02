@@ -1,6 +1,3 @@
--- A ready-build purchase is created only through this guarded RPC. Explicitly
--- run it as the database owner with RLS disabled so the insert is not rejected
--- by the ledger's intentionally read-only browser policies.
 create or replace function public.create_ready_build_purchase(p_listing uuid)
 returns uuid
 language plpgsql

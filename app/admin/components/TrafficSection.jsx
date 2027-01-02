@@ -1,21 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Moderator console: where visitors and sign-ups come from
-//
-// Draws admin_traffic_summary (migration 0111) for a chosen window: headline
-// figures against the previous window, visits and sign-ups over time, then the
-// same two counts split by channel, by source, by tagged link and by landing
-// page. lib/traffic/TrafficRecorder.jsx is what fills the tables.
-//
-// Visits and sign-ups differ by an order of magnitude, so they get a chart
-// each on a shared time axis rather than two scales on one chart. Every count
-// is printed as a number; bars only show proportion.
-//
-// The link maker at the bottom builds ?ref= links for ads. Telegram (where the
-// current ads run) sends no referrer, so an untagged ad click arrives as
-// "direct" and cannot be told apart from someone typing the address.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -37,7 +21,6 @@ import {
   RefreshButton,
 } from "./shared";
 
-// Labels: `admin.traffic.periods.<key>`.
 const REPORTS = ["overview","sources","campaigns","landing","devices","langs","signups","all"].map(key => ({ key }));
 const PERIODS = [
   { key: "7", days: 7 },
@@ -46,8 +29,6 @@ const PERIODS = [
   { key: "all", days: 0 },
 ];
 
-// Fixed order, so two windows read the same way. "unknown" is sign-ups only:
-// accounts made before tracking began or in a browser that blocked storage.
 const CHANNELS = ["campaign", "search", "social", "referral", "direct", "unknown"];
 
 const SITE_ORIGIN = "https://buildex.builders";
@@ -63,7 +44,7 @@ function fmtNum(n, lang) {
 }
 
 function fmtPct(ratio, lang) {
-  if (ratio == null || !Number.isFinite(ratio)) return "—";
+  if (ratio == null || !Number.isFinite(ratio)) return "-";
   return new Intl.NumberFormat(localeFor(lang), {
     style: "percent",
     maximumFractionDigits: ratio < 0.1 ? 1 : 0,
@@ -74,8 +55,6 @@ function rate(signups, visits) {
   return visits > 0 ? signups / visits : null;
 }
 
-// "2026-10-28" as a local calendar day (new Date(string) would read it as UTC
-// midnight and show the day before anywhere west of Greenwich).
 function parseDay(day) {
   const [y, m, d] = String(day).split("-").map(Number);
   return new Date(y, (m || 1) - 1, d || 1);
@@ -94,7 +73,7 @@ function bucketLabel(day, step, lang) {
   const end = parseDay(day);
   end.setDate(end.getDate() + step - 1);
   const endIso = `${end.getFullYear()}-${end.getMonth() + 1}-${end.getDate()}`;
-  return `${dayLabel(day, lang)} – ${dayLabel(endIso, lang, true)}`;
+  return `${dayLabel(day, lang)} - ${dayLabel(endIso, lang, true)}`;
 }
 
 export default function TrafficSection() {
@@ -218,7 +197,6 @@ function TrackingNote({ summary }) {
       </p>
     );
   }
-  // Only worth saying when the window starts before tracking did.
   if (parseDay(summary.from) >= new Date(new Date(since).toDateString())) return null;
   return (
     <p className="flex items-start gap-2 rounded-xl border border-line/10 bg-line/[0.03] px-3 py-2.5 text-[12px] text-ink-2">
@@ -228,7 +206,6 @@ function TrackingNote({ summary }) {
   );
 }
 
-// ─── Headline figures ───────────────────────────────────────────────────────
 
 function Delta({ value, prev, kind = "count" }) {
   const t = useT();
@@ -294,7 +271,6 @@ function Kpis({ summary, period }) {
   );
 }
 
-// ─── Over time ──────────────────────────────────────────────────────────────
 
 function TrendCard({ summary, period, chart, setChart }) {
   const t = useT();
@@ -315,7 +291,7 @@ function TrendCard({ summary, period, chart, setChart }) {
           <PillTabs items={[{key:"line"}, {key:"bars"}]} value={chart} onChange={setChart}
             label={key => t("admin.board." + key)} />
         </div>
-        {/* The readout: the hovered bucket, or the whole window. */}
+
         <p className="text-[12px] tabular-nums text-ink-2" aria-live="polite">
           <span className="text-ink-3">
             {point ? bucketLabel(point.day, step, t.lang) : t(`admin.traffic.periods.${period}`)}
@@ -360,7 +336,7 @@ function TrendCard({ summary, period, chart, setChart }) {
           </div>
           {step > 1 && <p className="mt-1 text-[10px] text-ink-3">{t("admin.traffic.trend.weekly")}</p>}
 
-          {/* The same numbers as a table, for screen readers. */}
+
           <table className="sr-only">
             <caption>{t("admin.traffic.trend.title")}</caption>
             <thead>
@@ -471,7 +447,6 @@ function LinePlot({ series, field, max, height, hover, onHover, onSelect }) {
   );
 }
 
-// ─── Breakdowns ─────────────────────────────────────────────────────────────
 
 function ShareBar({ ratio }) {
   return (
@@ -484,7 +459,6 @@ function ShareBar({ ratio }) {
   );
 }
 
-// Name | Visits | Sign-ups | Conversion — the layout every breakdown shares.
 function BreakdownTable({ rows, nameHeader, renderName }) {
   const t = useT();
   const maxVisits = Math.max(1, ...rows.map((r) => r.visits || 0));
@@ -587,7 +561,7 @@ function CampaignsCard({ rows }) {
           nameHeader={t("admin.traffic.table.link")}
           renderName={(r) => (
             <p className="truncate">
-              <span className="font-medium text-ink">{r.source || "—"}</span>
+              <span className="font-medium text-ink">{r.source || "-"}</span>
               {(r.campaign || r.medium) && (
                 <span className="ml-1.5 text-[11px] text-ink-3">
                   {[r.campaign, r.medium].filter(Boolean).join(" · ")}
@@ -709,7 +683,6 @@ function RecentSignups({ rows }) {
   );
 }
 
-// ─── Tagged links ───────────────────────────────────────────────────────────
 
 function LinkMaker() {
   const t = useT();
@@ -717,8 +690,6 @@ function LinkMaker() {
   const [page, setPage] = useState("home");
   const [copied, setCopied] = useState(false);
 
-  // The same cleaning the recorder applies, so what you type is what the
-  // Tagged links table will show.
   const ref = useMemo(() => cleanLabel(label), [label]);
   const path = LINK_PAGES.find((p) => p.key === page)?.path || "/";
   const url = ref ? `${SITE_ORIGIN}${withBase(path)}?ref=${encodeURIComponent(ref)}` : "";

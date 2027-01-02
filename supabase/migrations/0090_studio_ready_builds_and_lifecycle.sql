@@ -1,7 +1,4 @@
--- Studio-owned ready builds, employee self-service departure, safe studio
--- deletion, and the moderator commission range requested for BuildEx.
 
--- Managed-studio commission is intentionally configurable from 0% to 100%.
 alter table public.studios drop constraint if exists studios_platform_commission_check;
 alter table public.studios add constraint studios_platform_commission_check
   check (platform_commission_bps is null or platform_commission_bps between 0 and 10000);
@@ -29,7 +26,6 @@ $$;
 revoke all on function public.admin_configure_managed_studio(uuid, int, text) from public;
 grant execute on function public.admin_configure_managed_studio(uuid, int, text) to authenticated;
 
--- Exactly one seller owns every listing. Existing listings remain builder-owned.
 alter table public.ready_builds add column if not exists studio_id uuid references public.studios(id) on delete restrict;
 alter table public.ready_builds alter column builder_id drop not null;
 alter table public.ready_builds drop constraint if exists ready_builds_exactly_one_seller;
@@ -270,7 +266,6 @@ begin
 end;
 $$;
 
--- Rebuild read policies around the normalized seller check.
 drop policy if exists "public active ready builds" on public.ready_builds;
 create policy "public active ready builds" on public.ready_builds for select using (
   is_active or public.can_manage_ready_build(id::text)
@@ -302,7 +297,6 @@ create policy "sellers read ready payouts" on public.ready_build_payouts for sel
   builder_id=auth.uid() or exists(select 1 from public.studios s where s.id=studio_id and s.moderator_id=auth.uid())
 );
 
--- Employee self-service departure. Busy/private is the safe independent default.
 create or replace function public.get_my_studio_leave_eligibility()
 returns jsonb language sql stable security definer set search_path=public set row_security=off as $$
   select jsonb_build_object(
@@ -336,8 +330,6 @@ revoke all on function public.get_my_studio_leave_eligibility() from public;
 revoke all on function public.leave_my_studio() from public;
 grant execute on function public.get_my_studio_leave_eligibility(), public.leave_my_studio() to authenticated;
 
--- Invitation acceptance creates a durable cleanup request for unsold assets,
--- deletes those listings, and only unlists listings with purchase history.
 create table if not exists public.ready_build_asset_cleanup_jobs(
   id uuid primary key default gen_random_uuid(),
   owner_user_id uuid not null,
@@ -396,7 +388,6 @@ $$;
 revoke all on function public.respond_to_studio_builder_invitation(uuid,text) from public;
 grant execute on function public.respond_to_studio_builder_invitation(uuid,text) to authenticated;
 
--- Ready-build studio proceeds participate in the existing studio balance.
 create or replace function public.get_my_studio_payout_summary()
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_studio uuid; v_earned bigint; v_reserved bigint; v_sent bigint;
@@ -416,8 +407,6 @@ begin
 end;
 $$;
 
--- Studio account deletion is blocked while buyer obligations remain. When it
--- proceeds, active employees are restored as private rookie builders.
 create or replace function public.get_my_studio_delete_eligibility()
 returns jsonb language sql stable security definer set search_path=public set row_security=off as $$
   with mine as (select id from public.studios where moderator_id=auth.uid()), blocked as (
@@ -439,9 +428,6 @@ begin
       and status in ('pending_payment','paid','in_progress','delivered','disputed')) then
     raise exception 'Complete all outstanding studio orders before deleting the studio';
   end if;
-  -- The delete-account Edge Function removes Storage objects through the
-  -- supported Storage API before calling this transaction. Do not delete from
-  -- storage.objects here (see migration 0055).
   if v_studio is not null then
     update public.builder_profiles bp set profile_type='independent',studio_id=null,studio_promo_bps=null,
       studio_promo_ends_at=null,rank='rookie',availability_status='busy',is_available=false

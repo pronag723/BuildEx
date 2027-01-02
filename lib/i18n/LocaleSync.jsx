@@ -1,13 +1,5 @@
 "use client";
 
-// Records the interface language as the account's email language the first
-// time a signed-in user is seen, if the account has none yet. After that the
-// stored value changes only when they use the header switch (LanguageSwitcher),
-// so a language picked on purpose is never overwritten by whatever browser
-// they happen to sign in from.
-//
-// One RPC per account per browser: a flag in localStorage remembers that it is
-// done, and is only set once the server confirms it.
 
 import { useEffect } from "react";
 import { useAuth } from "../auth/AuthContext";
@@ -27,7 +19,6 @@ export default function LocaleSync() {
     try {
       if (window.localStorage.getItem(flag)) return;
     } catch {
-      // Storage blocked: just make the (idempotent) call.
     }
     let cancelled = false;
     initMyLocale(lang).then(({ locale }) => {
@@ -39,8 +30,6 @@ export default function LocaleSync() {
     return () => {
       cancelled = true;
     };
-    // `lang` is read once, at the moment the account is first seen; a later
-    // switch is saved by LanguageSwitcher instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, userId]);
 

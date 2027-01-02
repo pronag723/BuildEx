@@ -1,5 +1,3 @@
--- Lower the standard commission schedule for solo builders.
--- Managed-studio commission settings remain unchanged.
 create or replace function public.commission_bps_for_rank(p_rank text)
 returns int
 language sql

@@ -1,10 +1,6 @@
--- Studio employee availability is a manual preference. Assignments may overlap
--- and must not change or lock that preference.
 
 drop index if exists public.studio_order_assignments_one_current_builder;
 
--- Restore builders whose status was set automatically by an order. Manual busy
--- choices are identified by busy_source = 'manual' and are left untouched.
 update public.studio_memberships
    set availability_status = 'available', busy_source = null
  where status = 'active'

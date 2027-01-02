@@ -26,7 +26,6 @@ test("a tagged link is a campaign, whatever the referrer", () => {
     ["campaign", "telegram", "post", "oct_test"]
   );
 
-  // Both: utm_source names the network, ?ref= the post.
   const both = visit("/?utm_source=telegram&ref=kbakeh");
   assert.deepEqual([both.source, both.campaign], ["telegram", "kbakeh"]);
 
@@ -119,7 +118,7 @@ test("device classes", () => {
   assert.equal(deviceClass(android), "mobile");
   assert.equal(deviceClass(androidTab), "tablet");
   assert.equal(deviceClass(mac, 0), "desktop");
-  assert.equal(deviceClass(mac, 5), "tablet"); // iPadOS
+  assert.equal(deviceClass(mac, 5), "tablet");
 });
 
 test("crawlers and automation are not visitors", () => {

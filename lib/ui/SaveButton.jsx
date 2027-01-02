@@ -4,18 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { GlassButton } from "./GlassAction";
 import BurstIcon, { useBurst } from "./BurstIcon";
 
-/**
- * The "save this builder" button: a bookmark that turns yellow, shared by the
- * feed card, the profile and the work viewers. (Hearts are for liking works.)
- *
- * `onToggle` is FavoritesContext's toggleFavorite (bound to this builder).
- * The bookmark flips the moment it is clicked; if the toggle resolves with
- * `{ ok: false }` it flips back and the burst is cut short.
- *
- * `stopPropagation` keeps a click inside a link (the feed card) from
- * following it. Everything else (aria-label, className, a visible label as
- * children) goes on the button.
- */
 export default function SaveButton({
   saved,
   onToggle,
@@ -26,7 +14,6 @@ export default function SaveButton({
   children,
   ...rest
 }) {
-  // What the user just asked for, shown until the context catches up.
   const [pending, setPending] = useState(null);
   const { fx, play, cancel, end } = useBurst();
 
@@ -60,7 +47,6 @@ export default function SaveButton({
     }
   };
 
-  // The card overlay stays lightweight; shared .btn actions use the WebGL material.
   const Button = /(?:^|\s)btn(?:\s|$)/.test(className) ? GlassButton : "button";
   return (
     <Button type="button" onClick={onClick} aria-pressed={shown} className={className} {...rest}>

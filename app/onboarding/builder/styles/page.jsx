@@ -1,12 +1,5 @@
 "use client";
 
-// /onboarding/builder/styles — retired step.
-//
-// Builder signup used to ask for styles here. Styles are gone (builders say
-// what they build in their bio), so signup is identity → portfolio. The path
-// stays as a client redirect so a half-finished signup or an old link does not
-// 404: the identity step's OnboardingGate forwards to wherever the user
-// actually is.
 
 import LatticeLoader from "../../../components/LatticeLoader";
 import { useEffect } from "react";

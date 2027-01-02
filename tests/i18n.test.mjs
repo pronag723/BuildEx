@@ -5,10 +5,6 @@ import test from "node:test";
 import { messages } from "../lib/i18n/messages/index.mjs";
 import { lookup, translate } from "../lib/i18n/translate.mjs";
 
-// The English dictionary is the source of truth; the Russian one has to have
-// exactly the same shape, or a key silently falls back to English (or worse,
-// renders as its own name). These tests also check that every key the code
-// asks for exists, and that Russian plurals pick the right form.
 
 const PLURAL_FORMS = new Set(["zero", "one", "two", "few", "many", "other"]);
 
@@ -72,7 +68,6 @@ test("Russian plurals pick one / few / many", () => {
   assert.deepEqual(forms("admin.builders.count"), [
     "1 профиль", "3 профиля", "5 профилей", "11 профилей", "21 профиль", "22 профиля", "25 профилей",
   ]);
-  // English keeps its two forms.
   assert.equal(translate("card.builds", { count: 1 }, "en"), "1 build");
   assert.equal(translate("card.builds", { count: 2 }, "en"), "2 builds");
 });
@@ -83,7 +78,6 @@ test("a missing Russian key falls back to English, never to nothing", () => {
   assert.equal(lookup("ru", "no.such.key"), "no.such.key");
 });
 
-// ── Every key the code names must exist ──────────────────────────────────────
 
 const ROOTS = ["app", "lib"];
 const SOURCE = /\.(?:js|jsx|mjs)$/;
@@ -108,8 +102,6 @@ const resolves = (key) => {
 };
 
 test("every dictionary key named in the code exists", () => {
-  // Any string literal shaped like "<namespace>.<path>" — t("…"), t.rich("…"),
-  // translate("…"), fallback keys and keys held in state all look like this.
   const literal = new RegExp(`["'\`]((?:${NAMESPACES.join("|")})\\.[A-Za-z0-9_.-]+)["'\`]`, "g");
   const missing = [];
   for (const file of ROOTS.flatMap((root) => walk(root))) {
@@ -148,11 +140,8 @@ test("vocabularies the UI looks up by key are all translated", () => {
 });
 
 test("the Russian legal documents mirror the English ones", () => {
-  // documents.ru.js imports documents.js, which imports lib/legal/constants —
-  // all plain ESM, read here as text to avoid a typeless-package warning.
   const en = readFileSync("app/legal/documents.js", "utf8");
   const ru = readFileSync("app/legal/documents.ru.js", "utf8");
-  // One entry per document, in order: how many sections it has.
   const sectionCounts = (source) =>
     source
       .split(/^ {2}(?:"[\w-]+"|\w+): \{/m)

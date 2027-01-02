@@ -37,13 +37,13 @@ export default function AcademyStats({ id, status }) {
   const rating = average(reviews.map(r => r.rating));
   const rank = scores?.rank_override || ranks.filter(([,count,min]) => works.length >= count && rating >= min).at(-1)[0];
   const marks = scores?.marks;
-  const format = n => n ? n.toLocaleString(ru ? "ru" : "en",{maximumFractionDigits:2}) + " / 5" : "—";
+  const format = n => n ? n.toLocaleString(ru ? "ru" : "en",{maximumFractionDigits:2}) + " / 5" : "-";
   return <aside className="w-full shrink-0 px-4 py-5 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-4rem)] xl:w-[300px] xl:self-start xl:overflow-y-auto">
     <section className="academy-glass space-y-4 p-5 text-sm">
       <h3 className="flex items-center gap-2 text-base font-semibold"><Award size={20}/>{ru ? "Моя статистика" : "My stats"}</h3>
       {status==="loading" || (id && !data) ? "…" : data?.error ? (ru ? "Не удалось загрузить статистику" : "Could not load stats") : <>
         <dl className="space-y-2">
-          {[[ru?"Ранг":"Rank",data?.builder ? rank : "—"],[ru?"Работы":"Builds",id ? works.length : "—"],[ru?"Отзывы":"Reviews",id ? reviews.length : "—"],[ru?"Средний отзыв":"Review rating",format(rating)],[ru?"Средний балл навыков":"Skill average",marks ? Math.round(average(marks)) + " / 100" : "—"]].map(([label,value]) =>
+          {[[ru?"Ранг":"Rank",data?.builder ? rank : "-"],[ru?"Работы":"Builds",id ? works.length : "-"],[ru?"Отзывы":"Reviews",id ? reviews.length : "-"],[ru?"Средний отзыв":"Review rating",format(rating)],[ru?"Средний балл навыков":"Skill average",marks ? Math.round(average(marks)) + " / 100" : "-"]].map(([label,value]) =>
             <div key={label} className="flex justify-between gap-2"><dt className="text-ink-3">{label}</dt><dd data-rank={value === rank ? rank : undefined} className="font-semibold tabular-nums">{value}</dd></div>)}
         </dl>
         <div className="space-y-3">

@@ -1,8 +1,3 @@
--- Correct the small-order custody strategy:
---   * buyers may pay USDT on BSC or TRON;
---   * each payment stays in its matching custody balance;
---   * builders are still paid USDT-BSC only;
---   * managed studios cannot be configured below BuildEx's 9% Master floor.
 
 alter table public.payments
   drop constraint if exists payments_requested_currency_check;
@@ -80,8 +75,6 @@ $$;
 revoke all on function public.record_pending_payment(uuid, text, int, text) from public;
 grant execute on function public.record_pending_payment(uuid, text, int, text) to service_role;
 
--- The current live project has no managed studio rows. Keeping this update
--- makes the migration safe for seeded/dev databases before replacing the check.
 update public.studios
    set platform_commission_bps = 900
  where platform_commission_bps is not null

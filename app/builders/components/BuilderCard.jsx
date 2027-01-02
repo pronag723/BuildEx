@@ -14,10 +14,6 @@ import Avatar from "../../../lib/ui/Avatar";
 import SaveButton from "../../../lib/ui/SaveButton";
 import { experienceLabel } from "../profile/[username]/components/profileText";
 
-// One builder in the feed. The whole card is the link to their profile, so it
-// carries no separate "View profile" button: what it spends its space on is
-// the work (a swipeable strip of their portfolio) and the few facts a client
-// scans for — who they are, how much they have shown, how long they have built.
 export default function BuilderCard({ builder, onCompare }) {
   const t = useT();
   const colors = useColors(builder.id);
@@ -33,10 +29,8 @@ export default function BuilderCard({ builder, onCompare }) {
   const { canFavorite, isFavorite, toggleFavorite } = useFavorites();
   const favorited = isFavorite(builder.id, "builder");
 
-  // How long they have been building (builder_profiles.building_since).
   const experience = experienceLabel(builder.building_since, t);
 
-  // Everything inside the card that is interactive must not follow its link.
   const stop = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -73,7 +67,7 @@ export default function BuilderCard({ builder, onCompare }) {
       className="builder-card relative card group flex flex-col overflow-hidden"
     >
       <Link aria-label={builder.display_name} className="absolute inset-0 z-[1]" href={`/builders/profile?u=${encodeURIComponent(builder.username)}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
-      {/* ── Portfolio strip ─────────────────────────────────────────────── */}
+
       <div
         className="group/media card-carousel relative aspect-[4/3] flex-shrink-0 overflow-hidden bg-raised"
 
@@ -120,7 +114,7 @@ export default function BuilderCard({ builder, onCompare }) {
               <Icon name="chevronRight" size={18} />
             </button>
 
-            {/* Slide position */}
+
             <div
               className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1"
               role="tablist"
@@ -143,8 +137,7 @@ export default function BuilderCard({ builder, onCompare }) {
           </>
         )}
 
-        {/* Presence — only when the builder is actually online (a real
-            heartbeat on profiles.last_seen_at, see lib/presence). */}
+
         {builder.online && (
           <div
             className="absolute left-2 top-2 z-10 flex h-6 items-center gap-1.5 rounded-md bg-black/55 px-1.5 text-[11px] font-medium text-white backdrop-blur-sm xs:px-2"
@@ -157,7 +150,6 @@ export default function BuilderCard({ builder, onCompare }) {
         )}
 
         {canFavorite && (
-          // stopPropagation: the card is a link, and the bookmark must not follow it.
           <SaveButton
             saved={favorited}
             onToggle={() => toggleFavorite(builder.id, "builder")}
@@ -169,7 +161,7 @@ export default function BuilderCard({ builder, onCompare }) {
         )}
       </div>
 
-      {/* ── Builder ─────────────────────────────────────────────────────── */}
+
       <div className="flex flex-1 flex-col gap-2.5 p-3 sm:p-4">
         <div className="flex items-center gap-2.5">
           <Avatar
@@ -220,9 +212,7 @@ export default function BuilderCard({ builder, onCompare }) {
           </p>
         )}
 
-        {/* The wrapper carries the "not on the narrowest cards" rule. Putting
-            `hidden xs:block` on the paragraph itself would beat the
-            `display: -webkit-box` that line-clamp needs. */}
+
         {builder.bio && (
           <div className="hidden xs:block">
             <p className="line-clamp-2 text-[13px] leading-relaxed text-ink-2">{builder.bio}</p>
@@ -231,7 +221,7 @@ export default function BuilderCard({ builder, onCompare }) {
         <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line/10 pt-3 text-xs text-ink-2">
           <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-ink">
             <Icon name="star" size={14} filled={!!rating} className={rating ? "text-amber-400" : "text-ink-3"} />
-            {rating ?? "—"} <span className="font-normal text-ink-3">/ 5</span>
+            {rating ?? "-"} <span className="font-normal text-ink-3">/ 5</span>
           </span>
           <span>{countReviews ? `${countReviews} ${t("profile.stats.reviews", { count: countReviews })}` : t("card.noReviews")}</span>
         </footer>

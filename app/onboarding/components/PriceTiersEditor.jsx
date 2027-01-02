@@ -28,7 +28,6 @@ function TierForm({ initial, onSave, onCancel, saving }) {
   const t = useT();
   const [form, setForm] = useState(initial);
   const digits = (key, max) => (event) => setForm((f) => ({ ...f, [key]: event.target.value.replace(/\D/g, "").slice(0, max) }));
-  // Whole rubles, 1–100 000 ₽: the column's CHECK (100–10 000 000 kopecks).
   const price = Number(form.priceFrom);
   const daysOk = !form.daysMin || !form.daysMax || Number(form.daysMin) <= Number(form.daysMax);
   const valid = form.name.trim().length > 0 && price >= 1 && price <= 100000 && daysOk;
@@ -68,14 +67,10 @@ function TierForm({ initial, onSave, onCancel, saving }) {
   );
 }
 
-// The builder's own price list: named tiers with a "from" price in USD and an
-// optional duration. Shown on the profile's Prices tab and in the sidebar.
-// `onChange` (optional) hears the list after every load, so a page that also
-// needs the tiers (the profile editor's work editor) stays in step.
 export default function PriceTiersEditor({ userId, onChange }) {
   const t = useT();
   const [tiers, setTiers] = useState(null);
-  const [editing, setEditing] = useState(null); // tier id, or "new"
+  const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 

@@ -7,9 +7,6 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n/LanguageProvider";
 
-// A yes/no question before something that can't be undone. Portalled to
-// <body> so no ancestor's transform or overflow can trap the fixed overlay.
-// Escape and a press on the backdrop cancel, unless the action is running.
 export default function ConfirmDialog({ open, title, body, confirmLabel, busy = false, error = null, onConfirm, onCancel }) {
   const t = useT();
   const confirmRef = useRef(null);

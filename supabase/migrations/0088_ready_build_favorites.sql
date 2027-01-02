@@ -1,5 +1,3 @@
--- Let signed-in users save individual ready-made builds through the existing
--- owner-scoped favorites table.
 
 alter table public.favorites
   add column if not exists ready_build_id uuid

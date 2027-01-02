@@ -4,18 +4,6 @@ import LatticeLoader from "../components/LatticeLoader";
 import { GlassAnchor, GlassButton } from "../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — one-click unsubscribe from message emails
-// Opened from the link at the bottom of every message email:
-//   /unsubscribe/?token=<user id>.<signature>
-// No sign-in: the email-unsubscribe Edge Function checks the token's signature
-// and turns profiles.email_on_message off. The visit itself is the click, so
-// the request goes out on load; the undo button turns emails back on with the
-// same token, in case a link scanner or a slip of the finger got here first.
-//
-// The token is read from window.location rather than useSearchParams, so the
-// static export needs no Suspense boundary for it.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import AuthShell from "../auth/components/AuthShell";
@@ -24,7 +12,6 @@ import { Icon } from "../../lib/icons";
 import { useT } from "../../lib/i18n/LanguageProvider";
 import { withBase } from "../home/utils";
 
-// "working" → "unsubscribed" ⇄ "resubscribed", or "invalid" / "error".
 export default function UnsubscribeView() {
   const t = useT();
   const [state, setState] = useState("working");

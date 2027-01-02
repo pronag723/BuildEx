@@ -8,17 +8,12 @@ import { SORT_OPTIONS } from "../data/builders";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// A small "Sort: Recommended ▾" control beside the result count, opening a
-// plain list with a check on the current choice. The per-option coloured icon
-// tiles and the "Default" badge it used to carry are gone — two options do not
-// need a legend.
 export default function CatalogSort({ sort, onSortChange }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
   const current = SORT_OPTIONS.find((o) => o.key === sort) || SORT_OPTIONS[0];
 
-  // Close on outside click
   useEffect(() => {
     function onPointerDown(e) {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -29,7 +24,6 @@ export default function CatalogSort({ sort, onSortChange }) {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
-  // Close on Escape
   useEffect(() => {
     function onKey(e) {
       if (e.key === "Escape") setOpen(false);

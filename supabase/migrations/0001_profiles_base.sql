@@ -1,8 +1,3 @@
--- =============================================================================
--- BuildEx — Base profiles table (idempotent baseline)
--- Run this first if your project does not already have the profiles table
--- from the README's minimum SQL. Safe to re-run.
--- =============================================================================
 
 create extension if not exists "pgcrypto";
 
@@ -35,9 +30,6 @@ create policy "users update own profile"
   on public.profiles for update
   using (auth.uid() = id);
 
--- Case-insensitive uniqueness for the @handle (stored in profiles.username).
--- The app already lowercases the handle on save; this index guarantees uniqueness
--- even if a future caller forgets, and makes lookups during availability checks fast.
 create unique index if not exists profiles_username_ci_unique
   on public.profiles (lower(username))
   where username is not null;

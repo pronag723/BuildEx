@@ -1,15 +1,7 @@
--- =============================================================================
--- BuildEx — managed studio marketplace (core schema)
---
--- Replaces the unused 0026 referral/promo concept with real studio accounts.
--- Existing independent builders/orders remain valid. The old columns are kept
--- for migration safety but no longer participate in new order economics.
--- =============================================================================
 
 create extension if not exists "pgcrypto";
 create extension if not exists citext;
 
--- ─── Moderator invitations ──────────────────────────────────────────────────
 
 create table if not exists public.studio_moderator_invites (
   id uuid primary key default gen_random_uuid(),
@@ -33,7 +25,6 @@ create policy "admins read studio moderator invites"
     select 1 from public.profiles p where p.id = auth.uid() and p.is_admin
   ));
 
--- ─── Convert studios into owned storefronts ─────────────────────────────────
 
 alter table public.studios
   add column if not exists moderator_id uuid references public.profiles(id) on delete restrict,
@@ -82,15 +73,10 @@ alter table public.studios
   add constraint studios_payout_method_check
     check (payout_method is null or payout_method in ('usdt_trc20', 'usdt_erc20', 'sepa_eur'));
 
--- Rows created by the retired referral program are not storefronts. Keep them
--- for ledger/audit history, but never expose or activate them until an admin
--- deliberately recovers ownership through the managed-studio console.
 update public.studios
    set status = 'suspended', accepting_orders = false
  where moderator_id is null;
 
--- Active storefronts are public. A moderator can see their own pending or
--- suspended studio; admins can see everything.
 drop policy if exists "studios public read" on public.studios;
 create policy "studios public read"
   on public.studios for select
@@ -100,11 +86,8 @@ create policy "studios public read"
     or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
   );
 
--- All writes use RPCs. This also prevents a moderator from setting BuildEx's
--- platform commission through PostgREST.
 revoke insert, update, delete on public.studios from anon, authenticated;
 
--- ─── Studio portfolio ───────────────────────────────────────────────────────
 
 create table if not exists public.studio_portfolio_images (
   id uuid primary key default gen_random_uuid(),
@@ -141,11 +124,7 @@ create policy "moderator manages studio portfolio"
     select 1 from public.studios s where s.id = studio_id and s.moderator_id = auth.uid()
   ));
 
--- The existing public portfolios bucket stores files under the owning user's
--- UUID. Studio moderators remain the storage owner, while this table gives the
--- images studio ownership at the application layer.
 
--- ─── Employee code batches and memberships ──────────────────────────────────
 
 create table if not exists public.studio_employee_codes (
   id uuid primary key default gen_random_uuid(),
@@ -199,13 +178,10 @@ create policy "members and moderator read memberships"
     or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
   );
 
--- Mark builder profiles so employees can be excluded from public discovery.
 alter table public.builder_profiles
   add column if not exists profile_type text not null default 'independent',
   add column if not exists pending_employee_code citext;
 
--- Detach referral-era membership. Managed employment is represented only by
--- studio_memberships and is established through a new employee code.
 update public.builder_profiles
    set studio_id = null,
        studio_promo_bps = null,
@@ -218,7 +194,6 @@ alter table public.builder_profiles
   add constraint builder_profiles_profile_type_check
     check (profile_type in ('independent', 'studio_employee'));
 
--- ─── Orders and assignment history ──────────────────────────────────────────
 
 alter table public.orders alter column builder_id drop not null;
 alter table public.orders
@@ -229,8 +204,6 @@ alter table public.orders
   add column if not exists studio_earnings_kopecks int,
   add column if not exists employee_owed_kopecks int;
 
--- In 0026-0040, studio_id was only an independent-builder referral snapshot.
--- Clear that obsolete association before enforcing exactly one real provider.
 update public.orders set studio_id = null where builder_id is not null;
 
 alter table public.orders drop constraint if exists orders_provider_exactly_one;
@@ -311,7 +284,6 @@ create policy "earnings participant read"
     or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
   );
 
--- ─── Permanent buyer ↔ studio conversations ─────────────────────────────────
 
 alter table public.conversations
   alter column user_a drop not null,
@@ -341,7 +313,6 @@ create unique index if not exists conversations_studio_client_unique
   on public.conversations (studio_id, client_id)
   where conversation_type = 'studio_client';
 
--- ─── Studio reviews and favorites ───────────────────────────────────────────
 
 alter table public.reviews alter column builder_id drop not null;
 alter table public.reviews
@@ -367,7 +338,6 @@ alter table public.favorites
 create unique index if not exists favorites_user_studio_unique
   on public.favorites (user_id, studio_id) where studio_id is not null;
 
--- ─── Studio withdrawals ─────────────────────────────────────────────────────
 
 alter table public.payouts alter column builder_id drop not null;
 alter table public.payouts
@@ -392,7 +362,6 @@ create policy "participants read payouts"
     or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
   );
 
--- ─── Column grants used by onboarding ───────────────────────────────────────
 
 grant insert (
   id, tagline, pending_studio_code, pending_employee_code, profile_type,
@@ -406,7 +375,6 @@ grant update (
   is_available, specialties, build_types, rates
 ) on public.builder_profiles to authenticated;
 
--- Old referral entry points must not be usable by clients.
 revoke execute on function public.redeem_studio_code(text) from public, anon, authenticated;
 revoke execute on function public.validate_studio_code(text) from public, anon, authenticated;
 revoke execute on function public.finalize_studio_code() from public, anon, authenticated;

@@ -1,31 +1,19 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Builder-centric data model
-// The feed's shared constants plus the pure filter/sort helpers the catalog
-// applies to the live builder rows loaded by fetchBuilders.js.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { STYLES, BUILD_TYPES, ITEMS_PER_PAGE } from "./offers";
 import { seededShuffle } from "./feedOrder";
 import { experienceYears } from "../../../lib/works/format.mjs";
 
-// Re-export shared constants so consumers only need one import.
 export { STYLES, BUILD_TYPES, ITEMS_PER_PAGE };
 
-// ─── Sort options (builder-centric) ─────────────────────────────────────────
-// "featured" is the default: a randomised order (seeded per visit) so every
-// builder gets equal exposure instead of being ranked by join date.
 export const SORT_OPTIONS = [
   { key: "featured",   label: "Recommended" },
   { key: "newest",     label: "Recently Joined" },
 ];
 
-// The default ordering when no explicit sort is chosen.
 export const DEFAULT_SORT = "featured";
 
-// Experience filter: "at least N full years", from builder_profiles.building_since.
 export const EXPERIENCE_OPTIONS = [1, 3, 5];
 
-// ─── Pure filter / sort helpers (easy to move server-side) ──────────────────
 export function filterBuilders(builders, filters) {
   const { query = "", buildTypes = [], minYears = 0 } = filters;
 
@@ -50,8 +38,6 @@ export function filterBuilders(builders, filters) {
   });
 }
 
-// `seed` only matters for the "featured" (randomised) ordering; it's ignored by
-// every deterministic sort. Passing it always keeps the call site simple.
 export function sortBuilders(builders, sort, seed = 0) {
   const result = [...builders];
   switch (sort) {
@@ -61,9 +47,6 @@ export function sortBuilders(builders, sort, seed = 0) {
       );
     case "featured":
     default:
-      // Randomised, but stable for a given seed (held constant across the
-      // profile round-trip). Re-anchor on username so the order is fully
-      // determined by the seed rather than the feed's arrival order.
       return seededShuffle(
         result.sort((a, b) => (a.username || "").localeCompare(b.username || "")),
         seed

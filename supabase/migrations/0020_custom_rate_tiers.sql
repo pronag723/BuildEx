@@ -1,35 +1,7 @@
--- =============================================================================
--- BuildEx — Custom rate tiers
---
--- Builders can now offer more than the three built-in sizes (small/medium/large)
--- by adding any number of custom tiers under generated keys in
--- builder_profiles.rates. Each tier carries its own { enabled, blocks, price,
--- label, icon, pos } — see lib/pricing.js.
---
--- For orders this means:
---   • orders.building_size may now hold a custom tier key, not just the enum.
---   • orders.size_label snapshots the tier's human name at order time, so order
---     dashboards / chat / the admin queue can render "Castle pack" even though
---     SIZE_META only knows the three built-ins.
---
--- This migration:
---   1. adds orders.size_label
---   2. relaxes the building_size CHECK (any non-empty key, ≤ 64 chars)
---   3. redefines place_order to accept any offered tier key + snapshot the label
---   4. redefines mark_order_paid so the chat "Order paid" card carries the label
---   5. redefines list_open_disputes to expose size_label to /admin
---
--- Idempotent — safe to re-run.
--- =============================================================================
 
--- ─── 1. size_label column ───────────────────────────────────────────────────
 alter table public.orders
   add column if not exists size_label text;
 
--- ─── 2. relax the building_size CHECK ───────────────────────────────────────
--- The original inline check pinned building_size to ('small','medium','large').
--- Drop any check constraint that still references the column, then add a loose
--- non-empty guard so custom tier keys (e.g. "c1717…") are accepted.
 do $$
 declare
   c text;
@@ -58,11 +30,6 @@ begin
   end if;
 end$$;
 
--- ─── 3. place_order — accept any offered tier + snapshot its label ───────────
--- Redefinition of the 0014 version. Differences: the hard-coded size enum check
--- is gone (any key the builder actually offers is valid) and the tier's display
--- label is snapshotted into orders.size_label. Commission still comes from the
--- builder's current rank; everything else is preserved.
 create or replace function public.place_order(
   p_builder uuid,
   p_size text,
@@ -127,10 +94,8 @@ begin
     raise exception 'Style not offered by builder';
   end if;
 
-  -- Snapshot the tier's human name so order surfaces don't depend on SIZE_META.
   v_label := nullif(btrim(coalesce(v_tier ->> 'label', '')), '');
 
-  -- Commission rate comes from the builder's current rank (Stage 9).
   v_commission_bps := public.commission_bps_for_rank(coalesce(v_rank, 'rookie'));
   v_commission := (v_price * v_commission_bps) / 10000;
   v_earnings := v_price - v_commission;
@@ -154,10 +119,6 @@ $$;
 revoke all on function public.place_order(uuid, text, text, text) from public;
 grant execute on function public.place_order(uuid, text, text, text) to authenticated;
 
--- ─── 4. mark_order_paid — carry size_label into the chat event meta ──────────
--- Redefinition of the 0010 version. Only addition: the snapshotted size_label is
--- selected and placed into the order_event meta so the "Order paid" chat card
--- can name a custom tier. Payment + escrow logic is unchanged (still MOCK).
 create or replace function public.mark_order_paid(p_order uuid)
 returns void
 language plpgsql
@@ -201,7 +162,7 @@ begin
   v_conv := public._ensure_order_conversation(p_order);
   perform public._post_order_event(
     p_order, v_conv, 'paid',
-    'Order paid — escrowed until you confirm the delivery.',
+    'Order paid - escrowed until you confirm the delivery.',
     jsonb_build_object(
       'size', v_size,
       'size_label', v_size_label,
@@ -216,9 +177,6 @@ $$;
 revoke all on function public.mark_order_paid(uuid) from public;
 grant execute on function public.mark_order_paid(uuid) to authenticated;
 
--- ─── 5. list_open_disputes — expose size_label to the admin queue ────────────
--- Redefinition of the 0015 version. Adds size_label to the returned columns so
--- /admin renders custom tier names. Admin self-check + ordering unchanged.
 drop function if exists public.list_open_disputes();
 create or replace function public.list_open_disputes()
 returns table (
@@ -246,7 +204,7 @@ begin
   if not exists (
     select 1 from public.profiles p where p.id = auth.uid() and p.is_admin
   ) then
-    return;  -- not an admin → empty result, no error
+    return;
   end if;
 
   return query
@@ -266,5 +224,4 @@ $$;
 revoke all on function public.list_open_disputes() from public;
 grant execute on function public.list_open_disputes() to authenticated;
 
--- Reload PostgREST schema cache so the redefined RPCs + new column are picked up.
 notify pgrst, 'reload schema';

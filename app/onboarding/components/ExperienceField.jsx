@@ -3,9 +3,6 @@
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import YearPicker, { yearsText } from "../../../lib/ui/YearPicker";
 
-// "Building since <year>". The profile turns it into "N years building", so it
-// never goes stale the way a typed-in number of years would. The year comes
-// from the same popover grid the profile editor uses.
 export default function ExperienceField({ value, onChange, id = "building-since" }) {
   const t = useT();
   const span = yearsText(value, t);

@@ -10,16 +10,6 @@ import { BUILDER_ONBOARDING_START } from "../../../lib/onboarding/state";
 import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// "Are you a builder?" in the feed. Signing in lands everyone on the feed now
-// (lib/auth/redirects.js), so this is where a new builder finds the way into
-// onboarding: a banner above the grid until it is dismissed, then a slim
-// reminder inside the grid. Guests see it too — onboarding sends them through
-// /login and back. Builders never see either, and neither do accounts that
-// aren't new: anyone who signed up before the prompt shipped, or more than a
-// week ago, has already made their choice (the menus still offer it).
-//
-// Dismissal is remembered per browser only; losing it just shows the banner
-// once more.
 
 const DISMISS_KEY = "bx-builder-prompt";
 const PROMPT_SHIPPED_AT = Date.parse("2026-10-28T22:00:00Z");
@@ -38,13 +28,10 @@ function readDismissed() {
   }
 }
 
-/** Which prompt the feed shows: "banner", "inline", or null for none. */
 export function useBuilderPrompt() {
   const { status, user } = useAuth();
   const isBuilder = useIsBuilder();
   const eligible = status !== "authenticated" || isNewAccount(user?.created_at);
-  // null until read after mount, so the static render never flashes a banner
-  // at someone who already closed it.
   const [dismissed, setDismissed] = useState(null);
 
   useEffect(() => {
@@ -63,9 +50,6 @@ export function useBuilderPrompt() {
   return { mode, dismiss };
 }
 
-// Kept small on purpose: on a phone it sits in the first screen above the
-// cards, so it is three short lines (title, one sentence, two small buttons)
-// rather than a hero block that pushes the builders out of view.
 export function BecomeBuilderBanner({ onDismiss }) {
   const t = useT();
   return (
@@ -97,7 +81,6 @@ export function BecomeBuilderBanner({ onDismiss }) {
   );
 }
 
-/** The reminder that takes a full row inside the grid once the banner is gone. */
 export function BecomeBuilderInline() {
   const t = useT();
   return (

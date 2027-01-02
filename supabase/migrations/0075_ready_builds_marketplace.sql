@@ -1,5 +1,3 @@
--- Ready-made builds marketplace. Listings are owned by independent builders,
--- while every paid purchase snapshots an immutable world-file version.
 create extension if not exists "pgcrypto";
 
 create table public.ready_builds (

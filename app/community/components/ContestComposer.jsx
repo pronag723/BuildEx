@@ -1,9 +1,5 @@
 "use client";
 
-// "Announce a contest": a title, the rules, an optional prize line, an end
-// date and optional photos. Posting goes through create_contest (0119), which
-// checks the end date (an hour to a year from now), the photos and the daily
-// cap it shares with topics.
 
 import { useEffect, useState } from "react";
 import { useT } from "../../../lib/i18n/LanguageProvider";
@@ -15,7 +11,6 @@ const TITLE_MAX = 120;
 const BODY_MAX = 10000;
 const DAY = 24 * 60 * 60 * 1000;
 
-// <input type="datetime-local"> wants local "YYYY-MM-DDTHH:mm".
 function toLocalInput(date) {
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;

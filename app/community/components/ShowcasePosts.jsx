@@ -6,10 +6,6 @@ import { GradientCarousel } from "./CommunityGallery";
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// # showcase: what people chose to publish to the community (migration 0118).
-// A 4:3 tile grid, newest or most liked. A tile opens the post in
-// the channel column (PostView). Hearts are likes (the forum's "helpful"),
-// the yellow bookmark saves the post (the forum's save).
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -110,7 +106,6 @@ export function PostGridSkeleton({ count = 8 }) {
   );
 }
 
-// Likes and saves shared by the grid and the Saved tab.
 export function usePostActions(setPosts, showNotice, { dropUnsaved = false } = {}) {
   const t = useT();
   const { user } = useAuth();

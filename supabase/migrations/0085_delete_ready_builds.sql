@@ -1,6 +1,3 @@
--- Builders may permanently remove unsold ready-made listings. Deletion is
--- split in two so Storage objects are removed through the Storage API while
--- the ownership policy can still verify the listing owner.
 create or replace function public.prepare_ready_build_delete(p_listing uuid)
 returns table(image_paths text[], world_paths text[], preview_paths text[])
 language plpgsql

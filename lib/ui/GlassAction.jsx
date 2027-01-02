@@ -3,9 +3,6 @@
 import Link from "next/link";
 import { GlassLayer, GlassSwap } from "./liquid-glass/glass-layer";
 
-// Keep BuildEx's native elements, semantics, classes and event handlers.
-// Secondary/ghost actions are transparent; primary and destructive actions
-// keep their original white/red/brand colour in the tinted material.
 function materialFor(material, className) {
   if (material) return material;
   return /\bbtn-(primary|outline|danger)\b/.test(className) || !/\bbtn-(secondary|ghost)\b/.test(className)
@@ -55,8 +52,6 @@ export function GlassLink({
   );
 }
 
-// Plain anchors keep their exact URL, download behaviour and target instead
-// of being converted to a Next.js client-side navigation link.
 export function GlassAnchor({
   children, className = "", material: requested, pull, blur, tint, optics, swap = false, ...props
 }) {

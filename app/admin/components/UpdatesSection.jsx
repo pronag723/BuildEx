@@ -3,14 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Moderator console: the "BuildEx Updates" channel (migration 0112)
-//
-// Write a post (or an event with dates), see it exactly as members will — the
-// preview is the channel's own card — and publish. With "Notify" on, every
-// member who has not muted the channel gets a bell; the confirm step says how
-// many before anything is sent. Published posts can be taken down and back.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -38,7 +30,6 @@ const EMPTY = {
   notify: true,
 };
 
-// <input type="datetime-local"> speaks local wall time without a zone.
 function localToIso(value) {
   if (!value) return null;
   const d = new Date(value);

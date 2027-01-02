@@ -1,58 +1,11 @@
--- =============================================================================
--- BuildEx — Chat foundation: support, updates channel, mutes, people search
--- (chat + community plan, stage 1 — see CHAT_COMMUNITY_STAGE0.md)
---
--- What this adds
--- --------------
---   1. messages: a `system` msg_type, one rule for what counts as unread, and
---      a narrower INSERT policy. Until now a client could insert ANY allowed
---      msg_type with ANY meta — a fake `order_event`, or an `image` whose
---      meta.url points at someone else's server. Clients may now insert only
---      `text`, and `image` whose file sits in their own chat-media folder.
---      Every other type is written by SECURITY DEFINER functions.
---   2. Support: conversation_type 'support' — one thread per user, with no
---      fixed counterpart. The user and every moderator (profiles.is_admin) can
---      read and write it. public.support_threads carries the topic and the
---      closed flag; open / waiting is derived from who wrote last.
---   3. public.conversation_mutes — "Mute notifications" on a thread. The bell
---      and the email queue skip muted threads; the unread count still counts.
---   4. Updates channel: public.announcements, written only by moderators, read
---      by every signed-in user. It is one feed, not a copy of every post in
---      thirty conversations. public.announcement_reads holds each person's
---      read cursor and mute switch.
---   5. list_my_conversations() — rebuilt with the counterpart's builder flag
---      and last_seen_at (online dots), the mute flag and the support thread.
---      A moderator's inbox still shows only their OWN support thread, never
---      everyone's: those live in the /admin console.
---   6. search_people() and my_conversation_quota() for "New chat".
---   7. The bell (0100) and the email queue (0104) learn about support threads
---      and mutes. Moderators get a bell for new support messages, not email.
---
--- Nothing here deletes or rewrites user data. conversations and messages are
--- on the never-touch-destructively list; this only widens a CHECK constraint
--- and adds a type.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated —
--- Supabase grants new functions to both roles directly — then grants back
--- exactly what the app calls.
---
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 1. MESSAGES ────────────────────────────────────────────────────────────
 
--- 1a. A `system` line: written by functions, never by clients (see 1c). Its
--- meta always carries {"event": ...}. Stage 2 adds `brief`, stage 3 `preview`.
 alter table public.messages drop constraint if exists messages_msg_type_check;
 alter table public.messages
   add constraint messages_msg_type_check
   check (msg_type in ('text', 'order_event', 'image', 'system'));
 
--- 1b. What lights an unread badge. text and image always do; a system line
--- only when the function that wrote it says so (meta.unread = true) — a
--- closed support request, say, should not. Legacy order_event rows never do
--- (the 0025 lesson: your own order actions used to light your own dot).
 create or replace function public._counts_as_unread(p_type text, p_meta jsonb)
 returns boolean
 language sql
@@ -69,10 +22,6 @@ $$;
 
 revoke all on function public._counts_as_unread(text, jsonb) from public, anon, authenticated;
 
--- 1c. What a client may insert by itself. An image's file must live in the
--- sender's own chat-media folder, and its url must be that file's public
--- address. The app now builds the address from `path`, so `url` is kept only
--- for older rows and for the admin views that still read it.
 create or replace function public._client_message_ok(p_sender uuid, p_type text, p_meta jsonb)
 returns boolean
 language sql
@@ -105,10 +54,7 @@ create policy "participants send messages"
   );
 
 
--- ─── 2. SUPPORT THREADS ─────────────────────────────────────────────────────
 
--- 2a. The shape check gains a third kind of conversation. The first two
--- branches are 0041's, unchanged.
 alter table public.conversations drop constraint if exists conversations_shape_check;
 alter table public.conversations
   add constraint conversations_shape_check check (
@@ -148,7 +94,6 @@ $$;
 revoke all on function public._is_admin(uuid) from public, anon, authenticated;
 grant execute on function public._is_admin(uuid) to authenticated;
 
--- 2b. Read/write access: 0064's definitions plus the support branch.
 create or replace function public._can_read_conversation_message(
   p_conversation uuid,
   p_message_created_at timestamptz
@@ -221,11 +166,6 @@ as $$
   );
 $$;
 
--- 2c. One row per support conversation. Status is derived, not stored:
---   closed_at set                       → closed
---   the user wrote last                 → open (waiting on us)
---   a moderator wrote last              → waiting (on the user)
--- A new message from the user reopens a closed thread (2d).
 create table if not exists public.support_threads (
   conversation_id uuid primary key
     constraint support_threads_conversation_id_fkey references public.conversations(id) on delete cascade,
@@ -265,8 +205,6 @@ $$;
 
 revoke all on function public._support_status(timestamptz, timestamptz, timestamptz) from public, anon, authenticated;
 
--- 2d. Keep the timestamps current. A no-op for every non-support message (no
--- row matches the primary key).
 create or replace function public.support_thread_on_message()
 returns trigger
 language plpgsql
@@ -296,8 +234,6 @@ create trigger messages_support_thread
   after insert on public.messages
   for each row execute function public.support_thread_on_message();
 
--- 2e. The user's side. Called before their first support message; returns the
--- thread id, creating it on first use. Picking a topic again just updates it.
 create or replace function public.open_support_thread(p_topic text default null)
 returns uuid
 language plpgsql
@@ -343,8 +279,6 @@ $$;
 revoke all on function public.open_support_thread(text) from public, anon, authenticated;
 grant execute on function public.open_support_thread(text) to authenticated;
 
--- 2f. The moderator's inbox. p_status: 'open' | 'waiting' | 'closed' | null.
--- unread_count is what the CALLING moderator has not read yet.
 create or replace function public.admin_list_support_threads(p_status text default null)
 returns table (
   conversation_id uuid,
@@ -412,7 +346,6 @@ $$;
 revoke all on function public.admin_list_support_threads(text) from public, anon, authenticated;
 grant execute on function public.admin_list_support_threads(text) to authenticated;
 
--- 2g. Close or reopen. Closing leaves a line in the thread the user can see.
 create or replace function public.admin_set_support_closed(p_conversation uuid, p_closed boolean)
 returns void
 language plpgsql
@@ -452,7 +385,6 @@ revoke all on function public.admin_set_support_closed(uuid, boolean) from publi
 grant execute on function public.admin_set_support_closed(uuid, boolean) to authenticated;
 
 
--- ─── 3. MUTES ───────────────────────────────────────────────────────────────
 
 create table if not exists public.conversation_mutes (
   conversation_id uuid not null
@@ -511,17 +443,14 @@ revoke all on function public.set_conversation_muted(uuid, boolean) from public,
 grant execute on function public.set_conversation_muted(uuid, boolean) to authenticated;
 
 
--- ─── 4. UPDATES CHANNEL ─────────────────────────────────────────────────────
 
 create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
   kind text not null default 'post',
   title text not null,
   body text not null,
-  -- An optional button under the post: a site path ("/about") or an https link.
   link_url text,
   link_label text,
-  -- Events show their dates on the post.
   event_starts_at timestamptz,
   event_ends_at timestamptz,
   created_by uuid
@@ -554,7 +483,6 @@ create policy "signed-in users read announcements"
   to authenticated
   using (hidden_at is null or public._is_admin(auth.uid()));
 
--- Who posted and how many were notified stay server-side.
 revoke all on table public.announcements from anon, authenticated;
 grant select (id, kind, title, body, link_url, link_label, event_starts_at, event_ends_at, created_at, hidden_at)
   on public.announcements to authenticated;
@@ -569,9 +497,6 @@ create table if not exists public.announcement_reads (
 alter table public.announcement_reads enable row level security;
 revoke all on table public.announcement_reads from anon, authenticated;
 
--- The pinned row in the inbox: how many posts I have not read, whether I muted
--- the channel, and the newest post. Posts from before the account existed do
--- not count as unread — a new member should not open the site to a badge.
 create or replace function public.my_announcements_summary()
 returns table (
   unread_count int,
@@ -649,8 +574,6 @@ $$;
 revoke all on function public.set_announcements_muted(boolean) from public, anon, authenticated;
 grant execute on function public.set_announcements_muted(boolean) to authenticated;
 
--- Who a post's bell would reach: everyone but the author, minus those who
--- muted the channel. The console shows this number before sending.
 create or replace function public.admin_announcement_audience()
 returns int
 language plpgsql
@@ -723,7 +646,6 @@ begin
     update public.announcements set notified_count = v_count where id = v_id;
   end if;
 
-  -- The author has seen their own post.
   insert into public.announcement_reads (user_id, last_read_at)
   values (auth.uid(), now())
   on conflict (user_id) do update set last_read_at = excluded.last_read_at;
@@ -758,9 +680,6 @@ revoke all on function public.admin_set_announcement_hidden(uuid, boolean) from 
 grant execute on function public.admin_set_announcement_hidden(uuid, boolean) to authenticated;
 
 
--- ─── 5. THE INBOX ───────────────────────────────────────────────────────────
--- 0043's columns and studio logic are kept as they were (studio rows are
--- dormant and the app skips them); the new columns are appended at the end.
 drop function if exists public.list_my_conversations();
 create function public.list_my_conversations()
 returns table (
@@ -894,13 +813,6 @@ revoke all on function public.list_my_conversations() from public, anon, authent
 grant execute on function public.list_my_conversations() to authenticated;
 
 
--- ─── 6. NEW CHAT: PEOPLE SEARCH + QUOTA ─────────────────────────────────────
--- Who a search finds (≥2 characters, at most 20 rows):
---   • builders whose profile is not hidden, by part of the @handle or name;
---   • anyone you already have a chat with, the same way;
---   • anyone at all, but only by their exact @handle.
--- Members without a builder profile are not public, so a search box must not
--- let a stranger list them all.
 create or replace function public.search_people(p_query text)
 returns table (
   id uuid,
@@ -959,7 +871,6 @@ $$;
 revoke all on function public.search_people(text) from public, anon, authenticated;
 grant execute on function public.search_people(text) to authenticated;
 
--- How many NEW conversations the caller has opened against 0100's limits.
 create or replace function public.my_conversation_quota()
 returns table (hour_used int, hour_limit int, day_used int, day_limit int)
 language sql
@@ -980,9 +891,7 @@ revoke all on function public.my_conversation_quota() from public, anon, authent
 grant execute on function public.my_conversation_quota() to authenticated;
 
 
--- ─── 7. THE BELL AND THE EMAIL QUEUE ────────────────────────────────────────
 
--- 7a. One unread bell row per person per thread, updated in place (0100's rule).
 create or replace function public._upsert_thread_notification(
   p_user uuid,
   p_type text,
@@ -1015,10 +924,6 @@ $$;
 revoke all on function public._upsert_thread_notification(uuid, text, text, text, text, timestamptz)
   from public, anon, authenticated;
 
--- 7b. 0100's trigger, now aware of support threads and mutes.
---   direct:  the other person, unless they muted the thread.
---   support: a moderator's reply → the user ("BuildEx Support"), unless muted;
---            the user's message → every moderator, linking to the console.
 create or replace function public.notify_conversation_message()
 returns trigger
 language plpgsql
@@ -1088,10 +993,6 @@ $$;
 
 revoke all on function public.notify_conversation_message() from public, anon, authenticated;
 
--- 7c. 0104's email trigger. Same burst rules; the recipient is now worked out
--- for support replies too (moderators are not emailed — the email links to
--- /chats, and their support work happens in /admin), and muted threads are
--- skipped like opted-out people.
 create or replace function public.queue_message_email()
 returns trigger
 language plpgsql
@@ -1178,9 +1079,6 @@ $$;
 
 revoke all on function public.queue_message_email() from public, anon, authenticated;
 
--- 7d. 0104's claim, with two changes: a thread muted since the burst opened is
--- skipped ('muted'), and a support reply is signed "BuildEx Support" rather
--- than with the moderator's own name. Everything else is 0104 verbatim.
 create or replace function public.claim_message_emails(p_limit int default 20)
 returns table (
   email_id uuid,
@@ -1304,8 +1202,6 @@ begin
      where c.id = r.conversation_id;
     v_support := coalesce(v_support, false);
 
-    -- A hidden builder's threads are not amplified by email — but a moderator
-    -- answering support is never "a hidden builder".
     if v_reason is null and not v_support and exists (
       select 1 from public.builder_profiles bp
        where bp.id = r.sender_id
@@ -1429,7 +1325,6 @@ grant execute on function public.claim_message_emails(int) to service_role;
 
 notify pgrst, 'reload schema';
 
--- Verification (read-only): the new objects exist and the policy is in place.
 select
   (select count(*) from pg_constraint where conname = 'conversations_shape_check') as shape_check,
   (select count(*) from pg_policies where tablename = 'messages' and policyname = 'participants send messages') as insert_policy,

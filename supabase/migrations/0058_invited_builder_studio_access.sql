@@ -1,6 +1,3 @@
--- Allow an invited builder to read the public studio fields embedded in their
--- pending invitation. This is intentionally limited to the invited studio and
--- does not expose private studio settings or team data.
 
 drop policy if exists "invited builders read invited studio" on public.studios;
 create policy "invited builders read invited studio"

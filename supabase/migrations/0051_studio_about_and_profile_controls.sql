@@ -1,6 +1,3 @@
--- Align managed-studio profile controls with the builder profile workflow.
--- Adds a public About field, an atomic registration wrapper that stores it,
--- and narrow moderator RPCs for About and instant availability updates.
 
 alter table public.studios
   add column if not exists about text;

@@ -1,6 +1,3 @@
--- Production recovery for projects where the ready-build deletion migration
--- was not applied or PostgREST cached the schema before the functions existed.
--- Repeating these definitions is intentional and idempotent.
 create or replace function public.prepare_ready_build_delete(p_listing uuid)
 returns table(image_paths text[], world_paths text[], preview_paths text[])
 language plpgsql

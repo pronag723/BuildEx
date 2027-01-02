@@ -1,6 +1,3 @@
--- Allow a studio moderator to permanently remove an employee invite code.
--- The SECURITY DEFINER boundary keeps ownership checks private and prevents a
--- browser client from deleting another studio's codes directly.
 
 create or replace function public.delete_studio_employee_code(p_code_id uuid)
 returns void

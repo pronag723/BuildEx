@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "../../lib/i18n/LanguageProvider";
 import "./LatticeLoader.css";
 
-// Clockwise perimeter of the 3×3 grid. The centre stays dim.
 const orbit = [0, 1, 2, 5, 8, 7, 6, 3];
 const marks = { done: [3, 7, 5, 2], error: [0, 2, 4, 6, 8] };
 

@@ -1,12 +1,5 @@
 "use client";
 
-// Optimistic "helpful" (a like, on a Showcase post) and save for an open topic
-// or post and its replies, after lib/works/engagement's like: the state flips
-// the moment it is clicked, the RPC confirms it, and on an error it flips back
-// with a message. No reload of the whole thread for a toggle.
-//
-// `setData` holds { topic, replies } (TopicView / PostView); `showNotice`
-// shows a toast.
 
 import { useCallback } from "react";
 import { serverMessage } from "../../../lib/i18n/serverText.mjs";
@@ -22,8 +15,6 @@ export function useForumToggles(setData, showNotice) {
     [setData]
   );
 
-  // The count after the server's answer: what it was, minus the old mark,
-  // plus the new one (the server's state wins over the optimistic guess).
   const settle = (prev, on) => Math.max(0, prev.helpful_count - (prev.helpful_by_me ? 1 : 0) + (on ? 1 : 0));
 
   const flip = useCallback(
@@ -44,7 +35,6 @@ export function useForumToggles(setData, showNotice) {
   const toggleTopicHelpful = useCallback((topic) => flip("topic", topic, patchTopic), [flip, patchTopic]);
   const toggleReplyHelpful = useCallback((reply) => flip("reply", reply, (f) => patchReply(reply.id, f)), [flip, patchReply]);
 
-  // Returns { ok } so SaveButton can undo its own flip on a failure.
   const toggleSave = useCallback(
     async (topic) => {
       const was = Boolean(topic.saved_by_me);

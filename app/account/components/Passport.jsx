@@ -25,7 +25,7 @@ export default function Passport({ children, stats, builder = false }) {
           <div key={key} className="flex flex-col gap-1">
             <dt className="text-xs text-ink-2">{t("profile.passport." + key)}</dt>
             <dd className="order-first flex flex-wrap items-center gap-1 text-lg font-semibold tabular-nums sm:gap-2 sm:text-2xl">
-              <Icon size={16} aria-hidden="true" />{value?.toLocaleString(t.lang) ?? "—"}
+              <Icon size={16} aria-hidden="true" />{value?.toLocaleString(t.lang) ?? "-"}
             </dd>
           </div>
         ))}

@@ -16,10 +16,6 @@ import { LikeButton, WorkCoauthors, WorkFacts, discussLabel, viewsLabel } from "
 import { SwitchHint, applyLeaveStyles, applyPullStyles } from "./switchHint";
 import { useWheelToSwitch } from "./useWheelToSwitch";
 
-// Desktop: one work in a dialog over the profile — photos on the left with
-// thumbnails of this work only, details and actions on the right. Scrolling
-// the details on past their end moves to the next work, past the top to the
-// previous one (useWheelToSwitch).
 export default function WorkDialog({
   work,
   builder,
@@ -66,8 +62,6 @@ export default function WorkDialog({
     canPrev: Boolean(prevWork),
     canNext: Boolean(nextWork),
     onSwitch: (to) => onOpenWork(to === "next" ? nextWork : prevWork),
-    // Short details that don't fill the column stay put (moving them would
-    // only push the title out of view); the hint opens all the same.
     onPull: (px, to, step) => {
       const details = detailsRef.current;
       const fills = details && details.scrollHeight > details.clientHeight;
@@ -80,12 +74,10 @@ export default function WorkDialog({
       applyLeaveStyles(bodyRef.current, (dir === "next" ? nextBoxRef : prevBoxRef).current, dir, "120px");
   }, [phase, dir]);
 
-  // A switched-to work starts at the top of its details.
   useEffect(() => {
     if (detailsRef.current) detailsRef.current.scrollTop = 0;
   }, [work.id]);
 
-  // Animations inside (a like's burst) bubble up too.
   const ownEvent = (handler) => (event) => {
     if (event.target === event.currentTarget) handler();
   };
@@ -109,8 +101,7 @@ export default function WorkDialog({
         onClick={(event) => event.stopPropagation()}
         className="flex h-[min(760px,92vh)] w-[min(1240px,96vw)] overflow-hidden rounded-2xl border border-line/[0.08] bg-surface shadow-pop"
       >
-        {/* Photos: the whole photo, with a blurred copy of it filling the
-            space around it instead of black bars. */}
+
         <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-black">
           {photo && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -167,7 +158,7 @@ export default function WorkDialog({
           )}
         </div>
 
-        {/* Details */}
+
         <div className="flex w-[380px] flex-shrink-0 flex-col border-l border-line/[0.08]">
           <div className="flex h-[68px] flex-shrink-0 items-center gap-2.5 border-b border-line/[0.08] pl-5 pr-3">
             <Avatar src={builder.avatar} name={builder.display_name} size={38} />
@@ -189,8 +180,7 @@ export default function WorkDialog({
             </GlassButton>
           </div>
 
-          {/* The details scroll; scrolling on past an end offers the next or
-              previous work, its hint opening in the gap the content leaves. */}
+
           <div className="relative min-h-0 flex-1 overflow-hidden">
           <div ref={detailsRef} className="bx-scroll absolute inset-0 overflow-y-auto overscroll-contain">
           <div

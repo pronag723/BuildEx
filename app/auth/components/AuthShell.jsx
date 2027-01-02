@@ -9,8 +9,6 @@ import { Icon } from "../../../lib/icons";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import LanguageSwitcher from "../../../lib/i18n/LanguageSwitcher";
 
-// Sign-in pages: the site header without the navigation (there is one thing
-// to do here) and a narrow centred column.
 export default function AuthShell({ children }) {
   const t = useT();
 

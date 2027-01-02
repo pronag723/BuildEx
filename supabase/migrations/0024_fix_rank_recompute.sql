@@ -1,28 +1,4 @@
--- =============================================================================
--- BuildEx — Fix: rank not recomputed on review (regression from 0016)
---
--- 0014_ranks.sql added `recompute_builder_rank()` to the END of both
--- buyer_confirm_complete and leave_review so a builder is promoted the moment a
--- completed order or a new rating crosses a threshold.
---
--- 0016_notifications.sql then REDEFINED leave_review to add the "New review"
--- notification — but in doing so it reverted to the 0013 body and DROPPED the
--- `recompute_builder_rank()` call. Result: leaving a review refreshes
--- avg_rating / completed_orders but never re-derives builder_profiles.rank, so a
--- builder sitting at e.g. 5 completed orders + 4.25★ stays 'rookie' forever even
--- though they qualify for 'advanced'. (buyer_confirm_complete was untouched by
--- 0016 and still recomputes rank correctly — only leave_review regressed.)
---
--- This migration:
---   1. Redefines leave_review = the 0016 version (review-stats refresh + builder
---      notification) PLUS the missing recompute_builder_rank() call.
---   2. Backfills every existing builder's rank in one pass, fixing anyone already
---      stuck below the rank their metrics earn.
---
--- Idempotent — safe to re-run.
--- =============================================================================
 
--- ─── leave_review — refresh stats, re-derive rank, then notify ───────────────
 create or replace function public.leave_review(
   p_order uuid,
   p_rating int,
@@ -74,13 +50,9 @@ begin
   values (p_order, me, v_builder, p_rating, v_body)
   returning id into v_review_id;
 
-  -- Stage 8: refresh avg_rating / reviews_count …
   perform public.recompute_builder_review_stats(v_builder);
-  -- Stage 9 (regressed in 0016, restored here): … then re-derive rank from the
-  -- refreshed metrics, since a new rating can cross a rank threshold.
   perform public.recompute_builder_rank(v_builder);
 
-  -- Stage 11: tell the builder a new review landed.
   perform public._notify(
     v_builder,
     'review',
@@ -96,8 +68,6 @@ $$;
 revoke all on function public.leave_review(uuid, int, text) from public;
 grant execute on function public.leave_review(uuid, int, text) to authenticated;
 
--- ─── Backfill: fix every builder already stuck below their earned rank ───────
 select public.recompute_all_ranks();
 
--- Force PostgREST to reload its schema cache (same pattern as prior migrations).
 notify pgrst, 'reload schema';

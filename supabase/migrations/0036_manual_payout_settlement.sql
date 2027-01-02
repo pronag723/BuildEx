@@ -1,10 +1,3 @@
--- =============================================================================
--- BuildEx - manual admin settlement for builder withdrawals
---
--- Approved withdrawals are no longer pushed through an automated provider flow.
--- Admins review requests, send funds manually, then record the settlement or
--- failure here.
--- =============================================================================
 
 alter table public.payouts
   add column if not exists payout_reference text

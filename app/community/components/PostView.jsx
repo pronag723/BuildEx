@@ -4,10 +4,6 @@ import Composer from "../../chats/components/Composer";
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// One Showcase post, opened in the channel column: the gallery (arrow keys
-// and thumbnails), the caption, the author with a link to their
-// profile if they are a builder, and the comments — which are forum replies,
-// so quoting, "helpful", editing, reports and moderation are the topic's.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -183,11 +179,11 @@ export default function PostView({ postId, onBack, onLoaded, embedded = false })
   const signedIn = status === "authenticated";
   const meId = user?.id || null;
   const isAdmin = profile?.is_admin === true;
-  const [data, setData] = useState(null); // { topic, replies } | { missing: true }
+  const [data, setData] = useState(null);
   const [draft, setDraft] = useState("");
   const [quote, setQuote] = useState(null);
   const [sending, setSending] = useState(false);
-  const [editing, setEditing] = useState(null); // "post" | reply id
+  const [editing, setEditing] = useState(null);
   const [report, setReport] = useState(null);
   const [notice, setNotice] = useState(null);
   const [flight, setFlight] = useState(0);
@@ -234,7 +230,6 @@ export default function PostView({ postId, onBack, onLoaded, embedded = false })
           setData({ topic, replies });
         }
       } catch {
-        // Keep the conversation visible until the next refresh.
       } finally {
         pending = false;
       }

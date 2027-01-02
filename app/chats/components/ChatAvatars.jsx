@@ -4,8 +4,6 @@ import Avatar from "../../../lib/ui/Avatar";
 import { Icon } from "../../../lib/icons";
 import { isOnline } from "../../../lib/presence/api";
 
-// A person's avatar with the presence dot in its corner — only while they are
-// really on the site (profiles.last_seen_at inside the presence window).
 export function PresenceAvatar({ src, name, size = 44, lastSeenAt, ring = "ring-surface" }) {
   const online = isOnline(lastSeenAt);
   const dot = size >= 40 ? 11 : 9;
@@ -23,8 +21,6 @@ export function PresenceAvatar({ src, name, size = 44, lastSeenAt, ring = "ring-
   );
 }
 
-// The two system threads get neutral tiles, not coloured ones: the wordmark
-// for the official channel, a lifebuoy for support.
 function Tile({ size, children }) {
   return (
     <span

@@ -1,22 +1,3 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Legal documents
-//
-// BuildEx is a directory. It lists builders who chose to publish a profile,
-// shows their work and their own contact links, and carries messages between
-// them and the people who want to hire them. It does not process payments, is
-// not a party to any agreement between a client and a builder, and takes no
-// responsibility for how a deal turns out. Every document here has to say that
-// and nothing more generous.
-//
-// The payment policy, the seller terms and the ready-made build licence were
-// removed with the features they described. The database keeps the old
-// acceptance and refund records — those are history, not promises.
-//
-// These are written in plain, conservative English by people who are not
-// lawyers. They are deliberately modest about what BuildEx offers and make no
-// attempt at jurisdiction-specific drafting. Have a lawyer read them before
-// relying on them.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { LEGAL_EFFECTIVE_DATE, LEGAL_VERSIONS } from "../../lib/legal/constants";
 
@@ -32,7 +13,7 @@ export const legalDocuments = {
     sections: [
       ["What BuildEx is", [
         "BuildEx is a directory. Minecraft builders publish a profile with their own portfolio, the styles they work in, and the ways they want to be contacted. Anyone can browse those profiles, and signed-in users can send a builder a message here.",
-        "That is the whole of the service. BuildEx introduces people to each other. Everything that follows an introduction — what gets built, for how much, by when, and how it is paid for — is arranged directly between the client and the builder.",
+        "That is the whole of the service. BuildEx introduces people to each other. Everything that follows an introduction - what gets built, for how much, by when, and how it is paid for - is arranged directly between the client and the builder.",
         notAParty
       ]],
       ["No payments through BuildEx", [
@@ -55,7 +36,7 @@ export const legalDocuments = {
         "Give accurate information, keep your account secure, and tell us promptly at mcbuildex@gmail.com if you think someone else has used it. You are responsible for what happens through your account."
       ]],
       ["Your content", [
-        "You keep ownership of what you upload — your avatar, portfolio images, profile text and messages. By publishing them on BuildEx you give BuildEx permission to store, display and distribute them for the purpose of running the directory, and to show them in the ordinary way search engines and link previews display a public page.",
+        "You keep ownership of what you upload - your avatar, portfolio images, profile text and messages. By publishing them on BuildEx you give BuildEx permission to store, display and distribute them for the purpose of running the directory, and to show them in the ordinary way search engines and link previews display a public page.",
         "You must have the right to publish what you upload. Do not upload someone else's builds, screenshots or renders as your own, and do not upload anything you are not permitted to share.",
         "You can edit or remove your content, or delete your account, from your account page. Deleting an account removes the profile and its images; copies may persist for a time in backups, and messages already sent remain visible to the person you sent them to."
       ]],
@@ -63,7 +44,7 @@ export const legalDocuments = {
         "A builder can publish works (photos with a title, description and the people credited as co-authors), a price list and how long they have been building. All of it is entered by the builder. A price on a profile is the builder's own indicative starting price, not an offer by BuildEx; the real price is agreed with the builder and paid to them directly.",
         "Crediting someone as a co-author links their name to your work. Only credit people who really worked on it; a credited builder can remove their name at any time.",
         "A brief can also be posted publicly on \"Looking for a builder\" in the Community. A posted request is visible to everyone, signed in or not, together with your display name and avatar, for 30 days or until you close it. Builders respond in a chat. BuildEx does not check requests or responses and is not a party to anything agreed.",
-        "Briefs and orders in a chat are a record that the client and the builder keep of what they asked for and agreed — the price, the deadline and each step up to the client confirming the order is complete. BuildEx is not a party to that agreement, does not handle payment, and does not check that the work was done; an order marked complete only means the client said so.",
+        "Briefs and orders in a chat are a record that the client and the builder keep of what they asked for and agreed - the price, the deadline and each step up to the client confirming the order is complete. BuildEx is not a party to that agreement, does not handle payment, and does not check that the work was done; an order marked complete only means the client said so.",
         "Reviews are the opinions of the users who wrote them. Before a review can be published, BuildEx checks only that the reviewer and the builder have exchanged messages here, or that the reviewer confirmed an order with that builder as complete. It does not check that any work was done or paid for, or that a review is accurate, and it does not endorse what a review says. Builders cannot delete reviews about them, but anyone can report a review, and a moderator may hide one that breaks these terms or the Community Policy.",
         "Likes, view counts and reply times are rough indicators produced automatically. They may be incomplete or inaccurate, and they say nothing about the quality of a builder's work."
       ]],
@@ -77,7 +58,7 @@ export const legalDocuments = {
       ]],
       ["Availability and disclaimers", [
         "BuildEx is provided free of charge, as it is and as available. It may be changed, interrupted or discontinued at any time, and nothing here promises that it will be available, complete, accurate or error-free.",
-        "To the fullest extent the law allows, BuildEx gives no warranties about the service or about any user of it, and is not responsible for the conduct of any user, for any content a user publishes, or for any loss arising out of a dealing between a client and a builder — including work that is not delivered, not as described, or paid for and never received.",
+        "To the fullest extent the law allows, BuildEx gives no warranties about the service or about any user of it, and is not responsible for the conduct of any user, for any content a user publishes, or for any loss arising out of a dealing between a client and a builder - including work that is not delivered, not as described, or paid for and never received.",
         mandatoryRights
       ]],
       ["Limitation of liability", [
@@ -100,11 +81,11 @@ export const legalDocuments = {
         "When you sign in with Google or Discord, BuildEx receives an account identifier, your email address, and the display name and picture attached to that account. It does not receive your password.",
         "When you sign in with an email code instead, BuildEx keeps the email address you enter as your account's address. See \"Signing in with an email code\" below.",
         "If you publish a builder profile, BuildEx stores what you enter: your handle, display name, description, styles and build types, the contact links you choose to publish, your avatar and banner, and your portfolio images.",
-        "BuildEx also stores the messages you send through the site, the briefs you send and the orders you agree in a chat (what was asked for, the agreed price and deadline, and when each step happened), the 3D previews you send (see \"3D previews\" below), the requests you post on \"Looking for a builder\" and the responses you send to them, the builds you post to the Showcase (their photos and caption) and the works and posts you save, the files you share in the Library and who downloaded them, the contests you announce, the messages you write in the global chat, the discussion topics and replies you post and the ones you mark helpful or save, the reports you send about public content, the builders you favourite, reports you submit, notifications generated for you, your email-notification setting and preferred language, and a timestamp of when you were last active, which is what drives the online indicator. Ordinary technical logs are produced by our hosting and database providers. Page visits are counted without cookies — see \"Visitor statistics\" below — and BuildEx records which site or link each visit and each new account came from — see \"Where visitors come from\"."
+        "BuildEx also stores the messages you send through the site, the briefs you send and the orders you agree in a chat (what was asked for, the agreed price and deadline, and when each step happened), the 3D previews you send (see \"3D previews\" below), the requests you post on \"Looking for a builder\" and the responses you send to them, the builds you post to the Showcase (their photos and caption) and the works and posts you save, the files you share in the Library and who downloaded them, the contests you announce, the messages you write in the global chat, the discussion topics and replies you post and the ones you mark helpful or save, the reports you send about public content, the builders you favourite, reports you submit, notifications generated for you, your email-notification setting and preferred language, and a timestamp of when you were last active, which is what drives the online indicator. Ordinary technical logs are produced by our hosting and database providers. Page visits are counted without cookies - see \"Visitor statistics\" below - and BuildEx records which site or link each visit and each new account came from - see \"Where visitors come from\"."
       ]],
       ["Google user data", [
         "If you choose to sign in with Google, BuildEx requests only the basic scopes openid, email and profile. From Google it receives your Google account identifier, your email address, your name and your profile picture. BuildEx does not request access to Gmail, Google Drive, Google Calendar, your contacts or any other Google service, and it never sees your Google password.",
-        "This data is used only to sign you in, to keep your BuildEx account linked to your Google account, to pre-fill the display name and picture on your account (which you can change), to email you when a message sent to you on BuildEx goes unread (which you can turn off — see \"Message emails\" below), and to contact you about your account or a moderation matter. Your Google email address is never shown on your public profile.",
+        "This data is used only to sign you in, to keep your BuildEx account linked to your Google account, to pre-fill the display name and picture on your account (which you can change), to email you when a message sent to you on BuildEx goes unread (which you can turn off - see \"Message emails\" below), and to contact you about your account or a moderation matter. Your Google email address is never shown on your public profile.",
         "Google user data is not sold, is not used for advertising, is not used to build user profiles for anyone else, and is not used to develop, improve or train artificial-intelligence or machine-learning models. It is not shared with anyone except Supabase, which stores it for us to run sign-in, Resend, which receives your email address only to deliver sign-in codes and message emails, and where the law requires disclosure.",
         "BuildEx's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.",
         "The data is kept while your BuildEx account exists and is deleted when you delete your account from the account page. You can also revoke BuildEx's access at any time at myaccount.google.com/permissions, or ask for deletion by writing to mcbuildex@gmail.com."
@@ -120,7 +101,7 @@ export const legalDocuments = {
         "The codes are delivered by Resend, which receives your email address and the email for that purpose. A sign-in email contains only the code; it carries no marketing and no open or click tracking."
       ]],
       ["Bot check on the login page", [
-        "To stop automated sign-ups and abuse of the code emails, the login page uses Cloudflare Turnstile, a bot check run by Cloudflare. While you are on that page, Turnstile reads technical signals from your browser and connection — such as your IP address and browser characteristics — and Cloudflare uses them to tell people from automated traffic. Usually this needs nothing from you; occasionally it asks for a click.",
+        "To stop automated sign-ups and abuse of the code emails, the login page uses Cloudflare Turnstile, a bot check run by Cloudflare. While you are on that page, Turnstile reads technical signals from your browser and connection - such as your IP address and browser characteristics - and Cloudflare uses them to tell people from automated traffic. Usually this needs nothing from you; occasionally it asks for a click.",
         "BuildEx only learns whether the check was passed. Turnstile runs only on the login page, in a frame served by Cloudflare, and Cloudflare processes this data under its own privacy policy and says it does not use it for advertising. The legal basis is our legitimate interest in keeping sign-in secure."
       ]],
       ["Community", [
@@ -131,18 +112,18 @@ export const legalDocuments = {
         "Messages in the global chat are public: anyone can read them, with your display name and avatar, and they stay until a moderator hides them or your account is deleted. Moderators can hide messages and pause an account from writing in the chat for a while."
       ]],
       ["3D previews", [
-        "When you send a 3D preview in a chat, your browser reads the schematic or world file on your own device. The file itself is not uploaded. What is uploaded is a compact preview — the positions and colours of the outer blocks only, which cannot be turned back into a usable schematic — and a small picture of it.",
+        "When you send a 3D preview in a chat, your browser reads the schematic or world file on your own device. The file itself is not uploaded. What is uploaded is a compact preview - the positions and colours of the outer blocks only, which cannot be turned back into a usable schematic - and a small picture of it.",
         "The preview and the picture are stored like chat photos: under a random address that only the people in the conversation are given, and visible to BuildEx moderators. They are deleted with your account."
       ]],
       ["Message emails", [
         "BuildEx uses the email address on your account to tell you about messages you have not read. If someone messages you and the message is still unread about ten minutes later, BuildEx sends one email with the sender's name, a short preview of the message (a photo is described, not attached) and a link back to the conversation. It does not email you about that conversation again until you have opened it, and it limits how many of these emails anyone receives in an hour and in a day.",
-        "These emails are on for every account by default, because they are part of how messaging works. You can turn them off at any time with the unsubscribe link at the bottom of any of them — no sign-in needed — or under Account → Email notifications. Turning them off does not affect your messages, which stay in BuildEx. Emails are written in the language you last chose on the site.",
-        "The emails are delivered by Resend, which receives your email address and the content of each email for that purpose. BuildEx does not use them for marketing and does not turn on open or click tracking for them. A record of each one — when it was due, whether it was sent, and the preview it carried — is kept for up to 30 days to enforce the limits and to investigate delivery problems."
+        "These emails are on for every account by default, because they are part of how messaging works. You can turn them off at any time with the unsubscribe link at the bottom of any of them - no sign-in needed - or under Account → Email notifications. Turning them off does not affect your messages, which stay in BuildEx. Emails are written in the language you last chose on the site.",
+        "The emails are delivered by Resend, which receives your email address and the content of each email for that purpose. BuildEx does not use them for marketing and does not turn on open or click tracking for them. A record of each one - when it was due, whether it was sent, and the preview it carried - is kept for up to 30 days to enforce the limits and to investigate delivery problems."
       ]],
       ["Works, likes, views and reviews", [
         "If you are a builder, BuildEx stores the works you publish (their photos, titles, descriptions, version, size and duration, and the people you credit as co-authors), your price list and the year you started building. These are public, like the rest of your profile.",
         "When you like a work, BuildEx stores that your account liked it. Who liked what is not shown to anyone; the builder and visitors see only the total.",
-        "When a work is opened, BuildEx counts one view per viewer per work per day. A signed-in viewer is counted by account. For a visitor who is not signed in, the database computes a one-way hash of the visitor's IP address, the date and a secret value, and keeps only that hash; the IP address itself is not stored. The hashes change every day, cannot be turned back into an IP address, and are deleted within two days — only the total number of views is kept. The builder's own views are not counted. Your browser also remembers, for the length of the tab, which works it has already reported, so they are not reported twice. The legal basis is our legitimate interest in showing builders and visitors how much a work is seen, while preventing inflated counts.",
+        "When a work is opened, BuildEx counts one view per viewer per work per day. A signed-in viewer is counted by account. For a visitor who is not signed in, the database computes a one-way hash of the visitor's IP address, the date and a secret value, and keeps only that hash; the IP address itself is not stored. The hashes change every day, cannot be turned back into an IP address, and are deleted within two days - only the total number of views is kept. The builder's own views are not counted. Your browser also remembers, for the length of the tab, which works it has already reported, so they are not reported twice. The legal basis is our legitimate interest in showing builders and visitors how much a work is seen, while preventing inflated counts.",
         "A review you write is public, together with your display name and avatar, and stays until you delete it or a moderator hides it. To decide whether you may review a builder, BuildEx checks whether you have confirmed an order with them as complete, or counts the messages each of you has sent in your conversation and checks when it started; it does not read their content for this. A review written after an order is linked to that order. A builder's typical reply time is calculated from the timestamps of messages in their conversations and shown on their profile as a single figure."
       ]],
       ["What is public", [
@@ -158,7 +139,7 @@ export const legalDocuments = {
       ["Keeping and deleting", [
         "Account and profile data is kept while the account exists. Deleting your account from the account page removes your profile, your portfolio images and your uploaded files, and is not reversible.",
         "Messages you have already sent stay in the recipient's conversation. Moderation records, reports and the record of moderators opening conversations may be kept for as long as needed to deal with repeat abuse and to comply with the law. Backups are overwritten on an ordinary schedule.",
-        "Records of legal acceptances — which version of these documents an account accepted, and when — are kept as evidence that consent was given."
+        "Records of legal acceptances - which version of these documents an account accepted, and when - are kept as evidence that consent was given."
       ]],
       ["Your choices", [
         "You can edit or delete your profile and its images at any time from your account page, and delete your account there too. You can turn message emails off from the account page or with the link in any of them.",
@@ -167,7 +148,7 @@ export const legalDocuments = {
       ]],
       ["Visitor statistics", [
         "BuildEx uses Cloudflare Web Analytics to count visits and to see which pages are used and how quickly they load. When you open a page, a small script sends Cloudflare the page's address, the address of the page you came from, your browser, operating system and device type, and how long the page took to load; Cloudflare works out your approximate country from the connection. Pages whose address carries a sign-in code or an unsubscribe link are not counted.",
-        "This uses no cookies or other browser storage, does not recognise you from one visit to the next or across other websites, and is not linked to your BuildEx account. Like any connection, it reaches Cloudflare from your IP address, which Cloudflare says it does not use to identify or track visitors. BuildEx sees only totals — for example how many visits a page had, or from which countries — never a record of one person's visit. The legal basis is our legitimate interest in knowing how the site is used."
+        "This uses no cookies or other browser storage, does not recognise you from one visit to the next or across other websites, and is not linked to your BuildEx account. Like any connection, it reaches Cloudflare from your IP address, which Cloudflare says it does not use to identify or track visitors. BuildEx sees only totals - for example how many visits a page had, or from which countries - never a record of one person's visit. The legal basis is our legitimate interest in knowing how the site is used."
       ]],
       ["Where visitors come from", [
         "Separately from the statistics above, BuildEx records where visits come from. When you open the site in a new browser tab, the site works out how you arrived: the kind of source (a search engine, a social network, another website, a tagged link, or none), its name, any campaign label in the link you followed (such as ?ref= or utm_ tags), the domain of the site you came from, the first page you opened, whether you are on a phone, tablet or computer, and your browser's language. This is stored as one visit record with no IP address, no account and no other identifier. Moving between pages in the same tab is not a new visit.",
@@ -176,7 +157,7 @@ export const legalDocuments = {
         "The legal basis is our legitimate interest in knowing which sites, searches and advertising bring people to BuildEx. You can remove the note at any time by clearing this site's data in your browser."
       ]],
       ["Cookies and security", [
-        "BuildEx uses browser storage for things the site needs to work — your sign-in session, your light or dark theme choice and a few interface preferences — and for the note of how you arrived described in \"Where visitors come from\". There are no advertising cookies, and the Cloudflare visitor statistics use no cookies or browser storage at all. The bot check on the login page runs in Cloudflare's frame under Cloudflare's own terms. If that ever changes, a consent control will be added where the law requires one.",
+        "BuildEx uses browser storage for things the site needs to work - your sign-in session, your light or dark theme choice and a few interface preferences - and for the note of how you arrived described in \"Where visitors come from\". There are no advertising cookies, and the Cloudflare visitor statistics use no cookies or browser storage at all. The bot check on the login page runs in Cloudflare's frame under Cloudflare's own terms. If that ever changes, a consent control will be added where the law requires one.",
         "BuildEx stores no passwords: you sign in through Google, Discord or a one-time code sent to your email. Access to data is restricted at the database level so that users can only read and change what is theirs, and public profiles are the only thing served publicly. No system is perfectly secure; if you think an account or the service has been compromised, write to mcbuildex@gmail.com."
       ]]
     ]
@@ -188,7 +169,7 @@ export const legalDocuments = {
     sections: [
       ["Community rules", [
         "Do not harass, threaten or abuse people, discriminate, impersonate someone else, scam or defraud, send spam, publish private information about anyone, upload malware, or post unlawful content, content that sexualises minors, hateful content, or content designed to deceive people into harm.",
-        "Do not publish someone else's builds, renders or screenshots as your own work. A portfolio is a claim of authorship — make it a true one."
+        "Do not publish someone else's builds, renders or screenshots as your own work. A portfolio is a claim of authorship - make it a true one."
       ]],
       ["Staying safe with people you meet here", [
         "BuildEx does not check who anyone is, and does not hold or handle money, so the ordinary precautions apply: look at the work, ask questions, agree terms in writing, be wary of anyone in a hurry, and use a payment method you trust and understand. BuildEx cannot recover a payment or intervene in a dispute.",
@@ -203,7 +184,7 @@ export const legalDocuments = {
         "Keep posts to builds: no advertising, no referral links, no unrelated pictures. Comments follow the same rules as replies in discussions."
       ]],
       ["Library", [
-        "The Library is for free materials: schematics, structures and other files anyone may download and use. Upload only work you made yourself, or work whose author lets you share it for free — say so in the description, with any conditions the author set. Do not upload paid or leaked builds, someone else's files without permission, or anything you would charge for.",
+        "The Library is for free materials: schematics, structures and other files anyone may download and use. Upload only work you made yourself, or work whose author lets you share it for free - say so in the description, with any conditions the author set. Do not upload paid or leaked builds, someone else's files without permission, or anything you would charge for.",
         "Upload only the file types the form accepts (schematics, structures and archives of them). No programs, mods with hidden code, malware or files that do something other than what the description says. Download at your own risk: BuildEx does not check what is inside a file. A moderator may remove any item, and an account that uploads harmful or stolen files may be removed."
       ]],
       ["Contests", [
@@ -215,7 +196,7 @@ export const legalDocuments = {
         "No spam, flooding, advertising, begging, or links meant to lure people elsewhere. How often you can send messages is limited. Report a message from the chat itself; a moderator may hide messages and restrict an account from the chat or from the site."
       ]],
       ["Discussions", [
-        "Pick the right kind — question, guide, suggestion or team search — and give the topic a clear title. Keep replies on the topic; quote what you answer. Suggestions are ideas for improving BuildEx itself.",
+        "Pick the right kind - question, guide, suggestion or team search - and give the topic a clear title. Keep replies on the topic; quote what you answer. Suggestions are ideas for improving BuildEx itself.",
         "Share only guides and screenshots that are yours or that you have permission to share. No advertising, referral links or posts that only exist to promote a service outside BuildEx."
       ]],
       ["Team search", [

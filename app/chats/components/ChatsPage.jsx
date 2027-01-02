@@ -64,7 +64,6 @@ import { sendPreviewMessage, uploadPreview } from "../../../lib/preview/api";
 import BriefBuilder from "./BriefBuilder";
 import { DeclineDialog, NoteDialog, TakeOrderDialog } from "./OrderDialogs";
 
-// Inbox row → the peer identity shape MessageThread/ConversationList consume.
 function peerFromConversation(c) {
   return {
     id: c.other_id,
@@ -74,9 +73,6 @@ function peerFromConversation(c) {
   };
 }
 
-// Merge fetched history with any optimistic/realtime messages already in state,
-// keyed by id and pinned to the active conversation, so neither a late fetch nor
-// a duplicate realtime event can wipe or double a just-sent message.
 function mergeMessages(prev, rows, convId) {
   const map = new Map();
   for (const m of prev) if (m.conversation_id === convId) map.set(m.id, m);
@@ -86,15 +82,12 @@ function mergeMessages(prev, rows, convId) {
   );
 }
 
-// Conversation-list width bounds (desktop only). Telegram-style drag divider.
 const LIST_MIN = 76;
 const LIST_MAX = 520;
 const LIST_DEFAULT = 340;
 const LIST_COMPACT_BELOW = 200;
 const LIST_WIDTH_KEY = "buildex-chats-list-width";
 
-// ?c= values for the two pinned threads. The support thread also answers to
-// its real id (that is what bell and email links carry).
 const UPDATES_KEY = "updates";
 const SUPPORT_KEY = "support";
 
@@ -102,11 +95,10 @@ export default function ChatsPage() {
   const { status, user } = useAuth();
   const t = useT();
   const { refresh: refreshUnread, setActiveConversation } = useUnread();
-  useRequireAuth(); // bounces to /login (preserving ?to/?c) when unauthenticated
+  useRequireAuth();
 
   const meId = user?.id || null;
 
-  // ── Resizable conversation-list pane (desktop) ──────────────────────────────
   const containerRef = useRef(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [listWidth, setListWidth] = useState(LIST_DEFAULT);
@@ -116,7 +108,6 @@ export default function ChatsPage() {
     listWidthRef.current = listWidth;
   }, [listWidth]);
 
-  // ── Track desktop breakpoint + restore the saved list width ─────────────────
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => setIsDesktop(mq.matches);
@@ -126,12 +117,10 @@ export default function ChatsPage() {
       const saved = Number(window.localStorage.getItem(LIST_WIDTH_KEY));
       if (saved >= LIST_MIN && saved <= LIST_MAX) setListWidth(saved);
     } catch {
-      // Storage blocked — keep the default width.
     }
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // ── Drag-to-resize the divider between the inbox and the open thread ────────
   const startResize = useCallback((e) => {
     draggingRef.current = true;
     document.body.style.userSelect = "none";
@@ -155,7 +144,6 @@ export default function ChatsPage() {
       try {
         window.localStorage.setItem(LIST_WIDTH_KEY, String(Math.round(listWidthRef.current)));
       } catch {
-        // Storage blocked — the width just isn't remembered.
       }
     }
     window.addEventListener("mousemove", onMove);
@@ -170,51 +158,36 @@ export default function ChatsPage() {
     };
   }, []);
 
-  // ── Chat state ──────────────────────────────────────────────────────────────
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useScrollLock(mobileMenuOpen);
   const [conversations, setConversations] = useState([]);
   const [convLoading, setConvLoading] = useState(true);
 
-  // What the right pane shows: a direct thread, the support thread, the
-  // updates channel, or nothing yet.
-  const [activeKind, setActiveKind] = useState(null); // 'direct' | 'support' | 'updates' | null
+  const [activeKind, setActiveKind] = useState(null);
   const [activeConvId, setActiveConvId] = useState(null);
   const [activePeer, setActivePeer] = useState(null);
   const [activeConversationMeta, setActiveConversationMeta] = useState(null);
   const [isDraft, setIsDraft] = useState(false);
-  // Text to start the composer with, for one peer: "Discuss a similar build"
-  // on a work links here with ?work=<id>, and the message names that work.
-  // Never sent automatically — the visitor edits or sends it themselves.
-  const [prefill, setPrefill] = useState(null); // { peerId, text, workId }
+  const [prefill, setPrefill] = useState(null);
 
-  // Orders in the open thread (0114), the brief builder, and the dialogs
-  // behind the order card's buttons.
   const [orders, setOrders] = useState([]);
   const [myReview, setMyReview] = useState(null);
-  const [briefDialog, setBriefDialog] = useState(null); // { mode, order?, initial }
+  const [briefDialog, setBriefDialog] = useState(null);
   const [takeTarget, setTakeTarget] = useState(null);
   const [declineTarget, setDeclineTarget] = useState(null);
   const [deliverTarget, setDeliverTarget] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
 
-  // The pinned system threads (0112). Until that migration runs, the summary
-  // RPC does not exist and both rows stay hidden.
   const [systemAvailable, setSystemAvailable] = useState(false);
   const [updatesSummary, setUpdatesSummary] = useState(null);
   const [supportTopic, setSupportTopic] = useState(null);
   const [newChatOpen, setNewChatOpen] = useState(false);
 
-  // Mirror activeConvId into a ref so the long-lived inbox subscription (which
-  // only re-binds on auth change) can read the current thread without stale
-  // closures.
   const activeConvIdRef = useRef(null);
   useEffect(() => {
     activeConvIdRef.current = activeConvId;
   }, [activeConvId]);
 
-  // Tell the global unread badge which thread is open so messages landing in it
-  // (read live) don't light or stick the avatar dot. Clear it on unmount.
   useEffect(() => {
     setActiveConversation(activeConvId);
     return () => setActiveConversation(null);
@@ -223,11 +196,8 @@ export default function ChatsPage() {
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
-  // Whether the open thread already has a report from me, so the header can say
-  // "Reported" instead of offering the action a second time.
   const [threadReported, setThreadReported] = useState(false);
 
-  // 'list' | 'thread' — only matters on mobile (both panes show side-by-side ≥lg)
   const [mobileView, setMobileView] = useState("list");
   const [notice, setNotice] = useState(null);
   const noticeTimer = useRef(null);
@@ -266,8 +236,6 @@ export default function ChatsPage() {
     setMobileView("thread");
   }, []);
 
-  // Support: the existing thread if there is one, otherwise an unsent draft
-  // that becomes a thread with the first message (open_support_thread).
   const openSupport = useCallback(
     (rows) => {
       const existing = (rows || []).find(isSupportConversation);
@@ -321,7 +289,6 @@ export default function ChatsPage() {
     if (summary) setUpdatesSummary(summary);
   }, []);
 
-  // ── One-time init: load the inbox, then honour ?to / ?c ─────────────────────
   const initRef = useRef(false);
   useEffect(() => {
     if (status !== "authenticated" || !meId || initRef.current) return;
@@ -384,7 +351,6 @@ export default function ChatsPage() {
     };
   }, [status, meId, openGroup, openConversation, openDraft, openSupport, openUpdates, loadSummary, showNotice]);
 
-  // ── Load + subscribe to the active conversation's messages ──────────────────
   useEffect(() => {
     if (!activeConvId || !meId) return undefined;
     let cancelled = false;
@@ -409,7 +375,6 @@ export default function ChatsPage() {
       setMessages((prev) =>
         prev.some((m) => m.id === row.id) ? prev : [...prev, row]
       );
-      // A brief or an order step changed an order in this thread.
       if (row.msg_type === "brief" || (row.msg_type === "system" && row.meta?.order_id)) {
         fetchConversationOrders(activeConvId).then(({ orders: rows }) => setOrders(rows));
       }
@@ -422,8 +387,6 @@ export default function ChatsPage() {
     };
   }, [activeConvId, meId, refreshUnread]);
 
-  // The orders in the open thread, and — for a client with a completed order —
-  // their review of this builder, so the card can show the form or "thanks".
   const loadOrders = useCallback(async (convId) => {
     if (!convId) {
       setOrders([]);
@@ -453,8 +416,6 @@ export default function ChatsPage() {
     };
   }, [reviewBuilderId]);
 
-  // Has this thread already been reported by me? Resets to false first so the
-  // previous thread's answer can never flash on the new one.
   useEffect(() => {
     setThreadReported(false);
     if (!activeConvId || activeKind !== "direct") return undefined;
@@ -467,14 +428,11 @@ export default function ChatsPage() {
     };
   }, [activeConvId, activeKind]);
 
-  // ── Live-refresh the inbox as messages land in any of my threads ────────────
   useEffect(() => {
     if (status !== "authenticated" || !meId) return undefined;
     const unsub = subscribeToInbox(() => {
       listConversations().then(({ conversations: rows }) => {
         const act = activeConvIdRef.current;
-        // The open thread is being read live, so never show a stale unread badge
-        // on it while the mark-as-read write settles.
         setConversations(
           act
             ? rows.map((r) =>
@@ -489,9 +447,6 @@ export default function ChatsPage() {
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
-  // The thread that will receive the message, created on the first one: a
-  // direct thread through get_or_create_conversation (rate limited by 0100),
-  // the support thread through open_support_thread.
   const ensureConversation = useCallback(async () => {
     if (activeConvId) return activeConvId;
     const { conversationId, error } =
@@ -510,12 +465,6 @@ export default function ChatsPage() {
 
   const canSend = activeKind === "support" || Boolean(activePeer);
 
-  // ── Send (creates the thread lazily on the very first message) ──────────────
-  // Returns { error } so the composer can put a rejected message back in the
-  // box. That matters now that get_or_create_conversation can legitimately say
-  // no (0100's per-hour / per-day limit on opening new threads): losing what you
-  // typed to a rate limit you didn't know existed is its own small injury. The
-  // RPC's message is written for a person, so it goes to the toast as-is.
   const handleSend = useCallback(
     async (body) => {
       if (!canSend || !meId || sending) return { error: null };
@@ -543,8 +492,6 @@ export default function ChatsPage() {
     [canSend, meId, sending, ensureConversation, showNotice]
   );
 
-  // Send a photo. Mirrors handleSend (lazy thread creation + optimistic append +
-  // inbox refresh) but routes through sendImageMessage.
   const handleSendImage = useCallback(
     async (file) => {
       if (!canSend || !meId || sending || !file) return;
@@ -571,8 +518,6 @@ export default function ChatsPage() {
     [canSend, meId, sending, ensureConversation, showNotice]
   );
 
-  // Send a 3D preview: upload the preview and its picture to the sender's own
-  // folder, then post the card (send_preview_message, 0115).
   const handleSendPreview = useCallback(
     async ({ bytes, thumb, meta, caption }) => {
       if (!canSend || !meId) return { error: new Error("No conversation") };
@@ -596,9 +541,6 @@ export default function ChatsPage() {
     [canSend, meId, ensureConversation, showNotice]
   );
 
-  // Report the open thread. The RPC's errors are written for a person to read
-  // (already reported, daily cap, empty reason), so they go straight to the
-  // toast; the dialog stays open on failure and closes on success.
   const handleReport = useCallback(
     async (reason) => {
       if (!activeConvId) {
@@ -618,11 +560,6 @@ export default function ChatsPage() {
     [activeConvId, showNotice]
   );
 
-  // The open thread's inbox row — fresher than the snapshot taken when it was
-  // opened (presence, mute, support status all move).
-  // ── Briefs and orders ─────────────────────────────────────────────────────
-  // Every action resolves to { error }: the dialog stays open on failure, and
-  // the RPC's own words reach the toast.
   const runOrderAction = useCallback(
     async (call, okKey) => {
       const { error } = await call();
@@ -738,8 +675,6 @@ export default function ChatsPage() {
     [openConversation]
   );
 
-  // A person picked from search or "New chat": their thread if one exists,
-  // otherwise a draft that becomes one on the first message.
   const handleStartWith = useCallback(
     (person) => {
       setNewChatOpen(false);
@@ -812,7 +747,6 @@ export default function ChatsPage() {
   const activeKey = activeKind === 'group' ? groupId : activeKind === "updates" ? UPDATES_KEY : activeKind === "support" ? SUPPORT_KEY : activeConvId;
   const compact = isDesktop && listWidth < LIST_COMPACT_BELOW;
 
-  // ── Auth gating: keep the chrome, show a spinner until we know who's here ───
   const authReady = status === "authenticated" && meId;
 
   return (
@@ -834,7 +768,7 @@ export default function ChatsPage() {
               </div>
             ) : (
               <>
-                {/* ── Conversation list pane ───────────────────────────────── */}
+
                 <aside
                   style={isDesktop ? { width: `${listWidth}px` } : undefined}
                   className={`${
@@ -885,7 +819,7 @@ export default function ChatsPage() {
                   />
                 </Groups.Provider></aside>
 
-                {/* ── Drag divider (Telegram-style, desktop only) ──────────── */}
+
                 <div
                   role="separator"
                   aria-orientation="vertical"
@@ -897,7 +831,7 @@ export default function ChatsPage() {
                   <span className="w-0.5 h-8 rounded-full bg-transparent group-hover:bg-line/30 group-active:bg-accent transition-colors" />
                 </div>
 
-                {/* ── Thread pane ──────────────────────────────────────────── */}
+
                 <section
                   className={`${
                     showThreadPane && mobileView === "thread" ? "flex" : "hidden"
@@ -915,10 +849,6 @@ export default function ChatsPage() {
                       mode={activeKind === "support" ? "support" : "direct"}
                       peer={activePeer}
                       peerLastSeenAt={activeRow?.other_last_seen_at ?? activePeer?.last_seen_at ?? null}
-                      // Not the inbox's other_is_builder: that comes from a definer
-                      // function and is true for a builder a moderator hid. The
-                      // thread asks builder_profiles itself, under RLS, so a hidden
-                      // builder gets no brief button and no dead profile link.
                       peerIsBuilder={null}
                       messages={messages}
                       meId={meId}

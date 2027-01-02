@@ -1,7 +1,3 @@
--- A removed studio employee returns to an independent account immediately.
--- They must recreate marketplace pricing and provide a portfolio before becoming
--- Available, but must not be stranded in incomplete registration state: the
--- account settings page is where those missing details are supplied.
 
 create or replace function public.remove_studio_employee(p_builder uuid)
 returns void
@@ -28,16 +24,12 @@ begin
          studio_promo_bps = null, studio_promo_ends_at = null,
          rates = '{}'::jsonb, availability_status = 'busy', is_available = false
    where id = p_builder;
-  -- Keep the completed account alive. Availability has its own independent
-  -- profile-completeness check below.
   update public.profiles
      set onboarding_completed_at = coalesce(onboarding_completed_at, now())
    where id = p_builder;
 end;
 $$;
 
--- Repair accounts removed while migration 0064 was active. Limit this to
--- builders with a recorded removal so incomplete new registrations are untouched.
 update public.profiles p
    set onboarding_completed_at = now()
  where p.onboarding_completed_at is null

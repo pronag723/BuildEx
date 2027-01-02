@@ -32,7 +32,6 @@ function BuilderPortfolioStep({ state }) {
   const { user, updateProfile } = useAuth();
   const t = useT();
 
-  // Complete works — a title and at least one photo. One is enough to finish.
   const [count, setCount] = useState(0);
   const onWorksChange = useCallback((works) => setCount(works.filter(isCompleteWork).length), []);
   const [error, setError] = useState(null);

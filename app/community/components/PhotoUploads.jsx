@@ -3,12 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// Shared pieces of the Community composers that take photos (contests, the
-// Library): a hook that compresses and uploads picked photos to the
-// community-media bucket, the photo grid that drives it, and the dialog shell
-// every composer sits in (full screen on a phone, a centred card from `sm`).
-// The Showcase composer predates these and keeps its own copy, because it
-// can also copy photos from the builder's works.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -28,7 +22,6 @@ function makeItem(file) {
   return { key: nextKey++, file, preview: URL.createObjectURL(file), path: null, error: null, busy: true };
 }
 
-/** Photos picked in a composer; reset each time `open` turns true. */
 export function usePhotoUploads(open) {
   const t = useT();
   const { user } = useAuth();
@@ -105,7 +98,6 @@ export function usePhotoUploads(open) {
   };
 }
 
-/** The photo grid + "Add photos" for a usePhotoUploads() state. */
 export function PhotoPicker({ uploads, label, optional = false, hint = null }) {
   const t = useT();
   const inputRef = useRef(null);
@@ -190,7 +182,6 @@ export function PhotoPicker({ uploads, label, optional = false, hint = null }) {
   );
 }
 
-/** A composer dialog: header with close, scrolling body, footer with submit. */
 export function ComposerDialog({ open, title, busy, canSubmit, submitLabel, onClose, onSubmit, error, children }) {
   const t = useT();
   useScrollLock(open);
@@ -223,7 +214,6 @@ export function ComposerDialog({ open, title, busy, canSubmit, submitLabel, onCl
   );
 }
 
-/** A labelled text input / textarea with a character counter. */
 export function CountedField({ label, value, onChange, max, placeholder, rows = 0, optional = false }) {
   const t = useT();
   const props = {

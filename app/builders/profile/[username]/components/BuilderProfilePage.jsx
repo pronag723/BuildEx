@@ -37,9 +37,6 @@ const TOAST_MS = 2600;
 
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
-// Which work the URL asks for: ?w=<id> opens it (a dialog on desktop, its own
-// screen on a phone). Shareable, and Back steps out of it like any page.
-// ?feed=<id> is what the old phone feed used; such links open the work too.
 function readViewerFromUrl() {
   if (typeof window === "undefined") return null;
   const params = new URLSearchParams(window.location.search);
@@ -53,8 +50,6 @@ function readTabFromUrl() {
   return PROFILE_TABS.some((t) => t.key === tab) ? tab : "works";
 }
 
-// Shown while the profile loads: the real layout's shapes, not a spinner on an
-// empty page.
 export function BuilderProfileSkeleton() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   return (
@@ -80,10 +75,6 @@ export function BuilderProfileSkeleton() {
   );
 }
 
-// ─── Main page ───────────────────────────────────────────────────────────────
-// Two columns from `lg` (the sticky contact sidebar is how a visitor reaches a
-// builder, and stays); one column on a phone, where the message button sits in
-// the header and a bottom bar takes over once it scrolls away.
 export default function BuilderProfilePage({ builder }) {
   const t = useT();
   const router = useRouter();
@@ -105,14 +96,13 @@ export default function BuilderProfilePage({ builder }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [tiers, setTiers] = useState([]);
   const [stats, setStats] = useState(null);
-  const [viewer, setViewer] = useState(null); // { mode: "dialog" | "page", workId }
-  const [extraWork, setExtraWork] = useState(null); // a ?w= work not in the loaded page
+  const [viewer, setViewer] = useState(null);
+  const [extraWork, setExtraWork] = useState(null);
   const [likedIds, setLikedIds] = useState(() => new Set());
   const [likeCounts, setLikeCounts] = useState({});
   const [toast, setToast] = useState(null);
   const [showBar, setShowBar] = useState(false);
   const actionsRef = useRef(null);
-  // Per work, while a like is being written: { busy, want, before }.
   const likeSync = useRef({});
 
   useEffect(() => {
@@ -123,8 +113,6 @@ export default function BuilderProfilePage({ builder }) {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  // A linked work that is not on the first page of the grid is fetched on its
-  // own — and only shown if it really belongs to this builder.
   useEffect(() => {
     if (!viewer || worksLoading || works.some((w) => w.id === viewer.workId)) return undefined;
     if (extraWork?.id === viewer.workId) return undefined;
@@ -138,7 +126,6 @@ export default function BuilderProfilePage({ builder }) {
     };
   }, [viewer, works, worksLoading, extraWork, builder.id]);
 
-  // Which of the loaded works the signed-in visitor has liked.
   useEffect(() => {
     if (!userId) {
       setLikedIds(new Set());
@@ -170,8 +157,6 @@ export default function BuilderProfilePage({ builder }) {
     };
   }, [builder.id, loadStats]);
 
-  // The phone's bottom bar appears only once the header's own button has
-  // scrolled out of view, so the button is never on screen twice.
   useEffect(() => {
     const node = actionsRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return undefined;
@@ -207,8 +192,6 @@ export default function BuilderProfilePage({ builder }) {
     setLoadingMore(false);
   }, [builder.id, works.length, loadingMore]);
 
-  // Open (or jump to) a chat with this builder. Auth-gated; router.push paths
-  // stay base-less — Next prepends the basePath itself.
   const contactBuilder = useCallback(() => {
     const target = `/chats?to=${encodeURIComponent(builder.username)}`;
     gate(() => router.push(target), { redirectTo: target });
@@ -245,9 +228,6 @@ export default function BuilderProfilePage({ builder }) {
     else window.history.pushState(state, "", url);
   }, []);
 
-  // Grid tap or "More works": the dialog on desktop, the work's own screen on
-  // a phone. Moving between works inside an open viewer replaces the entry, so
-  // one Back always returns to the profile.
   const openWork = useCallback(
     (work) => {
       pushViewerUrl({ w: work.id }, viewer != null);
@@ -269,9 +249,6 @@ export default function BuilderProfilePage({ builder }) {
     ? works.find((w) => w.id === viewer.workId) || (extraWork?.id === viewer.workId ? extraWork : null)
     : null;
 
-  // The works either side of the open one, for switching by a pull (phone) or
-  // the wheel (desktop). Nearing the end of what is loaded fetches the next
-  // page, once.
   const currentIndex = currentWork ? works.findIndex((w) => w.id === currentWork.id) : -1;
   const prevWork = currentIndex > 0 ? works[currentIndex - 1] : null;
   const nextWork = currentIndex >= 0 ? works[currentIndex + 1] || null : null;
@@ -283,7 +260,6 @@ export default function BuilderProfilePage({ builder }) {
     loadMore();
   }, [viewer, currentIndex, works.length, worksTotal, loadMore]);
 
-  // Opening a work counts a view (the server dedups per viewer per day).
   useEffect(() => {
     if (currentWork) recordWorkView(currentWork.id);
   }, [currentWork]);
@@ -293,8 +269,6 @@ export default function BuilderProfilePage({ builder }) {
     [likedIds, likeCounts]
   );
 
-  // Show a like (or its undo) on the heart, the work's count and the header's
-  // total at once.
   const showLike = useCallback((workId, liked, likes, delta) => {
     setLikedIds((set) => {
       const next = new Set(set);
@@ -306,11 +280,6 @@ export default function BuilderProfilePage({ builder }) {
     if (delta) setStats((s) => s && { ...s, likesTotal: Math.max(0, (s.likesTotal ?? 0) + delta) });
   }, []);
 
-  // Optimistic: the heart and counts change on the tap, and the server catches
-  // up behind it. toggle_work_like flips, so taps that land while a write is in
-  // flight only move the wanted state; once the write returns, it flips again
-  // until the server agrees, then the server's count wins. A failure puts back
-  // what was shown before the first tap. Returns false when it refused.
   const toggleLike = useCallback(
     (work) => {
       if (!userId) {
@@ -352,8 +321,6 @@ export default function BuilderProfilePage({ builder }) {
     [userId, isOwner, gate, t, likedIds, likeCounts, showLike]
   );
 
-  // The bookmark in the work viewers saves the builder; signed out, it asks
-  // to sign in first.
   const toggleSave = useCallback(async () => {
     if (!canFavorite) {
       gate(() => {});
@@ -362,7 +329,6 @@ export default function BuilderProfilePage({ builder }) {
     return toggleFavorite(builder.id, "builder");
   }, [canFavorite, gate, toggleFavorite, builder.id]);
 
-  // "Discuss a similar build": the chat opens with a draft naming this work.
   const discussWork = useCallback(
     (work) => {
       const target = `/chats?to=${encodeURIComponent(builder.username)}&work=${encodeURIComponent(work.id)}`;
@@ -434,7 +400,7 @@ export default function BuilderProfilePage({ builder }) {
               />
               </ProfilePerks>
 
-              {/* No wrapper: a sticky element only sticks within its parent. */}
+
               <Calendar key={builder.id} id={builder.id} />
               <ProfileTabs
                 tab={tab}

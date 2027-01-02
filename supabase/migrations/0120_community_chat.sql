@@ -1,29 +1,5 @@
--- =============================================================================
--- BuildEx — Community: the global chat
---
--- One shared room for the whole community. Anyone can read it (guests too);
--- signed-in members write. Messages arrive live through Supabase Realtime,
--- which only delivers rows the reader may SELECT — so, unlike the forum
--- tables, this one has a read policy:
---
---   1. community_chat_messages (body 1–1000, optional reply-to). Readable when
---      not hidden by a moderator and the author is not a hidden builder.
---      No insert/update/delete policies: writes go through the RPCs below.
---   2. community_chat_mutes: a moderator can keep someone out of the chat
---      for a while.
---   3. RPCs: send_community_chat (1 message per 3 s and 300 a day per
---      person, muted members refused), list_community_chat (newest page,
---      with authors), admin_set_chat_hidden, admin_mute_chat_user.
---   4. report_content and the moderators' report queue learn 'chat_message'.
---   5. The table joins the supabase_realtime publication.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated, then
--- grants back exactly what the app calls. Nothing here deletes user data.
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 0. TUNING ──────────────────────────────────────────────────────────────
 
 create or replace function public.chat_room_per_day()
 returns int language sql immutable set search_path = public as $$ select 300; $$;
@@ -34,7 +10,6 @@ returns int language sql immutable set search_path = public as $$ select 3; $$;
 revoke all on function public.chat_room_gap_seconds() from public, anon, authenticated;
 
 
--- ─── 1. TABLES ──────────────────────────────────────────────────────────────
 
 create table if not exists public.community_chat_messages (
   id uuid primary key default gen_random_uuid(),
@@ -57,9 +32,6 @@ alter table public.community_chat_messages enable row level security;
 revoke all on public.community_chat_messages from anon, authenticated;
 grant select on public.community_chat_messages to anon, authenticated;
 
--- The policy runs as the reader, and RLS on builder_profiles hides a hidden
--- builder's row from them — so _author_hidden() would always say "visible".
--- This definer helper reads the flag itself (and returns nothing else).
 create or replace function public._chat_author_hidden(p_user uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.builder_profiles bp where bp.id = p_user and bp.is_hidden);
@@ -85,7 +57,6 @@ alter table public.community_chat_mutes enable row level security;
 revoke all on public.community_chat_mutes from anon, authenticated;
 
 
--- ─── 2. RPCs ────────────────────────────────────────────────────────────────
 
 create or replace function public.send_community_chat(p_body text, p_reply_to uuid default null)
 returns uuid
@@ -133,8 +104,6 @@ $$;
 revoke all on function public.send_community_chat(text, uuid) from public, anon, authenticated;
 grant execute on function public.send_community_chat(text, uuid) to authenticated;
 
--- The newest messages before p_before (or the newest of all), oldest first
--- within the page, each with its author and the message it replies to.
 create or replace function public.list_community_chat(p_before timestamptz default null, p_limit int default 50)
 returns table (
   id uuid,
@@ -198,7 +167,6 @@ $$;
 revoke all on function public.admin_set_chat_hidden(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.admin_set_chat_hidden(uuid, boolean) to authenticated;
 
--- p_hours: how long (1 hour to 30 days); 0 lifts the mute.
 create or replace function public.admin_mute_chat_user(p_user uuid, p_hours int)
 returns void
 language plpgsql
@@ -221,13 +189,11 @@ revoke all on function public.admin_mute_chat_user(uuid, int) from public, anon,
 grant execute on function public.admin_mute_chat_user(uuid, int) to authenticated;
 
 
--- ─── 3. REPORTS ─────────────────────────────────────────────────────────────
 
 alter table public.community_reports drop constraint if exists community_reports_type;
 alter table public.community_reports
   add constraint community_reports_type check (target_type in ('brief', 'work', 'topic', 'reply', 'chat_message'));
 
--- 0117's report_content, now also for chat messages.
 create or replace function public.report_content(p_type text, p_id uuid, p_reason text)
 returns uuid
 language plpgsql
@@ -276,7 +242,6 @@ $$;
 revoke all on function public.report_content(text, uuid, text) from public, anon, authenticated;
 grant execute on function public.report_content(text, uuid, text) to authenticated;
 
--- 0118's queue, naming chat messages too (same return type).
 create or replace function public.admin_list_community_reports(p_status text default 'open')
 returns table (
   id uuid,
@@ -339,7 +304,6 @@ revoke all on function public.admin_list_community_reports(text) from public, an
 grant execute on function public.admin_list_community_reports(text) to authenticated;
 
 
--- ─── 4. REALTIME ────────────────────────────────────────────────────────────
 
 do $$
 begin

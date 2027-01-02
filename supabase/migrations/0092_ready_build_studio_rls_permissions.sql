@@ -1,5 +1,3 @@
--- Keep protected studio ownership columns private while allowing ready-build
--- RLS policies to recognize the current studio moderator safely.
 
 create or replace function public.is_studio_moderator(p_studio uuid)
 returns boolean

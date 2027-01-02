@@ -14,8 +14,6 @@ import { formatCount } from "../../../../../lib/works/format.mjs";
 import { Icon } from "../../../../../lib/icons";
 import { experienceLabel, presenceLabel } from "./profileText";
 
-// One counter in the Instagram-style row: the number over its label. The label
-// is pluralised by the count but carries no number of its own.
 function Counter({ value, labelKey, className = "" }) {
   const number = useRef(null);
   const previous = useRef(value);
@@ -41,15 +39,6 @@ function Counter({ value, labelKey, className = "" }) {
   );
 }
 
-// Identity, counters and the primary actions. On a phone the avatar sits beside
-// the counters with everything else below; from `lg` the right column carries
-// the name row, counters and description, and the message button and links
-// move to the sticky sidebar.
-//
-// `editor` is the owner's /account editor filling the same layout with
-// editable blocks: { avatar, name, bio, meta, links } nodes. It has no
-// counters and no visitor actions, so on a phone the name block takes the
-// counters' place beside the avatar.
 export default function ProfileHeader({
   builder,
   stats,
@@ -110,7 +99,7 @@ export default function ProfileHeader({
 
   return (
     <header className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 lg:gap-x-7">
-      {/* Avatar with the online dot. */}
+
       <div className="relative self-center lg:row-span-2 lg:self-start">
         <Avatar
           src={builder.avatar}
@@ -127,7 +116,7 @@ export default function ProfileHeader({
       </div>
 
       <div className="min-w-0 self-center lg:self-start">
-        {/* Name row with Save / Share — desktop only; the phone has its own below. */}
+
         <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 lg:flex">
           <h1 className="break-words text-[1.75rem] font-semibold leading-tight tracking-[-0.02em]">
             {builder.display_name}<ProfileMark id={builder.id} />
@@ -179,7 +168,7 @@ export default function ProfileHeader({
         </div>
 
         <PartnerControl key={builder.id} id={builder.id} username={builder.username}/>
-        {/* Phone: links and actions here; from `lg` they live in the sidebar. */}
+
         <SocialLinks contactLinks={builder.contact_links} className="mt-3 lg:hidden" />
 
         <div ref={actionsRef} className="mt-3.5 flex gap-2 lg:hidden">

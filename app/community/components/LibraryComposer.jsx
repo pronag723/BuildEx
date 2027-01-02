@@ -3,11 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// "Share a file" in the Library: a title, a description, 1–10 photos of the
-// build and one file (.schem, .schematic, .litematic, .nbt, .mcstructure or a
-// .zip of them, up to 20 MB) uploaded to community-files. The uploader must
-// confirm the file is theirs, or that its author lets them share it for free.
-// Posting goes through create_library_item (0119).
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";
@@ -35,7 +30,6 @@ export default function LibraryComposer({ open, onClose, onCreated }) {
   const inputRef = useRef(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  // { name, size, path, busy, error }
   const [file, setFile] = useState(null);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -106,7 +100,7 @@ export default function LibraryComposer({ open, onClose, onCreated }) {
       onSubmit={submit}
       error={error}
     >
-      {/* File */}
+
       <div>
         <p className="mb-1.5 text-sm font-medium">{t("community.library.file")}</p>
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line/15 p-3">

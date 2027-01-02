@@ -1,7 +1,3 @@
--- Studio employees are private team members: studios own customer pricing and
--- employee direct messages are limited to their own moderator and platform
--- administrators. These checks live in the database so browser UI changes
--- cannot bypass them.
 
 create or replace function public.is_active_studio_employee(p_user uuid)
 returns boolean
@@ -19,8 +15,6 @@ $$;
 revoke all on function public.is_active_studio_employee(uuid) from public;
 grant execute on function public.is_active_studio_employee(uuid) to authenticated;
 
--- A direct thread involving an active employee is permitted only between that
--- employee and their studio moderator or a platform administrator.
 create or replace function public.can_direct_message(p_user_a uuid, p_user_b uuid)
 returns boolean
 language sql
@@ -58,9 +52,6 @@ $$;
 revoke all on function public.can_direct_message(uuid, uuid) from public;
 grant execute on function public.can_direct_message(uuid, uuid) to authenticated;
 
--- Remove legacy independent prices from employees who joined before this
--- migration. Future client-side writes are rejected below as a second layer of
--- protection beyond the hidden account control.
 update public.builder_profiles bp
    set rates = '{}'::jsonb,
        profile_type = 'studio_employee',
@@ -180,8 +171,6 @@ $$;
 revoke all on function public.respond_to_studio_builder_invitation(uuid, text) from public;
 grant execute on function public.respond_to_studio_builder_invitation(uuid, text) to authenticated;
 
--- Existing direct conversations must follow the same rule; otherwise a thread
--- created before studio membership could still be used to contact an employee.
 create or replace function public._can_read_conversation_message(
   p_conversation uuid,
   p_message_created_at timestamptz
@@ -244,9 +233,6 @@ as $$
   );
 $$;
 
--- Joining a studio removes independent customer pricing. Removing an employee
--- deliberately clears it as well, forcing the normal independent pricing and
--- portfolio steps before the builder can become Available again.
 create or replace function public.complete_pending_studio_employee_registration()
 returns uuid
 language plpgsql

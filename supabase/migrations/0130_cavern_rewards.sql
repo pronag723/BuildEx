@@ -11,7 +11,6 @@ declare
  rewards jsonb:='[]';
  handled boolean:=false;
 begin
- -- bp_shop takes the per-user transaction lock before reading progress.
  shop:=public.bp_shop(case when left(p_action,7)='winter_' then null else p_action end);
  season_start:=(shop->>'season')::date;
  select least(8,sum(case q->>'code' when 'collection' then (q->>'progress')::int

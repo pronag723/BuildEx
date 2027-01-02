@@ -20,12 +20,6 @@ import ColorPicker from "../../../../lib/ui/ColorPicker";
 import Slider from "../../../../lib/ui/Slider";
 import { useDismiss } from "../../../../lib/ui/useDismiss";
 
-// The "Profile background" pill and its picker: none, six dark presets, any
-// colour, or an uploaded screenshot, plus how much to dim it. Changes show on
-// the page at once (the parent renders `draft`); closing — Done, Escape or a
-// press outside — hands the draft back to be saved. A popover under the pill
-// on desktop, a sheet from the bottom on a phone (no dimmed backdrop, so the
-// header stays visible above it).
 export default function HeaderBackgroundPicker({ open, onOpen, onClose, draft, setDraft, userId, isDesktop, onUploaded, onError }) {
   const t = useT();
   const pillRef = useRef(null);
@@ -35,7 +29,6 @@ export default function HeaderBackgroundPicker({ open, onOpen, onClose, draft, s
 
   useDismiss([pillRef, panelRef], open && !uploading, () => onClose());
 
-  // Keep focus inside while it's open: move it to the panel on open.
   useEffect(() => {
     if (open) panelRef.current?.focus();
   }, [open]);

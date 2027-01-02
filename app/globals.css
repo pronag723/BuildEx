@@ -4,21 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =============================================================================
-   BuildEx — design tokens
-   -----------------------------------------------------------------------------
-   Colours are RGB channels so Tailwind can apply alpha to them (see
-   tailwind.config.js): `bg-surface`, `text-ink-2`, `border-line/10`,
-   `bg-accent`, `text-accent-ink`. Every surface and text colour on the site
-   comes from here, so the light theme is a second set of values rather than a
-   pile of overrides.
 
-   Text levels:  ink (primary) → ink-2 (secondary) → ink-3 (meta, hints).
-   Surfaces:     canvas (page) → surface (cards, panels) → raised (inputs, hover).
-   `line` is the colour of hairlines and faint tints; it is always used with an
-   alpha (`border-line/10`, `bg-line/5`), so it is white on dark and slate on
-   light.
-   ========================================================================== */
 
 :root {
   color-scheme: dark;
@@ -44,8 +30,7 @@
   --warn: 252 211 77;
   --heart: 244 63 94;
   --save: 250 204 21;
-  /* Warning text over a photo's dark gradient — the same in both themes,
-     because the gradient is. */
+
   --warn-on-image: 250 204 21;
 
   --shadow-card: 0 0 #0000;
@@ -81,9 +66,7 @@
   --shadow-pop: 0 16px 40px -12px rgb(15 23 42 / 0.22), 0 0 0 1px rgb(15 23 42 / 0.04);
 }
 
-/* =============================================================================
-   Base
-   ========================================================================== */
+
 
 *,
 *::before,
@@ -91,11 +74,7 @@
   box-sizing: border-box;
 }
 
-/* Mobile interface scale. Phones render the whole interface one notch smaller.
-   Tailwind sizes almost everything in rem, so dropping the root font size is a
-   single lever that shrinks padding, gaps and text together. Media queries are
-   unaffected (they resolve against the initial font size), and the 16px input
-   floor below is declared in px on purpose so iOS still never zooms on focus. */
+
 @media (max-width: 767px) {
   html {
     font-size: 15px;
@@ -108,9 +87,7 @@
   }
 }
 
-/* iOS Safari zooms when a focused field is below 16px. Pinch-zoom stays
-   enabled (no maximum-scale), so accessibility is intact. !important so this
-   beats Tailwind's text-sm/text-xs on the fields. */
+
 @media (max-width: 640px) {
   input,
   textarea,
@@ -149,31 +126,29 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* One focus ring for the whole site. Fields draw their own, below. */
+
 :where(a, button, [role="button"], [role="tab"], [role="option"], summary):focus-visible {
   outline: 2px solid rgb(var(--line) / 0.8);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
-/* Press feedback: a small, quick scale on real buttons only. */
+
 button:not(:disabled):active {
   transform: scale(0.98);
 }
 
-/* Elements positioned with a translate keep their geometry when pressed. */
+
 button.carousel-arrow:active {
   transform: translateY(-50%) scale(0.94) !important;
 }
 
-/* Hidden until LanguageProvider has applied a stored Russian choice — see the
-   boot script in app/layout.js. visibility (not display) so nothing reflows. */
+
 html.i18n-pending body {
   visibility: hidden;
 }
 
-/* Scrollbars — slim and theme-coloured on textareas and anything opting in
-   with .bx-scroll; hidden entirely with .hide-scrollbar. */
+
 textarea,
 .bx-scroll {
   scrollbar-width: thin;
@@ -219,18 +194,10 @@ select option {
   color: rgb(var(--ink));
 }
 
-/* =============================================================================
-   Primitives
-   -----------------------------------------------------------------------------
-   In the components layer so a utility on the same element still wins
-   (`btn btn-primary w-full`).
 
-   Radius scale — deliberately blocky:  tags 6px · buttons/fields 8–10px ·
-   cards/panels 12px · dialogs 16px. Pills are kept for counters and switches.
-   ========================================================================== */
 
 @layer components {
-  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+
   .surface {
     background: rgb(var(--surface));
     border: 1px solid rgb(var(--line) / 0.09);
@@ -243,8 +210,7 @@ select option {
     box-shadow: var(--shadow-card);
   }
 
-  /* The one blurred surface: things that float over scrolling content —
-     dropdowns, the notifications panel, toasts. */
+
   .menu-panel {
     background: rgb(var(--surface) / 0.97);
     -webkit-backdrop-filter: blur(12px);
@@ -254,7 +220,7 @@ select option {
     box-shadow: var(--shadow-pop);
   }
 
-  /* ── Buttons ──────────────────────────────────────────────────────────── */
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -300,7 +266,7 @@ select option {
     color: rgb(var(--ink));
   }
 
-  /* Outlined accent: the hero's and the profile's main action. */
+
   .btn-danger {
     background: #dc2626;
     color: #fff;
@@ -331,7 +297,7 @@ select option {
     border-radius: 8px;
   }
 
-  /* ── Fields ───────────────────────────────────────────────────────────── */
+
   .input {
     width: 100%;
     height: 2.5rem;
@@ -358,16 +324,15 @@ select option {
     box-shadow: 0 0 0 3px rgb(var(--line) / 0.15);
   }
 
-  /* ── One-time code (login) ────────────────────────────────────────────── */
-  /* Six boxes drawn over one transparent input (EmailCodeForm): the input
-     keeps one-time-code autofill and whole-code paste, the boxes show it. */
+
+
   .otp-input {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     opacity: 0;
-    font-size: 16px; /* below 16px iOS zooms the page on focus */
+    font-size: 16px;
     caret-color: transparent;
     cursor: text;
   }
@@ -433,8 +398,8 @@ select option {
     }
   }
 
-  /* ── Tags ─────────────────────────────────────────────────────────────── */
-  /* Read-only labels (a builder's styles). Square-cornered on purpose. */
+
+
   .tag {
     display: inline-flex;
     align-items: center;
@@ -449,7 +414,7 @@ select option {
     white-space: nowrap;
   }
 
-  /* A tag you can switch on and off (the feed's style shortcuts). */
+
   .tag-toggle {
     display: inline-flex;
     align-items: center;
@@ -477,11 +442,7 @@ select option {
     color: rgb(var(--accent-ink));
   }
 
-  /* Community filters and pickers (styles, build types, "Mine", kinds).
-     Filled and borderless, a notch quieter than a button. The chosen one is
-     inverted — ink on the page colour — rather than green, so the accent is
-     left to the channel's primary action. Hover only where there is a real
-     pointer, so a tapped chip on a phone doesn't stay lit. */
+
   .filter-chip {
     display: inline-flex;
     align-items: center;
@@ -517,10 +478,7 @@ select option {
     cursor: not-allowed;
   }
 
-  /* A small segmented control (sort order, the Saved tabs): a hairline
-     outline around the options, the chosen one tinted. The tint is the line
-     colour, so it reads lighter on the dark canvas and darker on the light
-     one, never the same as the track. */
+
   .segmented {
     display: inline-flex;
     flex-shrink: 0;
@@ -557,8 +515,7 @@ select option {
     color: rgb(var(--ink));
   }
 
-  /* A row of chips that scrolls sideways on a phone fades out at both edges
-     instead of being cut. The fades sit over the row's own 16px gutters. */
+
   @media (max-width: 639px) {
     .chip-row {
       -webkit-mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent);
@@ -566,11 +523,7 @@ select option {
     }
   }
 
-  /* An on/off setting: <button role="switch" aria-checked>. A pill track
-     with a white knob — white reads on the grey "off" track in both themes
-     and on the green "on" track. The off outline (ink-3) and the on fill
-     (accent-ink: the darker green on light) keep the track at 3:1 against
-     the card, which the plain accent fill is not on a white page. */
+
   .switch {
     position: relative;
     display: inline-flex;
@@ -619,14 +572,13 @@ select option {
     border-radius: 9999px;
   }
 
-  /* ── Loading placeholder ──────────────────────────────────────────────── */
+
   .skeleton {
     background: rgb(var(--line) / 0.07);
     animation: skeletonPulse 1.4s ease-in-out infinite;
   }
 
-  /* An empty picture frame drawn as a faint 16px block grid — the one
-     literal nod to the game's geometry, used where a build image is missing. */
+
   .block-grid {
     background-color: rgb(var(--raised));
     background-image:
@@ -647,9 +599,7 @@ select option {
   }
 }
 
-/* =============================================================================
-   Header
-   ========================================================================== */
+
 
 .site-header {
   position: sticky;
@@ -664,10 +614,7 @@ select option {
   transition: background-color 200ms ease, border-color 200ms ease;
 }
 
-/* Over the /about scene (see useOverScene in SiteHeader.jsx) the header is
-   see-through: clear at the top of the page, then frosted glass (dark by
-   night, pale by day) once the hero scrolls under it, so the heading never
-   reads through the links. */
+
 .site-header[data-over-scene] {
   background: transparent;
   border-bottom-color: transparent;
@@ -687,8 +634,7 @@ select option {
   border-bottom-color: rgb(15 23 42 / 0.08);
 }
 
-/* The wordmark. Chakra Petch, lowercased — the only place the display face
-   appears at size. */
+
 .wordmark {
   font-family: "Chakra Petch", "Inter", system-ui, sans-serif;
   font-size: 1.375rem;
@@ -720,11 +666,7 @@ select option {
   color: rgb(var(--ink));
 }
 
-/* The current item of a row of links or tabs is marked by a short accent rule
-   under its label: a single bar per row that lib/ui/useSlidingIndicator.js
-   moves (translateX + width) to the active item, so it slides between items
-   rather than each one drawing its own. It starts hidden until the hook has
-   placed it. */
+
 .slide-indicator {
   position: absolute;
   left: 0;
@@ -739,14 +681,12 @@ select option {
     opacity 200ms ease;
 }
 
-/* In the header it sits on the header's own bottom edge. The nav is exactly
-   as tall as its links (2rem) and centred in the bar. */
+
 .nav-indicator {
   bottom: calc((var(--header-h) - 2rem) / -2);
 }
 
-/* Language control: EN | RU as a small segmented switch from 640px up, a
-   single flip button below it. Exactly one is displayed at any width. */
+
 .lang-switch-full {
   display: none;
 }
@@ -812,9 +752,7 @@ select option {
   background: rgb(var(--line) / 0.05);
 }
 
-/* Mobile navigation: a floating frosted-glass panel under the header. The
-   page shows through it, heavily blurred and slightly saturated, with a thin
-   highlight along the top edge — the one deliberately "liquid" surface. */
+
 .mobile-menu {
   visibility: hidden;
   opacity: 0;
@@ -857,7 +795,7 @@ select option {
     0 24px 60px -24px rgb(15 23 42 / 0.3);
 }
 
-/* Rows inside the glass panel: translucent pills rather than ruled lines. */
+
 .glass-row {
   display: flex;
   align-items: center;
@@ -881,8 +819,7 @@ select option {
   color: rgb(var(--ink));
 }
 
-/* A destructive row (Log out): red text and icon, and on hover a faint red
-   tint in place of the neutral one, with the text staying red. */
+
 .glass-row-danger,
 .glass-row-danger:hover {
   color: rgb(var(--danger));
@@ -892,8 +829,7 @@ select option {
   background: rgb(var(--danger) / 0.1);
 }
 
-/* Denser glass for small dropdowns: they can open over a bright or a dark
-   portfolio image, and 14px text has to stay readable on either. */
+
 .glass-panel.glass-dense {
   background: rgb(var(--hero-black) / 0.94);
 }
@@ -902,7 +838,7 @@ select option {
   background: rgb(255 255 255 / 0.86);
 }
 
-/* Compact rows for the header's account dropdown. */
+
 .glass-row-sm {
   min-height: 2.375rem;
   padding: 0 0.75rem;
@@ -916,8 +852,7 @@ select option {
   }
 }
 
-/* Header dropdowns (account menu, notifications). Surface comes from
-   .menu-panel; this is only the open/close motion. */
+
 .profile-menu {
   visibility: hidden;
   opacity: 0;
@@ -934,7 +869,7 @@ select option {
   transform: translateY(0);
 }
 
-/* Toasts */
+
 .toast {
   position: fixed;
   left: 50%;
@@ -957,16 +892,14 @@ select option {
   pointer-events: auto;
 }
 
-/* Pages with a sticky bottom action bar lift the toast above it. */
+
 @media (max-width: 1023px) {
   .has-bottom-bar .toast {
     bottom: 5.5rem;
   }
 }
 
-/* =============================================================================
-   Feed and builder cards
-   ========================================================================== */
+
 
 .catalog-root {
   display: flex;
@@ -978,8 +911,7 @@ select option {
   flex: 1 0 auto;
 }
 
-/* "Minecraft Builders", at nearly the hero headline's size. It stays on one
-   line down to a 320px phone in either language. */
+
 .feed-title {
   font-size: clamp(1.625rem, 8.4vw, 4rem);
   font-weight: 800;
@@ -989,11 +921,7 @@ select option {
   color: rgb(var(--ink));
 }
 
-/* ── Burst icons (lib/ui/BurstIcon.jsx) ─────────────────────────────────────
-   The work like (red heart) and the save-builder bookmark (yellow). Turning
-   one on pops the icon and bursts a ring and eight particles out of it;
-   turning it off only gives it a small squeeze. All of it is transform and
-   opacity, and the burst is skipped under reduced motion. */
+
 .burst {
   --burst: var(--heart);
   position: relative;
@@ -1067,7 +995,7 @@ select option {
   background: rgb(var(--burst) / 0.7);
 }
 
-/* A like count that just changed slides in from the direction it moved. */
+
 .count-tick {
   display: inline-block;
   animation: count-tick 260ms cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -1127,8 +1055,7 @@ select option {
   will-change: transform;
 }
 
-/* Carousel arrows appear on hover where there is a mouse; on touch screens the
-   image is swiped instead, so they stay out of the way of the picture. */
+
 .carousel-arrow {
   transition: opacity 150ms ease, background-color 150ms ease;
 }
@@ -1150,7 +1077,7 @@ select option {
   }
 }
 
-/* Slide position dots. The active one widens rather than glowing. */
+
 .carousel-progress-indicator {
   display: block;
   padding: 0;
@@ -1158,7 +1085,7 @@ select option {
   transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
 }
 
-/* The filter drawer's scrolling column. */
+
 .catalog-sidebar {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--line) / 0.16) transparent;
@@ -1173,8 +1100,7 @@ select option {
   border-radius: 4px;
 }
 
-/* The row of style shortcuts above the feed scrolls sideways on a phone; the
-   right edge fades so a cut-off tag reads as "more", not as a clipping bug. */
+
 .quick-filters {
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
@@ -1187,9 +1113,7 @@ select option {
   }
 }
 
-/* =============================================================================
-   Builder profile
-   ========================================================================== */
+
 
 @media (min-height: 600px) {
   .builder-sidebar-sticky {
@@ -1204,9 +1128,7 @@ select option {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* A builder's public links as tiles (account page, mobile profile): the
-   platform's icon on a tint of its colour (`--tint`, set per tile), its name
-   and the handle. */
+
 .social-tile {
   display: flex;
   align-items: center;
@@ -1242,12 +1164,7 @@ a.social-tile:active {
   background: rgb(var(--tint) / 0.13);
 }
 
-/* =============================================================================
-   Works mosaic (profile + owner's editor)
-   Square cells — 4 columns on a phone, 8 from lg — with each work spanning
-   2×2, 4×2, 2×4 or 4×4 of them. --cell (the column width) is measured by
-   WorksMosaic; the fallbacks only cover the first paint.
-   ========================================================================== */
+
 
 .mosaic {
   --jiggle-a: 0.4deg;
@@ -1291,10 +1208,7 @@ a.social-tile:active {
   }
 }
 
-/* Arranging: every tile shrinks a little and sways on its own tempo, phase
-   and direction (set per tile as --jextra / --jdelay / --jdir), so the grid
-   breathes instead of swaying in lockstep. `scale` composes with the
-   keyframes' transform. */
+
 .mosaic.is-arranging .mosaic-tile-body {
   scale: 0.97;
   animation: mosaic-jiggle calc(var(--jiggle-base) + var(--jextra, 0s)) linear var(--jdelay, 0s) infinite
@@ -1345,7 +1259,7 @@ a.social-tile:active {
   100% { transform: rotate(calc(var(--jiggle-a) * -1)) translate(0, 0); }
 }
 
-/* The "−" and the corner handle pop in when arranging starts. */
+
 .mosaic-pop {
   animation: mosaic-pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
@@ -1356,7 +1270,7 @@ a.social-tile:active {
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* The outline a resize drag draws. */
+
 .mosaic-ghost {
   position: absolute;
   left: 0;
@@ -1368,11 +1282,7 @@ a.social-tile:active {
   background: rgb(255 255 255 / 0.08);
 }
 
-/* =============================================================================
-   Profile header background (0110)
-   The picture or colour behind the top of the profile; cards that sit on it
-   let a little of it through.
-   ========================================================================== */
+
 
 .has-header-bg .social-tile {
   background: rgb(var(--surface) / 0.82);
@@ -1384,13 +1294,7 @@ a.social-tile:active {
   border-color: rgb(var(--line) / 0.1);
 }
 
-/* =============================================================================
-   Owner's profile editor
-   Every block on the profile is its own button. The cue is quiet: a muted
-   pencil after the block. With a mouse (lg), the pencil sits at reduced
-   opacity and the block gets a soft tint on hover; contact rows only show
-   their pencil on hover.
-   ========================================================================== */
+
 
 .edit-zone {
   position: relative;
@@ -1447,7 +1351,7 @@ a.social-tile:active {
   background-color: rgb(var(--line) / 0.05);
 }
 
-/* An inline editor opened in place of the block it edits. */
+
 .edit-panel {
   border: 1px solid rgb(var(--line) / 0.45);
   border-radius: 14px;
@@ -1466,8 +1370,7 @@ a.social-tile:active {
   100% { opacity: 1; transform: none; }
 }
 
-/* /account: what's under the Profile | Account tabs fades in on a switch
-   instead of being swapped in a single frame. */
+
 .section-enter {
   animation: section-enter 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1477,7 +1380,7 @@ a.social-tile:active {
   100% { opacity: 1; transform: none; }
 }
 
-/* The phone's background picker rising from the bottom edge. */
+
 .sheet-rise {
   animation: sheet-rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1487,12 +1390,12 @@ a.social-tile:active {
   100% { transform: none; }
 }
 
-/* Custom sliders and the colour square (lib/ui/Slider.jsx, ColorPicker.jsx). */
+
 .ui-slider:focus-visible {
   box-shadow: 0 0 0 2px rgb(var(--line) / 0.6);
 }
 
-/* A work's photo fading in when the viewer moves to it. */
+
 .work-photo-fade {
   animation: work-photo-fade 200ms ease-out;
 }
@@ -1502,8 +1405,7 @@ a.social-tile:active {
   to { opacity: 1; }
 }
 
-/* The phone work screen after a pull switched works: the new one arrives
-   from the side the finger pulled towards. */
+
 .work-enter-next {
   animation: work-enter-next 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1522,8 +1424,7 @@ a.social-tile:active {
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* The same links as a list (profile sidebar): platform on the left, the
-   handle on the right. */
+
 .social-link-row {
   display: flex;
   align-items: center;
@@ -1542,9 +1443,7 @@ a.social-link-row:hover {
   color: rgb(var(--ink));
 }
 
-/* =============================================================================
-   Links pasted into chat (lib/ui/SmartText.jsx)
-   ========================================================================== */
+
 
 .smart-link {
   display: inline-flex;
@@ -1580,16 +1479,14 @@ a.social-link-row:hover {
   opacity: 0.7;
 }
 
-/* Inside one of your own (green) chat bubbles. */
+
 .bg-accent .smart-link {
   border-color: rgb(0 0 0 / 0.2);
   background: rgb(0 0 0 / 0.08);
   color: rgb(var(--on-accent));
 }
 
-/* =============================================================================
-   Banners (auth, onboarding, account)
-   ========================================================================== */
+
 
 .auth-banner {
   border-radius: 10px;
@@ -1631,9 +1528,7 @@ a.social-link-row:hover {
   color: #991b1b;
 }
 
-/* =============================================================================
-   Forms — onboarding and account settings
-   ========================================================================== */
+
 
 .onb-card {
   background: rgb(var(--surface));
@@ -1658,7 +1553,7 @@ a.social-link-row:hover {
   max-width: 36rem;
 }
 
-/* Field labels read as labels — sentence case, normal weight, no tracking. */
+
 .onb-label {
   font-size: 0.875rem;
   font-weight: 500;
@@ -1703,7 +1598,7 @@ a.social-link-row:hover {
   font-family: inherit;
 }
 
-/* Inputs with a leading symbol, like the @ in front of a handle. */
+
 .onb-input-with-prefix {
   position: relative;
 }
@@ -1722,7 +1617,7 @@ a.social-link-row:hover {
   padding-left: 1.875rem;
 }
 
-/* Trailing status icon (handle availability). */
+
 .onb-input-status {
   position: absolute;
   right: 0.75rem;
@@ -1735,7 +1630,7 @@ a.social-link-row:hover {
   height: 1.375rem;
 }
 
-/* Selectable chips (styles). */
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -1774,9 +1669,7 @@ a.social-link-row:hover {
   display: inline-flex;
 }
 
-/* One link row: [platform picker] [value] [remove]. Narrow screens break the
-   picker onto its own line above the value instead of splitting ~300px three
-   ways. */
+
 .contact-link-grid {
   display: grid;
   gap: 0.5rem;
@@ -1818,9 +1711,7 @@ a.social-link-row:hover {
   }
 }
 
-/* Platform picker (app/onboarding/components/PlatformSelect.jsx). It replaced
-   a native <select>, whose open list is drawn by the OS. The trigger keeps the
-   .onb-input shape so it lines up with the value field beside it. */
+
 .platform-select {
   position: relative;
 }
@@ -1864,7 +1755,7 @@ a.social-link-row:hover {
   transform: rotate(180deg);
 }
 
-/* `position: absolute` is enough: no ancestor of this field clips overflow. */
+
 .platform-select-panel {
   position: absolute;
   left: 0;
@@ -1983,7 +1874,7 @@ a.social-link-row:hover {
   }
 }
 
-/* Upload drop zones (avatar, portfolio). */
+
 .upload-tile {
   position: relative;
   display: flex;
@@ -2011,7 +1902,7 @@ a.social-link-row:hover {
   background: rgb(var(--accent) / 0.06);
 }
 
-/* Avatars are rounded squares everywhere, the upload tile included. */
+
 .upload-tile.avatar-tile {
   width: 112px;
   height: 112px;
@@ -2056,7 +1947,7 @@ a.social-link-row:hover {
   }
 }
 
-/* Portfolio editor grid. */
+
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -2176,7 +2067,7 @@ a.social-link-row:hover {
   }
 }
 
-/* Bottom bar of each onboarding step. */
+
 .onb-footer {
   display: flex;
   align-items: center;
@@ -2187,7 +2078,7 @@ a.social-link-row:hover {
   border-top: 1px solid rgb(var(--line) / 0.08);
 }
 
-/* Account page portfolio strip. */
+
 .portfolio-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--line) / 0.16) transparent;
@@ -2213,8 +2104,7 @@ a.social-link-row:hover {
   }
 }
 
-/* A heading's accented word (the hero's last line, "Your profile"). By day
-   it is a step deeper so it holds up on white. */
+
 .accent-word {
   color: rgb(var(--accent));
 }
@@ -2223,35 +2113,12 @@ a.social-link-row:hover {
   color: rgb(var(--accent-hover));
 }
 
-/* /account keeps the footer low on a short page. */
+
 .account-main {
   min-height: calc(100vh - var(--header-h));
 }
 
-/* =============================================================================
-   /account — the wardrobe scene (Profile tab)
-   -----------------------------------------------------------------------------
-   The mockup's room, edge to edge below the cards, filling the page down to
-   the footer (and never shorter than --stage-h): a character beside an open
-   wardrobe seen at an angle, boxes stacked at the sides. It is laid out in
-   the room picture's own pixels (account-room-*.webp, 1280x642), drawn at
-   --k CSS px each:
 
-     the floor line    where his soles meet the floor, 530 px down (112 px
-                       above the picture's foot); kept --floor above the
-                       scene's foot
-     the group         character + wardrobe, x 261–1073 (centre 667), about
-                       890 px wide with the doors swung wide; it is always
-                       whole, so a narrow screen scales it down and crops
-                       only the room's sides (and their boxes)
-     headroom          the picture starts at least 40px below the scene's
-                       top
-
-   --k never exceeds 1px, so the picture is never upscaled. Past its sides
-   the room goes on as one column of its outer wall and floor
-   (account-strip-*), repeated; the picture fades into it softly, like the
-   edge of the light on the group.
-   ========================================================================== */
 .account-main.has-scene {
   display: flex;
   flex-direction: column;
@@ -2262,9 +2129,7 @@ a.social-link-row:hover {
 }
 
 .wardrobe-scene {
-  /* Day and night swap in the same frame as the rest of the page (which
-     changes theme at once): a cross-fade here left the scene a beat behind
-     the top of the page. */
+
   --dawn: 0s;
   --dawn-ease: linear;
   --rise: cubic-bezier(0.22, 1, 0.36, 1);
@@ -2292,9 +2157,7 @@ a.social-link-row:hover {
   }
 }
 
-/* Above the room: the page's canvas. The room's wall is the canvas itself
-   (by night its shadows, by day its highlights, were graded to it), so the
-   page runs into the room with no seam. */
+
 .wardrobe-scene::before,
 .wardrobe-scene::after {
   content: "";
@@ -2320,9 +2183,7 @@ a.social-link-row:hover {
   opacity: 1;
 }
 
-/* Everything that moves as one when the card is edited: the room settles
-   lower and dimmer so the growing form has the stage, never far enough to
-   push his feet out of the scene. */
+
 .ws-world {
   position: absolute;
   z-index: 1;
@@ -2341,9 +2202,7 @@ a.social-link-row:hover {
   opacity: 0.6;
 }
 
-/* On arrival (and on switching back to the Profile tab) the room fades and
-   rises in, then the character. It uses `translate`, so the layers' own
-   transforms stay free. */
+
 .ws-enter {
   animation: ws-rise 600ms var(--rise) var(--enter-delay, 0ms) both;
 }
@@ -2359,7 +2218,7 @@ a.social-link-row:hover {
   }
 }
 
-/* The room's wall and floor, carried across the whole width. */
+
 .ws-strip {
   position: absolute;
   left: 0;
@@ -2377,9 +2236,7 @@ a.social-link-row:hover {
   background-size: 4px 100%;
 }
 
-/* The boxes stacked at the sides, standing on the room's floor: where the
-   picture has them, or at the window's edge once the window is wider. Over
-   the picture, whose faded sides would otherwise wash them out. */
+
 .ws-sides {
   position: absolute;
   z-index: 3;
@@ -2402,7 +2259,7 @@ a.social-link-row:hover {
   right: min(0px, 50% - 613 * var(--k));
 }
 
-/* The room picture and everything laid over it, in picture pixels. */
+
 .ws-room {
   position: absolute;
   z-index: 2;
@@ -2435,10 +2292,8 @@ a.social-link-row:hover {
   max-width: none;
 }
 
-/* ── The wardrobe ───────────────────────────────────────────────────────── */
-/* The doors, hinged on the wardrobe's front corners: while the card is
-   edited they swing further open (wider, out over the wall), first to move
-   and last to settle. */
+
+
 .ws-door {
   position: absolute;
   transition: transform 520ms var(--rise) 90ms;
@@ -2457,7 +2312,7 @@ a.social-link-row:hover {
   transform-origin: 4% 50%;
 }
 
-/* The inside lights up a little as the doors swing wide. */
+
 .ws-glow {
   position: absolute;
   left: calc(675 * var(--k));
@@ -2477,18 +2332,17 @@ a.social-link-row:hover {
   opacity: 1;
 }
 
-/* ── The character ──────────────────────────────────────────────────────── */
+
 .ws-character,
 .ws-pose,
 .ws-breathe {
   position: absolute;
   inset: 0;
-  /* Between his soles. */
+
   transform-origin: calc(369 * var(--k)) calc(536 * var(--k));
 }
 
-/* Leans toward the wardrobe while the card is edited, as if picking an
-   outfit; he moves just after the doors, and first when they close. */
+
 .ws-pose {
   transition: transform 560ms var(--rise);
 }
@@ -2498,7 +2352,7 @@ a.social-link-row:hover {
   transition-delay: 90ms;
 }
 
-/* A slow breath: a hair taller and back, feet planted. */
+
 .ws-breathe {
   animation: ws-breathe 3.6s ease-in-out infinite alternate;
 }
@@ -2509,8 +2363,7 @@ a.social-link-row:hover {
   }
 }
 
-/* Reduced motion: no slide or lean — the global rule below makes every
-   state change instant; the scene only dims while editing. */
+
 @media (prefers-reduced-motion: reduce) {
   .wardrobe-scene[data-editing] .ws-world,
   .wardrobe-scene[data-editing] .ws-pose {
@@ -2518,32 +2371,7 @@ a.social-link-row:hover {
   }
 }
 
-/* =============================================================================
-   /about hero — the castle at night and by day
-   -----------------------------------------------------------------------------
-   The same castle by night (dark theme) and by day (light theme), behind a
-   stacked uppercase headline on the left. Switching the theme plays the
-   change of time of day: the night picture fades into the day one through a
-   warm glow, while the moon sets to the right and the sun rises in its place
-   (and back again). It is all CSS transitions on the theme class, so a page
-   opened in either theme simply shows that scene at rest. Each moving part
-   takes its timing from the state it is heading to, so dawn and dusk run in
-   their own order.
 
-   The sun and moon are cut out of the pictures (castle-sun.png and
-   castle-moon.png; their spots are painted over with sky), so they can set
-   and rise, masked to the sky (castle-sky-mask.png) so they sink behind the
-   forest and the towers instead of sliding over them. The pictures are
-   mirrored from the originals so the sky they hang in is on the right,
-   clear of the copy.
-
-   The hero runs up under the header (which is see-through over it, see
-   .site-header[data-over-scene]) and pads its content back down, so the
-   picture starts at the top of the window. It is at least the LARGE viewport
-   tall (browser bars hidden), so it reaches the bottom of the screen in
-   every browser, under a translucent toolbar too; the scroll arrow is lifted
-   by the toolbar's height so it stays in sight.
-   ========================================================================== */
 .hero {
   --dawn: 1.4s;
   --dawn-ease: cubic-bezier(0.45, 0, 0.4, 1);
@@ -2574,17 +2402,15 @@ a.social-link-row:hover {
   }
 }
 
-/* On the night scene, secondary text is lifted a step so it reads over the
-   picture (the hero, and the header while it is see-through above it). */
+
 :root:not(.light) .on-scene {
   --ink-2: 190 192 196;
   --ink-3: 150 152 158;
 }
 
-/* ── The scene ─────────────────────────────────────────────────────────── */
+
 .hero-scene {
-  /* The two themes' --canvas. The scene cannot use --canvas itself: it
-     flips the moment the theme does, while the pictures are still fading. */
+
   --canvas-night: var(--hero-black);
   --canvas-day: 240 241 237;
   position: absolute;
@@ -2601,13 +2427,7 @@ a.social-link-row:hover {
   background: #9fb6d8;
 }
 
-/* The picture's own box (1746x901), placed the way object-fit: cover would
-   place it, so the sun, the moon and the sky mask are laid out in the
-   picture's own coordinates (cqw/cqh of this box). Below `lg` the castle's
-   middle is kept in view (the sky the sun and moon hang in is cropped off
-   there). From `lg` the picture is centred unless that would crop the moon:
-   then it slides left just enough to keep the moon in view, never further
-   than the picture's own right edge. */
+
 .scene-stage {
   --w: max(100cqw, 193.8cqh);
   position: absolute;
@@ -2634,7 +2454,7 @@ a.social-link-row:hover {
   height: 100%;
 }
 
-/* Day over night. */
+
 .scene-day {
   opacity: 0;
   transition: opacity var(--dawn) var(--dawn-ease) 0.15s;
@@ -2644,10 +2464,7 @@ a.social-link-row:hover {
   opacity: 1;
 }
 
-/* The warm sky between the two pictures. Going to day it comes up fast over
-   the night and the day picture then covers it; going to night the day
-   picture fades off it and it lingers before going out: dawn early, dusk
-   late. At rest it is either off or hidden under the day picture. */
+
 .scene-glow {
   background: radial-gradient(
     ellipse 70% 55% at 88% 38%,
@@ -2672,10 +2489,7 @@ a.social-link-row:hover {
   mask-repeat: no-repeat;
 }
 
-/* Where the moon hangs at night and the sun by day: the spots they were cut
-   from. Each body is an outer element that slides sideways at an even pace
-   around an inner one that rises or sinks, eased, so together they trace an
-   arc. */
+
 .scene-orbit {
   position: absolute;
 }
@@ -2697,7 +2511,7 @@ a.social-link-row:hover {
   filter: drop-shadow(0 0 1.6cqw rgb(255 236 170 / 0.9)) drop-shadow(0 0 5cqw rgb(255 240 200 / 0.6));
 }
 
-/* The moon: up at night, rising from behind the forest on the way back... */
+
 .scene-orbit-moon {
   left: 91.09%;
   top: 26.28%;
@@ -2710,7 +2524,7 @@ a.social-link-row:hover {
   transition: translate 1.15s cubic-bezier(0.15, 0.6, 0.45, 1) 0.45s;
 }
 
-/* ...and setting to the right as day breaks. */
+
 :root.light .scene-orbit-moon {
   translate: 9cqw 0;
   transition: translate 1.15s linear;
@@ -2721,7 +2535,7 @@ a.social-link-row:hover {
   transition: translate 1.15s cubic-bezier(0.55, 0, 0.85, 0.4);
 }
 
-/* The sun: below the forest at night, setting there first as night falls... */
+
 .scene-orbit-sun {
   left: 90.52%;
   top: 21.09%;
@@ -2734,7 +2548,7 @@ a.social-link-row:hover {
   transition: translate 1.15s cubic-bezier(0.55, 0, 0.85, 0.4);
 }
 
-/* ...and rising from the left after the moon has started down. */
+
 :root.light .scene-orbit-sun {
   translate: 0 0;
   transition: translate 1.15s linear 0.45s;
@@ -2745,12 +2559,7 @@ a.social-link-row:hover {
   transition: translate 1.15s cubic-bezier(0.15, 0.6, 0.45, 1) 0.45s;
 }
 
-/* Over the picture (and the band it may leave at the hero's foot), one wash
-   per theme, crossfading with the pictures: a fade at the foot into that
-   theme's page colour, eased so neither end shows as a line, so the next
-   section starts without a seam; and behind the copy a dimmer by night, a
-   pale veil by day. On a phone the copy runs across the top, from `sm` it
-   sits on the left. */
+
 .scene-shade {
   transition: opacity var(--dawn) var(--dawn-ease) 0.15s;
 }
@@ -2798,7 +2607,7 @@ a.social-link-row:hover {
   }
 }
 
-/* ── The copy ──────────────────────────────────────────────────────────── */
+
 .hero-title {
   display: flex;
   flex-direction: column;
@@ -2812,15 +2621,14 @@ a.social-link-row:hover {
   text-shadow: 0 2px 24px rgb(5 7 14 / 0.55);
 }
 
-/* From `sm` each line stays whole. */
+
 @media (min-width: 640px) {
   .hero-title > span {
     white-space: nowrap;
   }
 }
 
-/* By day the headline is near-black with a soft white halo, so it holds up
-   on the sunlit stone and sky. */
+
 :root.light .hero-title {
   color: rgb(17 17 17);
   text-shadow: 0 0 28px rgb(255 255 255 / 0.7);
@@ -2834,7 +2642,7 @@ a.social-link-row:hover {
   margin-top: 2rem;
 }
 
-/* Frosted, so it reads over the busy stonework of the picture. */
+
 .hero-copy .btn-outline {
   min-width: 16rem;
   justify-content: flex-start;
@@ -2854,7 +2662,7 @@ a.social-link-row:hover {
   }
 }
 
-/* On a wide wall the action grows with the headline. */
+
 @media (min-width: 1024px) {
   .hero-actions {
     margin-top: clamp(2rem, 2.6vw, 3rem);
@@ -2877,15 +2685,14 @@ a.social-link-row:hover {
   }
 }
 
-/* The headline changes colour with the theme: let it follow the light
-   rather than flip while the night picture is still up. */
+
 .hero-title {
   transition:
     color 1.4s cubic-bezier(0.45, 0, 0.4, 1) 0.15s,
     text-shadow 1.4s cubic-bezier(0.45, 0, 0.4, 1) 0.15s;
 }
 
-/* ── The scroll arrow ──────────────────────────────────────────────────── */
+
 .hero-next {
   position: absolute;
   z-index: 3;
@@ -2922,9 +2729,7 @@ a.social-link-row:hover {
   }
 }
 
-/* =============================================================================
-   Motion preferences
-   ========================================================================== */
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -2936,7 +2741,7 @@ a.social-link-row:hover {
     scroll-behavior: auto !important;
   }
 
-  /* A like or a save only changes colour: no pop, no burst, no tick. */
+
   .burst-icon,
   .count-tick,
   .work-photo-fade,
@@ -2949,16 +2754,14 @@ a.social-link-row:hover {
     display: none !important;
   }
 
-  /* Arranging works: tiles hold still and move instantly. */
+
   .mosaic-tile-body,
   .mosaic-pop {
     animation: none !important;
   }
 }
 
-/* Liquid Glass: preserve our theme tokens and button geometry. The upstream
-   canvas draws the lens when available; the CSS below is the first-paint,
-   disabled and no-WebGL fallback, not an imitation of the canvas shader. */
+
 :where(.bx-glass) {
   position: relative;
   isolation: isolate;
@@ -2979,16 +2782,14 @@ a.social-link-row:hover {
   backdrop-filter: blur(8px);
 }
 
-/* The lens reports its own tone independently of the page's theme. */
+
 .bx-glass--clear[data-glass-ready][data-glass-tone="dark"]:not([data-glass-keep-tone]) { color: #fff; }
 .bx-glass--clear[data-glass-ready][data-glass-tone="light"]:not([data-glass-keep-tone]) { color: #151515; }
 
-/* The glass spring already scales its host; don't compound the legacy press
-   transform. Keep the existing press feedback in browsers without WebGL2. */
+
 button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
 
-/* The quick filters live in an overflow-x scrolling strip: use a lightweight
-   CSS glass treatment here rather than clipping the WebGL lens and its shadow. */
+
 .tag-toggle, .filter-chip {
   border-radius: 999px;
   background: linear-gradient(155deg, rgb(var(--line) / 0.07), transparent 70%), rgb(var(--surface) / 0.90);
@@ -3004,9 +2805,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   button.bx-glass:not(:disabled):active, .quick-filters .tag-toggle:not(:disabled):active { transform: none; }
 }
 
-/* Custom icon and choice controls use the same material cues without mounting
-   a WebGL surface on every card, list row, slider, thumbnail or text link.
-   Keep native layout, focus, selection states and hit targets. */
+
 :where(button:not([data-glass-host]):not([aria-hidden="true"]):not(.edit-zone):not(.mosaic-tile-body):not(.upload-tile):not(.carousel-progress-indicator):not([role="tab"]):not([role="switch"]):not([role="option"])) {
   background-image: linear-gradient(155deg, rgb(var(--line) / 0.045), transparent 70%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10);
@@ -3023,7 +2822,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   :where(button:not([data-glass-host]), .btn, .tag-toggle, .filter-chip) { transition: none; }
 }
 
-/* Two circular wave fronts at the margins keep the portfolio grid quiet. */
+
 .bx-catalog-paper {
   --ivory-trail: 255 220 181;
   --red-trail: 255 81 56;
@@ -3047,7 +2846,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   background-position:center,var(--left-orbit),var(--left-orbit),var(--right-orbit),var(--right-orbit);
   background-repeat:no-repeat;
 }
-/* Quiet continuation of the home page light trails, fixed to the edges. */
+
 :root.light .bx-catalog-paper {
   --paper-base:var(--canvas);
   --ivory-trail:135 104 73;
@@ -3096,7 +2895,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   75% { transform: rotate(-5deg) scale(1.24); }
 }
 
-/* Scope the neutral tint to actions so message bubbles, logos and badges retain their colour. */
+
 :is(button, a, [role="button"], .btn):is(.btn-primary,.btn-outline,.bg-accent,[class^="bg-accent/"],[class*=" bg-accent/"],.hover\:bg-accent,.text-accent,.text-accent-ink),
 :is(.tag-toggle,.filter-chip):is([aria-pressed="true"],[aria-checked="true"]) {
   --accent: var(--glass-white);
@@ -3105,7 +2904,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   --on-accent: 16 17 20;
 }
 
-/* GlassLayer reads the computed background colour before taking over the lens. */
+
 :is(.btn-primary,.btn-outline,.traffic-links a:first-child, .hover\:bg-accent:hover,
     :is(button,a,[role="button"]):is(.bg-accent,[class^="bg-accent/"],[class*=" bg-accent/"]),
     :is(.tag-toggle,.filter-chip):is([aria-pressed="true"],[aria-checked="true"])):not(.btn-danger) {
@@ -3237,7 +3036,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
   70% { transform:scale(1.012); }
 }
 
-/* Message composer only */
+
 :root button.btn.chat-flight {
   position: relative;
   overflow: hidden;
@@ -3319,7 +3118,7 @@ button.bx-glass[data-glass-ready]:not(:disabled):active { transform: none; }
 }
 :root:not(.light) #builders .builder-card { background-color: #151618; }
 
-/* Aurora ribbons shared by the profile header and winter pass. */
+
 :root {
   --northern-lights:
     radial-gradient(ellipse 52% 72% at 24% -5%, transparent 46%, #16eac642 65%, #64ffd9dc 80%, #16d6ac44 85%, transparent 94%),

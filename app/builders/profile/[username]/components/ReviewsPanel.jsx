@@ -57,8 +57,6 @@ function StarPicker({ value, onChange }) {
   );
 }
 
-// Write or edit the caller's review. The server re-checks everything shown
-// here and its message, mapped to the interface language, is what we display.
 function ReviewForm({ builderId, userId, existing, tiers, onSaved, onCancel }) {
   const t = useT();
   const [rating, setRating] = useState(existing?.rating ?? 0);
@@ -236,7 +234,6 @@ function ReviewItem({ review, canReport, appeal, status }) {
   );
 }
 
-// Public reviews and the signed-in visitor's review form.
 export default function ReviewsPanel({ builderId, userId, isOwner, tiers, ratingAvg, onChanged, onSignIn }) {
   const t = useT();
   const [reviews, setReviews] = useState(null);

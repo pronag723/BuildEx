@@ -3,7 +3,6 @@
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// A channel with nothing in it: an icon, a line, and one clear action.
 
 import { Icon } from "../../../lib/icons";
 

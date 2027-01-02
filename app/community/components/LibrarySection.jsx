@@ -4,10 +4,6 @@ import ReelGallery from "./ReelGallery";
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// # library: free materials (migration 0119) — schematics and structures
-// anyone may download. A grid of cards (cover photo, title, file type, size,
-// downloads), newest or most downloaded; a card opens the item in the channel
-// column (TopicView, with the Download button).
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../../lib/auth/AuthContext";

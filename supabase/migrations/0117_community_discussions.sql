@@ -1,26 +1,5 @@
--- =============================================================================
--- BuildEx — Community, part two: Discussions (chat + community plan, stage 4b)
---
--- One section with three kinds of topic — question, guide, idea — instead of
--- separate Help / Guides / Ideas sections while the community is small
--- (stage-0 proposal П7). Questions can be marked solved with a best answer.
---
---   1. public.forum_topics and public.forum_replies — public, readable by
---      guests through the list/get functions; written only by RPCs, with
---      daily caps. Replies are a flat list; a reply may quote another.
---   2. "Helpful" on topics and replies (public.forum_helpful, counters kept by
---      the RPC), "Save" on topics (public.forum_saves).
---   3. The topic's author gets one bell per topic for new replies.
---   4. Moderation: reports on topics and replies (0116's community_reports
---      now accepts them), hide a topic or reply, pin a topic.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated, then
--- grants back exactly what the app calls. Nothing here deletes user data.
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 0. TUNING ──────────────────────────────────────────────────────────────
 
 create or replace function public.forum_topics_per_day()
 returns int language sql immutable set search_path = public as $$ select 5; $$;
@@ -32,7 +11,6 @@ revoke all on function public.forum_topics_per_day() from public, anon, authenti
 revoke all on function public.forum_replies_per_day() from public, anon, authenticated;
 
 
--- ─── 1. TABLES ──────────────────────────────────────────────────────────────
 
 create table if not exists public.forum_topics (
   id uuid primary key default gen_random_uuid(),
@@ -115,10 +93,7 @@ revoke all on table public.forum_helpful from anon, authenticated;
 revoke all on table public.forum_saves from anon, authenticated;
 
 
--- ─── 2. READING ─────────────────────────────────────────────────────────────
 
--- p_kind: null | 'question' | 'guide' | 'idea'. p_sort: 'active' | 'new' |
--- 'top'. p_scope: 'all' | 'mine' (topics I started) | 'saved'.
 create or replace function public.list_forum_topics(
   p_kind text default null,
   p_sort text default 'active',
@@ -177,7 +152,6 @@ $$;
 revoke all on function public.list_forum_topics(text, text, text, int, int) from public, anon, authenticated;
 grant execute on function public.list_forum_topics(text, text, text, int, int) to anon, authenticated;
 
--- One topic with its replies, as JSON: { topic, replies }.
 create or replace function public.get_forum_topic(p_topic uuid)
 returns jsonb
 language plpgsql
@@ -233,7 +207,6 @@ revoke all on function public.get_forum_topic(uuid) from public, anon, authentic
 grant execute on function public.get_forum_topic(uuid) to anon, authenticated;
 
 
--- ─── 3. WRITING ─────────────────────────────────────────────────────────────
 
 create or replace function public.create_forum_topic(p_kind text, p_title text, p_body text)
 returns uuid
@@ -333,7 +306,6 @@ begin
      set reply_count = reply_count + 1, last_activity_at = now()
    where id = p_topic;
 
-  -- One bell per topic for its author, updated in place (0112's helper).
   if t.author_id <> me then
     select coalesce(nullif(btrim(p.display_name), ''), '@' || p.username, 'Someone') into v_name
       from public.profiles p where p.id = me;
@@ -371,7 +343,6 @@ $$;
 revoke all on function public.edit_forum_reply(uuid, text) from public, anon, authenticated;
 grant execute on function public.edit_forum_reply(uuid, text) to authenticated;
 
--- "Helpful" on a topic or a reply; not on your own. Returns the new state.
 create or replace function public.toggle_forum_helpful(p_type text, p_id uuid)
 returns boolean
 language plpgsql
@@ -439,7 +410,6 @@ $$;
 revoke all on function public.toggle_forum_save(uuid) from public, anon, authenticated;
 grant execute on function public.toggle_forum_save(uuid) to authenticated;
 
--- The author of a question picks the best answer (or clears it with null).
 create or replace function public.mark_forum_solved(p_topic uuid, p_reply uuid)
 returns void
 language plpgsql
@@ -463,13 +433,11 @@ revoke all on function public.mark_forum_solved(uuid, uuid) from public, anon, a
 grant execute on function public.mark_forum_solved(uuid, uuid) to authenticated;
 
 
--- ─── 4. MODERATION ──────────────────────────────────────────────────────────
 
 alter table public.community_reports drop constraint if exists community_reports_type;
 alter table public.community_reports
   add constraint community_reports_type check (target_type in ('brief', 'work', 'topic', 'reply'));
 
--- 0116's report_content, now also for topics and replies.
 create or replace function public.report_content(p_type text, p_id uuid, p_reason text)
 returns uuid
 language plpgsql
@@ -515,8 +483,6 @@ $$;
 revoke all on function public.report_content(text, uuid, text) from public, anon, authenticated;
 grant execute on function public.report_content(text, uuid, text) to authenticated;
 
--- 0116's queue, now naming topics and replies too. The return type gains
--- topic_id, so the old function is dropped first.
 drop function if exists public.admin_list_community_reports(text);
 create function public.admin_list_community_reports(p_status text default 'open')
 returns table (

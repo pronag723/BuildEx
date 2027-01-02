@@ -1,12 +1,4 @@
--- =============================================================================
--- BuildEx - builder-controlled balances and withdrawal requests
---
--- Completed orders are the earnings ledger. A withdrawal reserves part of that
--- ledger; payouts are no longer created automatically per completed order.
--- =============================================================================
 
--- Expand payout destinations. SEPA remains disabled in request_withdrawal until
--- NOWPayments approves marketplace-beneficiary payouts for this account.
 do $$
 declare c text;
 begin
@@ -28,7 +20,6 @@ alter table public.builder_profiles
   add constraint builder_profiles_payout_method_check
   check (payout_method is null or payout_method in ('usdt_trc20', 'usdt_erc20', 'sepa_eur'));
 
--- Turn the existing provider queue into a user-requested withdrawal ledger.
 alter table public.payouts
   alter column order_id drop not null,
   add column if not exists payout_method text,
@@ -49,8 +40,6 @@ update public.payouts
    end
  where payout_method is null;
 
--- Existing real crypto work remains reserved. Invalid/blocked/manual-card rows
--- are released back into the builder's available balance.
 update public.payouts set status = 'approved' where status = 'pending';
 update public.payouts
    set status = 'rejected',
@@ -87,7 +76,6 @@ alter table public.payouts
 create index if not exists payouts_builder_status_idx
   on public.payouts (builder_id, status, created_at desc);
 
--- Keep old completion functions compatible while disabling automatic payouts.
 create or replace function public._enqueue_payout(p_order uuid)
 returns void
 language plpgsql
@@ -99,7 +87,6 @@ end;
 $$;
 revoke all on function public._enqueue_payout(uuid) from public;
 
--- One authoritative balance calculation, used by reads and request validation.
 create or replace function public._builder_available_balance(p_builder uuid)
 returns int
 language sql
@@ -287,7 +274,6 @@ $$;
 revoke all on function public.admin_reject_withdrawal(uuid, text) from public;
 grant execute on function public.admin_reject_withdrawal(uuid, text) to authenticated;
 
--- Provider status transitions now operate on approved user requests.
 create or replace function public.mark_payouts_processing(p_payouts uuid[], p_batch_id text)
 returns void
 language plpgsql

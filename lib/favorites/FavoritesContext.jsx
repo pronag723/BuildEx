@@ -1,16 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Favorites context
-// Holds the signed-in user's set of favorited builder ids so any component (the
-// catalog cards, the filter, a future "saved" page) can read it and toggle it
-// from anywhere — mirroring UnreadContext / NotificationsContext.
-//
-// Toggles are optimistic: the UI flips instantly and we reconcile with Supabase
-// in the background, rolling back only if the write fails. A logged-out user
-// gets an empty, no-op store (isFavorite always false, toggle resolves to a
-// "needs auth" signal the caller can act on).
-// ─────────────────────────────────────────────────────────────────────────────
 
 import {
   createContext,
@@ -39,8 +28,6 @@ export function FavoritesProvider({ children }) {
   const [favoriteIds, setFavoriteIds] = useState(() => new Set());
   const [ready, setReady] = useState(false);
 
-  // (Re)load the favorites whenever the signed-in user changes. A logged-out
-  // user resolves to an empty set.
   useEffect(() => {
     let cancelled = false;
 
@@ -74,8 +61,6 @@ export function FavoritesProvider({ children }) {
     [favoriteIds]
   );
 
-  // Optimistically flip the bookmark, then persist. Returns a small result so
-  // the caller can react (e.g. show a "sign in to save builders" toast).
   const toggleFavorite = useCallback(
     async (targetId, providerType = "builder") => {
       if (!targetId) return { ok: false, reason: "invalid" };
@@ -86,7 +71,6 @@ export function FavoritesProvider({ children }) {
       const key = `${providerType}:${targetId}`;
       const wasFavorite = favoriteIds.has(key);
 
-      // Optimistic update.
       setFavoriteIds((prev) => {
         const next = new Set(prev);
         if (wasFavorite) next.delete(key);
@@ -99,7 +83,6 @@ export function FavoritesProvider({ children }) {
         : await addFavorite(meId, targetId, providerType);
 
       if (error) {
-        // Roll back on failure.
         setFavoriteIds((prev) => {
           const next = new Set(prev);
           if (wasFavorite) next.add(key);

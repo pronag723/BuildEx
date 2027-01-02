@@ -12,17 +12,13 @@ import { fetchMyWorks, reorderWorks } from "../../../lib/works/edit";
 import { Icon } from "../../../lib/icons";
 import WorkEditor from "./WorkEditor";
 
-// A work is ready to show when it has a title and at least one photo.
 export const isCompleteWork = (work) => Boolean(work.title) && work.photos.length > 0;
 
-// The builder's works as a list: add, edit, reorder. Used by onboarding (the
-// first work); /account arranges them on the profile mosaic instead. onChange
-// gets the list after every change, so the parent can count complete works.
 export default function WorksManager({ userId, onChange }) {
   const t = useT();
   const [works, setWorks] = useState(null);
   const [tiers, setTiers] = useState([]);
-  const [editing, setEditing] = useState(null); // a work, or "new"
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState(null);
 
   const load = useCallback(async () => {

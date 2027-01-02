@@ -46,7 +46,7 @@ export function ListingStats() {
           {["today", "week", "month", "total"].map(key => (
             <div key={key} className="rounded-xl bg-line/[0.05] px-3 py-2">
               <dt className="text-xs text-ink-2">{t("profile.tools." + key)}</dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">{stats?.[key]?.toLocaleString(t.lang) ?? "—"}</dd>
+              <dd className="mt-1 text-xl font-semibold tabular-nums">{stats?.[key]?.toLocaleString(t.lang) ?? "-"}</dd>
             </div>
           ))}
         </dl>

@@ -1,4 +1,3 @@
--- Requires 0124. Verification is separate from all user-editable cosmetics.
 create table public.builder_verifications (
   builder_id uuid primary key references public.builder_profiles(id) on delete cascade,
   verified_at timestamptz not null default now(),
@@ -44,7 +43,6 @@ create policy calendar_read on public.builder_calendar for select
 create policy calendar_edit on public.builder_calendar for all to authenticated
   using (auth.uid()=builder_id) with check (auth.uid()=builder_id);
 
--- Only aggregate counts can be read, through my_listing_stats().
 create table public.listing_visits (
   builder_id uuid references public.builder_profiles(id) on delete cascade,
   day date not null,

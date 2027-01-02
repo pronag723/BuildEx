@@ -3,19 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Moderator console: support inbox (migration 0112)
-//
-// Every user's support thread, by status: "open" (they wrote last — waiting on
-// us), "waiting" (we wrote last — waiting on them), "closed". A moderator reads
-// and answers in place; closing leaves a "Request closed" line the user sees,
-// and the user writing again reopens it.
-//
-// Unlike the Chats tab this is not oversight of someone else's conversation —
-// support threads are addressed to the team — so it reads and writes through
-// the ordinary chat calls (RLS lets every is_admin into support threads) and
-// moves the moderator's own read cursor.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -56,8 +43,6 @@ export default function SupportSection({ initialConversation = null }) {
   const [threads, setThreads] = useState(null);
   const [error, setError] = useState(null);
   const [selectedId, setSelectedId] = useState(initialConversation);
-  // The open thread stays open after a reply or a close moves it to another
-  // tab: this keeps the last row seen for it, patched locally.
   const [selectedRow, setSelectedRow] = useState(null);
   const requestRef = useRef(0);
 
@@ -76,7 +61,6 @@ export default function SupportSection({ initialConversation = null }) {
     load();
   }, [load]);
 
-  // Opening a thread reads it, so its badge goes as soon as it is selected.
   useEffect(() => {
     if (!selectedId) return;
     setThreads((rows) =>
@@ -252,8 +236,6 @@ function SupportThread({ thread, onBack, onChanged }) {
       setError(errText(e, "admin.errors.supportClose"));
       return;
     }
-    // Reopening by hand leaves it waiting on whoever wrote last; the next
-    // reload says which.
     onChanged({ status: closing ? "closed" : "waiting" });
   }
 

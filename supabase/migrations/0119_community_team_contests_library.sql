@@ -1,39 +1,5 @@
--- =============================================================================
--- BuildEx — Community: team search, contests, the Library of free materials
---
--- Three new kinds of forum topic, so replies, likes ("helpful"), saves,
--- reports, hiding and pinning keep working exactly as for the others:
---
---   team     a plain discussion ("looking for a team / recruiting builders").
---   contest  a contest anyone may announce: optional photos (community-media,
---            same rules as a Showcase post), a prize line and an end date.
---            A contest a moderator pins is shown as official.
---   library  a free downloadable file (schematic, structure or an archive of
---            them) in the new public bucket community-files, with 1–10 cover
---            photos and a download counter (one count per signed-in user).
---
--- The «Ideas» channel keeps kind 'idea'; only its name changes in the UI.
---
---   1. forum_topics: kind gains team/contest/library; new columns
---      contest_ends_at, contest_prize, file_path, file_name, file_size,
---      download_count, each with a CHECK that ties it to its kind.
---   2. Bucket community-files: public read, 20 MB, a user writes only
---      <uid>/<uuid>.<ext> with a schematic/structure/archive extension.
---   3. forum_downloads + register_library_download().
---   4. RPCs: create_forum_topic accepts 'team'; create_contest;
---      create_library_item / list_library_items.
---      list_forum_topics returns the contest fields and a cover, leaves
---      Library items out of "all discussions", and puts running contests
---      first. get_forum_topic returns the new fields. _forum_channel and
---      community_rail know the new kinds.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated, then
--- grants back exactly what the app calls. Nothing here deletes user data.
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 0. TUNING ──────────────────────────────────────────────────────────────
 
 create or replace function public.forum_library_per_day()
 returns int language sql immutable set search_path = public as $$ select 5; $$;
@@ -43,7 +9,6 @@ create or replace function public.library_max_bytes()
 returns int language sql immutable set search_path = public as $$ select 20 * 1024 * 1024; $$;
 revoke all on function public.library_max_bytes() from public, anon, authenticated;
 
--- Kinds that are not discussions: they have their own channels and caps.
 create or replace function public._forum_is_gallery(p_kind text)
 returns boolean language sql immutable set search_path = public as $$
   select p_kind in ('showcase', 'library');
@@ -51,7 +16,6 @@ $$;
 revoke all on function public._forum_is_gallery(text) from public, anon, authenticated;
 
 
--- ─── 1. TABLE ───────────────────────────────────────────────────────────────
 
 alter table public.forum_topics add column if not exists contest_ends_at timestamptz;
 alter table public.forum_topics add column if not exists contest_prize text;
@@ -100,7 +64,6 @@ create index if not exists forum_topics_library_top_idx
   on public.forum_topics (download_count desc, created_at desc) where kind = 'library' and hidden_at is null;
 
 
--- ─── 2. BUCKET ──────────────────────────────────────────────────────────────
 
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('community-files', 'community-files', true, 20 * 1024 * 1024)
@@ -135,7 +98,6 @@ $$;
 revoke all on function public._library_path_ok(uuid, text) from public, anon, authenticated;
 
 
--- ─── 3. DOWNLOADS ───────────────────────────────────────────────────────────
 
 create table if not exists public.forum_downloads (
   user_id uuid not null
@@ -148,7 +110,6 @@ create table if not exists public.forum_downloads (
 alter table public.forum_downloads enable row level security;
 revoke all on public.forum_downloads from anon, authenticated;
 
--- Counts a signed-in user's first download of an item; returns the count.
 create or replace function public.register_library_download(p_topic uuid)
 returns int
 language plpgsql
@@ -179,10 +140,7 @@ revoke all on function public.register_library_download(uuid) from public, anon,
 grant execute on function public.register_library_download(uuid) to authenticated;
 
 
--- ─── 4. TOPICS ──────────────────────────────────────────────────────────────
 
--- 0118's create_forum_topic, now also for team search. Contests and Library
--- items have their own RPCs. The daily cap counts discussions and contests.
 create or replace function public.create_forum_topic(p_kind text, p_title text, p_body text)
 returns uuid
 language plpgsql
@@ -219,8 +177,6 @@ $$;
 revoke all on function public.create_forum_topic(text, text, text) from public, anon, authenticated;
 grant execute on function public.create_forum_topic(text, text, text) to authenticated;
 
--- A contest: title, rules (body), optional photos, optional prize, an end date
--- between one hour and one year from now.
 create or replace function public.create_contest(
   p_title text, p_body text, p_images text[] default '{}', p_ends_at timestamptz default null, p_prize text default null
 )
@@ -278,7 +234,6 @@ $$;
 revoke all on function public.create_contest(text, text, text[], timestamptz, text) from public, anon, authenticated;
 grant execute on function public.create_contest(text, text, text[], timestamptz, text) to authenticated;
 
--- A Library item: title, description, 1–10 cover photos, one file.
 create or replace function public.create_library_item(
   p_title text, p_body text, p_images text[], p_file_path text, p_file_name text, p_file_size int
 )
@@ -338,7 +293,6 @@ $$;
 revoke all on function public.create_library_item(text, text, text[], text, text, int) from public, anon, authenticated;
 grant execute on function public.create_library_item(text, text, text[], text, text, int) to authenticated;
 
--- p_sort: 'new' | 'popular' (most downloaded). p_scope: 'all' | 'mine' | 'saved'.
 create or replace function public.list_library_items(
   p_sort text default 'new',
   p_scope text default 'all',
@@ -399,10 +353,6 @@ $$;
 revoke all on function public.list_library_items(text, text, int, int) from public, anon, authenticated;
 grant execute on function public.list_library_items(text, text, int, int) to anon, authenticated;
 
--- 0118's list, now returning a contest's end date, prize and cover photo.
--- "All discussions" (p_kind null) leaves out the Showcase and the Library.
--- In the contests channel, running contests come first. The return type
--- changes, so the old function is dropped first.
 drop function if exists public.list_forum_topics(text, text, text, int, int);
 create function public.list_forum_topics(
   p_kind text default null,
@@ -467,8 +417,6 @@ $$;
 revoke all on function public.list_forum_topics(text, text, text, int, int) from public, anon, authenticated;
 grant execute on function public.list_forum_topics(text, text, text, int, int) to anon, authenticated;
 
--- 0118's get_forum_topic, now carrying the contest and file fields, and
--- hiding a hidden builder's gallery items (posts, files) with their profile.
 create or replace function public.get_forum_topic(p_topic uuid)
 returns jsonb
 language plpgsql
@@ -532,8 +480,6 @@ $$;
 revoke all on function public.get_forum_topic(uuid) from public, anon, authenticated;
 grant execute on function public.get_forum_topic(uuid) to anon, authenticated;
 
--- 0117's edit_forum_topic: title and text of any topic but a Showcase post
--- (a contest keeps its end date and prize, a Library item its file).
 create or replace function public.edit_forum_topic(p_topic uuid, p_title text, p_body text)
 returns void
 language plpgsql
@@ -560,7 +506,6 @@ $$;
 revoke all on function public.edit_forum_topic(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.edit_forum_topic(uuid, text, text) to authenticated;
 
--- The channel a topic lives in, for links in notifications.
 create or replace function public._forum_channel(p_kind text)
 returns text language sql immutable set search_path = public as $$
   select case p_kind when 'question' then 'questions' when 'guide' then 'guides'
@@ -571,10 +516,7 @@ $$;
 revoke all on function public._forum_channel(text) from public, anon, authenticated;
 
 
--- ─── 5. THE RIGHT COLUMN ────────────────────────────────────────────────────
 
--- 0118's community_rail: "all discussions" pinned topics leave out the
--- Library as well as the Showcase.
 create or replace function public.community_rail(p_kind text default null)
 returns jsonb
 language plpgsql

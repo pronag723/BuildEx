@@ -1,10 +1,3 @@
--- =============================================================================
--- BuildEx - lower the marketplace payment floor to $10
---
--- Buyer checkout is now pinned to USDT TRC-20 in the Edge Function. The exact
--- NOWPayments minimum remains dynamic and is checked live there, but the
--- marketplace's own minimum builder price is now $10 instead of $20.
--- =============================================================================
 
 create or replace function public.place_order(
   p_builder uuid,

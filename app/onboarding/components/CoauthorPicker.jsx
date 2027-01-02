@@ -12,9 +12,6 @@ import { Icon } from "../../../lib/icons";
 
 export const COAUTHORS_MAX = 8;
 
-// The people who built a work with you: BuildEx builders found by @handle
-// (their name links to their profile), or anyone else by name ("feat. …").
-// items: [{ key, coauthorId?, profile?, name?, role }]
 export default function CoauthorPicker({ items, onChange, selfId }) {
   const t = useT();
   const [query, setQuery] = useState("");

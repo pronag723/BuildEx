@@ -1,4 +1,3 @@
--- Personal inbox state. Never remove the other participant's messages or order records.
 begin;
 create table if not exists public.chat_folders (
   user_id uuid not null references public.profiles(id) on delete cascade,

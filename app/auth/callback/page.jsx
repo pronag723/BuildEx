@@ -4,21 +4,6 @@ import LatticeLoader from "../../components/LatticeLoader";
 import { GlassAnchor } from "../../../lib/ui/GlassAction";
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — OAuth landing page
-// Every provider round-trip returns here with `?code=` on the URL. The Supabase
-// client created by AuthProvider (root layout) has `detectSessionInUrl: true`
-// and exchanges that code automatically, so this page has exactly two jobs:
-//
-//   • surface a provider-side error (`?error=…`) back on /login, where the
-//     AuthCard already renders it nicely;
-//   • send the user to the page they were on before they signed in.
-//
-// There is no registration behind sign-in any more, so nothing else happens
-// here — a brand-new account already has a usable profiles row by the time
-// AuthContext settles (lib/auth/profile.js → ensureProfile). Someone who signed
-// in with nowhere particular to be lands on the feed.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -35,8 +20,6 @@ export default function AuthCallbackPage() {
   );
 }
 
-// The page the user was heading for before signing in, or the feed when there
-// wasn't one (see resolvePostLoginPath).
 function readTarget(profile) {
   if (typeof window === "undefined") return "/";
   const params = new URLSearchParams(window.location.search);
@@ -71,16 +54,12 @@ function AuthCallbackInner() {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
-      // The exchange failed (most often a `?code=` that was already redeemed
-      // by a refresh). Send them back to sign in rather than looping here.
       router.replace("/login");
       return;
     }
     router.replace(readTarget(profile));
   }, [status, configured, profile, router]);
 
-  // The exchange itself can take 10–15 s on a Supabase cold start; only show
-  // the escape hatch once we're well past that.
   useEffect(() => {
     const t = setTimeout(() => setStuck(true), 20000);
     return () => clearTimeout(t);

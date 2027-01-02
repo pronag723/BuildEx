@@ -13,11 +13,7 @@ import { useScrollLock } from "../../../lib/useScrollLock";
 import { generatePreview, MAX_SOURCE_BYTES, PREVIEW_FORMATS } from "../../../lib/preview/client";
 import { loadPreviewModel, previewFileUrl } from "../../../lib/preview/api";
 
-// 3D previews in chat (stage 3): making one, the card in the thread, and the
-// full-screen viewer. three.js and the voxels load only when someone makes a
-// preview or presses "Open in 3D"; the card itself is a small picture.
 
-// The theme's canvas colour for the 3D background ("3 3 3" → rgb()).
 function themeColor(token, fallback) {
   if (typeof window === "undefined") return fallback;
   const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
@@ -31,20 +27,14 @@ function fileSize(bytes, t) {
   return mb >= 1 ? t("chat.preview.mb", { n: mb.toFixed(1) }) : t("chat.preview.kb", { n: Math.max(1, Math.round(bytes / 1024)) });
 }
 
-// ─── Making a preview ────────────────────────────────────────────────────────
 
-/**
- * Opens the file picker straight away. Then: reading with progress, an area
- * form when the build is too big, and the finished preview with a caption
- * box. `onSend({ bytes, thumb, meta, caption })` resolves to { error }.
- */
 export function PreviewComposer({ open, onClose, onSend, profile = false }) {
   const t = useT();
   const fileRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [state, setState] = useState("idle"); // idle | reading | area | ready | error | sending
+  const [state, setState] = useState("idle");
   const [progress, setProgress] = useState(0);
-  const [result, setResult] = useState(null); // { bytes, meta, thumb, thumbUrl }
+  const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [area, setArea] = useState({ x: "", z: "", radius: "96" });
   const [caption, setCaption] = useState("");
@@ -65,7 +55,6 @@ export function PreviewComposer({ open, onClose, onSend, profile = false }) {
   useEffect(() => {
     if (open) {
       reset();
-      // Next tick, so the input exists.
       const id = window.setTimeout(() => fileRef.current?.click(), 0);
       return () => window.clearTimeout(id);
     }
@@ -89,7 +78,6 @@ export function PreviewComposer({ open, onClose, onSend, profile = false }) {
       setResult({ bytes, meta, model, thumb, thumbUrl: URL.createObjectURL(thumb) });
       setState("ready");
     } catch (e) {
-      // Too big or too spread out: offer to preview just an area of it.
       if ((e?.code === "needs_area" || e?.code === "too_large") && f.size <= MAX_SOURCE_BYTES) {
         setError(e.code);
         setState("area");
@@ -247,7 +235,6 @@ export function PreviewComposer({ open, onClose, onSend, profile = false }) {
   );
 }
 
-// ─── The card in the thread ──────────────────────────────────────────────────
 
 export function PreviewCard({ message, mine, onOpen }) {
   const t = useT();
@@ -277,13 +264,12 @@ export function PreviewCard({ message, mine, onOpen }) {
   );
 }
 
-// ─── Full-screen viewer ──────────────────────────────────────────────────────
 
 export function Viewer3D({ meta, onClose }) {
   const t = useT();
   const mountRef = useRef(null);
   const ctrlRef = useRef(null);
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [status, setStatus] = useState("loading");
   const [height, setHeight] = useState(0);
   const [slice, setSlice] = useState(0);
   const [grid, setGrid] = useState(false);

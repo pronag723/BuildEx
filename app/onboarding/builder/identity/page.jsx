@@ -1,11 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Builder signup, step 1 of 3 — who you are.
-// Avatar, @handle, display name, a short description, and one optional way to
-// reach you off-platform. Nothing else: rates, tools, response time,
-// availability, project types and the banner are all gone.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -75,7 +69,6 @@ function BuilderIdentityStep({ state }) {
   const trimmedName = displayName.trim();
   const nameValid =
     trimmedName.length >= DISPLAY_NAME_MIN && trimmedName.length <= DISPLAY_NAME_MAX;
-  // Links are optional, but a half-typed one must not be saved.
   const linksOk = linkRowsValid(linkRows);
   const canContinue = nameValid && handleValid && !!handle && linksOk;
 
@@ -93,7 +86,6 @@ function BuilderIdentityStep({ state }) {
       bio: bio.trim() || null,
       contactLinks: linkRows,
       buildingSince,
-      // Signup: the builder_profiles row must exist for steps 2 and 3.
       ensureBuilderRow: true,
     });
     if (saveErr) {
@@ -110,15 +102,10 @@ function BuilderIdentityStep({ state }) {
       return;
     }
 
-    // Builder-ness is the existence of the builder_profiles row saveBuilderIdentity
-    // just created; `role` is legacy but kept truthful. Best-effort — a failure
-    // here must not block someone from finishing their profile.
     await markRoleAsBuilder(supabase, user.id, p.role || null);
 
     setSaving(false);
 
-    // Reflect the chosen identity (incl. avatar) in the navbar immediately,
-    // independent of the background re-fetch.
     updateProfile?.({
       display_name: trimmedName,
       username: handle,
@@ -138,10 +125,9 @@ function BuilderIdentityStep({ state }) {
         </p>
       </div>
 
-      {/* One form surface, sections split by hairlines — not a stack of
-          five separate boxes. */}
+
       <div className="onb-card divide-y divide-line/[0.08] !py-0">
-        {/* Avatar + name */}
+
         <div className="flex flex-col gap-5 py-5 sm:flex-row sm:items-start sm:py-6">
           <AvatarUploader
             userId={user?.id}
@@ -185,7 +171,7 @@ function BuilderIdentityStep({ state }) {
           </div>
         </div>
 
-        {/* Bio */}
+
         <div className="py-5 sm:py-6">
           <label htmlFor="bio" className="onb-label mb-1.5 block">
             {t("onboarding.identity.bioLabel")}
@@ -206,12 +192,12 @@ function BuilderIdentityStep({ state }) {
           </div>
         </div>
 
-        {/* Years building — optional */}
+
         <div className="py-5 sm:py-6">
           <ExperienceField value={buildingSince} onChange={setBuildingSince} />
         </div>
 
-        {/* Contact links */}
+
         <div className="py-5 sm:py-6">
           <ContactLinkField
             rows={linkRows}

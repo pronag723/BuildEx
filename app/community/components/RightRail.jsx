@@ -3,12 +3,6 @@
 import { GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// The right column (≥1280px): real data only, from one call to
-// community_rail (migration 0118). The author of an open topic or post, what
-// is pinned in the current channel, the most helpful topics and posts of the
-// last seven days, the most active members of the last seven days (by posts
-// and replies, no ranks), and a short rules block. A block with nothing to
-// show is not rendered.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";

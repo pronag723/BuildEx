@@ -1,7 +1,5 @@
 "use client";
 
-// Pieces shared by the three ways to look at one work: the desktop dialog, the
-// phone work page and the phone feed.
 
 import Link from "next/link";
 import { useT } from "../../../../../lib/i18n/LanguageProvider";
@@ -14,7 +12,6 @@ import { publicAsset } from "../../../../home/utils";
 
 const profileHref = (username) => `/builders/profile?u=${encodeURIComponent(username)}`;
 
-/** Version / size / time, only the ones the builder filled in. */
 export function WorkFacts({ work, tone = "raised" }) {
   const t = useT();
   const range = work.durationDays ? daysRange(work.durationDays, null) : null;
@@ -41,7 +38,6 @@ export function WorkFacts({ work, tone = "raised" }) {
   );
 }
 
-/** Co-authors: BuildEx builders link to their profile; others read "feat. …". */
 export function WorkCoauthors({ work }) {
   const t = useT();
   if (work.coauthors.length === 0) return null;
@@ -82,23 +78,16 @@ export function WorkCoauthors({ work }) {
   );
 }
 
-/** "Discuss a similar build · from $150" — the price only when a tier is linked. */
 export function discussLabel(tier, t) {
   return tier
     ? t("profile.viewer.discussFrom", { price: formatPrice(tier.priceFromCents, t.lang) })
     : t("profile.viewer.discuss");
 }
 
-/**
- * A work's like: the heart flips, pops and bursts the moment it is tapped (the
- * parent updates the count optimistically and reconciles with the server),
- * and a changed count slides in.
- */
 export function LikeButton({ like, onToggle, className = "", size = 18, showCount = true }) {
   const t = useT();
   const { fx, play, end } = useBurst();
   const motion = fx?.kind === (like.liked ? "on" : "off") ? fx.kind : undefined;
-  // `onToggle` returns false when it refused (signed out, own work): no pop.
   const onClick = () => {
     const kind = like.liked ? "off" : "on";
     if (onToggle() !== false && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) play(kind);
@@ -134,7 +123,6 @@ export function LikeButton({ like, onToggle, className = "", size = 18, showCoun
   );
 }
 
-/** "9.8K views" for a work. */
 export function viewsLabel(work, t) {
   return t("profile.viewsMeta", { count: work.views, n: formatCount(work.views, t.lang) });
 }

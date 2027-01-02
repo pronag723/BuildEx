@@ -3,10 +3,6 @@
 import { GlassButton, GlassLink } from "../../../lib/ui/GlassAction";
 
 
-// "Looking for a builder": public briefs. Anyone can read the board; a
-// signed-in client publishes a brief here instead of sending it to one
-// builder, and a builder responds with a message and up to three works —
-// which opens their chat with the client, the brief already in it as an order.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -40,7 +36,6 @@ import ChannelHeader from "./ChannelHeader";
 import EmptyState from "./EmptyState";
 import FeedRow, { FeedList, FeedSkeleton } from "./FeedRow";
 
-// Labels: `community.requests.status.<status>`.
 function StatusText({ status }) {
   const t = useT();
   return (
@@ -83,7 +78,6 @@ function RequestRow({ brief, onOpen }) {
   );
 }
 
-// The full brief, and what the viewer can do with it.
 function RequestPanel({ brief, onClose, onChanged, showNotice }) {
   const t = useT();
   const { status, user, profile } = useAuth();

@@ -5,13 +5,6 @@ import { usePathname } from "next/navigation";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { Wordmark } from "../../components/SiteHeader";
 
-// This footer is the ONE place the directory disclaimer still appears outside
-// the legal documents. It used to be repeated in the hero, again under the
-// How It Works steps and again in the profile contact sidebar; those copies
-// were crowding the interface, so this is now the single canonical statement.
-// The sentence itself is `footer.disclaimer` in lib/i18n/messages/<lang>/
-// footer.mjs. Do not remove it without reading app/legal/documents.js first —
-// the landing copy has to stay consistent with what the legal pages promise.
 export default function SiteFooter({ intro }) {
   const pathname = usePathname();
   const t = useT();
@@ -36,8 +29,7 @@ export default function SiteFooter({ intro }) {
             {t("footer.disclaimer")}
           </p>
         </div>
-        {/* lg:max-w-sm lets longer (translated) link labels wrap onto a second
-            row instead of squeezing the disclaimer column. */}
+
         <nav
           aria-label={t("footer.legalAria")}
           className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:flex-shrink-0 lg:justify-end lg:max-w-sm"

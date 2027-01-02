@@ -1,5 +1,3 @@
--- A signed-in account can review any visible builder other than themselves.
--- can_review_builder and upsert_builder_review use the signed-in account ID.
 create or replace function public._review_eligibility(p_reviewer uuid, p_builder uuid)
 returns text
 language plpgsql
@@ -73,8 +71,6 @@ begin
       using errcode = 'check_violation';
   end if;
 
-  -- The chat RPC uses the same conflict key. Profile edits keep the order link
-  -- and both routes leave the moderator's hide fields intact.
   insert into public.builder_reviews (builder_id, reviewer_id, price_tier_id, rating, body)
   values (p_builder, v_uid, p_tier, p_rating, v_body)
   on conflict on constraint builder_reviews_one_per_reviewer do update

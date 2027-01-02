@@ -1,31 +1,5 @@
--- =============================================================================
--- BuildEx — Community, part one: Showcase, Saved, "Looking for a builder"
--- (chat + community plan, stage 4a)
---
---   1. Showcase: list_showcase() — every public work with a photo, newest or
---      most liked, optionally by style (the builder's styles). Readable by
---      guests. Hidden builders and removed works never appear.
---   2. Saved works: public.work_saves + toggle_work_save() + list_saved_works().
---      Saved works can be attached to a brief as references (0114 already
---      accepts {"kind":"work"} refs).
---   3. "Looking for a builder": a brief can be published instead of sent to
---      one builder (briefs.visibility = 'public', open for 30 days, at most 3
---      open per person). Guests can read the board. A builder responds with a
---      message and up to three of their works: that opens (or reuses) the chat
---      with the client and puts the brief there as an order waiting for the
---      builder's terms — the ordinary 0114 flow from then on. When the client
---      starts one of the orders, the brief is marked "builder chosen" and the
---      other responders' orders close with a line saying so.
---   4. Reports on public content (briefs, works) and the moderator's tools:
---      hide a public brief, work the report queue.
---
--- Every new function revokes EXECUTE from public, anon AND authenticated, then
--- grants back exactly what the app calls. Nothing here deletes user data.
--- Idempotent — safe to re-run.
--- =============================================================================
 
 
--- ─── 0. TUNING ──────────────────────────────────────────────────────────────
 
 create or replace function public.public_briefs_open_max()
 returns int language sql immutable set search_path = public as $$ select 3; $$;
@@ -45,7 +19,6 @@ revoke all on function public.brief_responses_per_day() from public, anon, authe
 revoke all on function public.community_reports_per_day() from public, anon, authenticated;
 
 
--- ─── 1. SHOWCASE ────────────────────────────────────────────────────────────
 
 create table if not exists public.work_saves (
   user_id uuid not null
@@ -61,8 +34,6 @@ create index if not exists work_saves_user_idx on public.work_saves (user_id, cr
 alter table public.work_saves enable row level security;
 revoke all on table public.work_saves from anon, authenticated;
 
--- One row per work for the grids: cover photo, builder, counters, and whether
--- the caller liked or saved it.
 create or replace function public._showcase_rows(p_ids uuid[])
 returns table (
   work_id uuid,
@@ -98,7 +69,6 @@ $$;
 
 revoke all on function public._showcase_rows(uuid[]) from public, anon, authenticated;
 
--- p_sort: 'new' | 'popular'. p_style: a style key or null.
 create or replace function public.list_showcase(
   p_sort text default 'new',
   p_style text default null,
@@ -218,7 +188,6 @@ revoke all on function public.list_saved_works(int, int) from public, anon, auth
 grant execute on function public.list_saved_works(int, int) to authenticated;
 
 
--- ─── 2. PUBLIC BRIEFS ───────────────────────────────────────────────────────
 
 alter table public.briefs
   add column if not exists public_status text,
@@ -239,8 +208,6 @@ create index if not exists briefs_public_idx
   on public.briefs (created_at desc)
   where visibility = 'public';
 
--- Signed-in users can read public briefs directly (a responder's order embeds
--- its brief). Guests read the board only through list_public_briefs().
 drop policy if exists "public briefs are readable" on public.briefs;
 create policy "public briefs are readable"
   on public.briefs for select
@@ -270,7 +237,6 @@ create index if not exists brief_responses_builder_idx on public.brief_responses
 alter table public.brief_responses enable row level security;
 revoke all on table public.brief_responses from anon, authenticated;
 
--- 'open' that ran past its 30 days reads as closed.
 create or replace function public._public_status(p_status text, p_expires timestamptz)
 returns text
 language sql
@@ -283,7 +249,6 @@ $$;
 
 revoke all on function public._public_status(text, timestamptz) from public, anon, authenticated;
 
--- Publish a brief to the board.
 create or replace function public.publish_brief(p_brief jsonb)
 returns uuid
 language plpgsql
@@ -338,9 +303,6 @@ $$;
 revoke all on function public.close_public_brief(uuid) from public, anon, authenticated;
 grant execute on function public.close_public_brief(uuid) to authenticated;
 
--- The board. p_status: 'open' (default) | 'all'. p_mine: only the caller's.
--- responses is shown only to the author; my_conversation_id says the caller
--- (a builder) already responded and where.
 create or replace function public.list_public_briefs(
   p_status text default 'open',
   p_type text default null,
@@ -417,9 +379,6 @@ $$;
 revoke all on function public.list_public_briefs(text, text, boolean, int, int) from public, anon, authenticated;
 grant execute on function public.list_public_briefs(text, text, boolean, int, int) to anon, authenticated;
 
--- A builder responds: opens (or reuses) the chat with the client and puts the
--- brief there as an order waiting for the builder's terms, followed by the
--- builder's message. Returns the conversation id.
 create or replace function public.respond_to_brief(p_brief uuid, p_message text, p_work_ids uuid[] default '{}')
 returns uuid
 language plpgsql
@@ -493,8 +452,6 @@ $$;
 revoke all on function public.respond_to_brief(uuid, text, uuid[]) from public, anon, authenticated;
 grant execute on function public.respond_to_brief(uuid, text, uuid[]) to authenticated;
 
--- When a public brief's order starts, the client has chosen: mark the brief
--- and close the other responders' orders with a line saying so.
 create or replace function public.public_brief_on_order_start()
 returns trigger
 language plpgsql
@@ -537,7 +494,6 @@ create trigger chat_orders_public_brief_start
   after update of status on public.chat_orders
   for each row execute function public.public_brief_on_order_start();
 
--- The Russian email text for the new line (0115's mapping, plus two).
 create or replace function public._ru_message_text(p_body text)
 returns text
 language sql
@@ -567,7 +523,6 @@ $$;
 revoke all on function public._ru_message_text(text) from public, anon, authenticated;
 
 
--- ─── 3. REPORTS AND MODERATION ──────────────────────────────────────────────
 
 create table if not exists public.community_reports (
   id uuid primary key default gen_random_uuid(),

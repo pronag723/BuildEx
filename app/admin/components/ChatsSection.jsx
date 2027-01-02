@@ -1,20 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BuildEx — Moderator console: every conversation (migration 0111)
-//
-// A two-pane reader: the conversation list on the left (newest activity
-// first, 40 at a time, searchable by "@handle", name or message text), the
-// selected thread on the right. On a phone the two panes take turns.
-//
-// Read-only by design — a moderator acts on what they read from the Builders
-// tab or a report, never from inside someone's thread. Message text is shown
-// raw, not linkified: a moderator needs to see the real address a scam link
-// points to, and should not be one click away from opening it.
-//
-// Opening a thread goes through admin_get_conversation_messages, which logs
-// the view server-side (admin_conversation_views).
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -44,8 +29,6 @@ function personName(c, side, t) {
   return c[`${side}_display_name`] || c[`${side}_username`] || t("admin.reports.user");
 }
 
-// The search term as the server matched it: "@handle" searches handles only,
-// so there is nothing to highlight in message text.
 function textTerm(search) {
   const term = (search || "").trim();
   return term && !term.startsWith("@") ? term : "";
@@ -74,7 +57,7 @@ export default function ChatsSection({ initialSearch = "" }) {
   const t = useT();
   const [query, setQuery] = useState(initialSearch);
   const search = useDebounced(query);
-  const [conversations, setConversations] = useState(null); // null = loading
+  const [conversations, setConversations] = useState(null);
   const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -86,7 +69,7 @@ export default function ChatsSection({ initialSearch = "" }) {
     setError(null);
     setConversations(null);
     listAdminConversations({ search }).then(({ conversations: rows, error: e }) => {
-      if (requestRef.current !== id) return; // a newer search already landed
+      if (requestRef.current !== id) return;
       if (e) setError(errText(e, "admin.errors.loadChats"));
       setConversations(rows || []);
       setHasMore((rows || []).length >= CONVERSATIONS_PAGE_SIZE);
@@ -111,7 +94,6 @@ export default function ChatsSection({ initialSearch = "" }) {
           setError(errText(e, "admin.errors.loadChats"));
           return;
         }
-        // A thread that got a new message between pages could show up twice.
         setConversations((prev) => {
           const seen = new Set((prev || []).map((c) => c.conversation_id));
           return [...(prev || []), ...(more || []).filter((c) => !seen.has(c.conversation_id))];
@@ -317,7 +299,6 @@ function ThreadView({ conversation: c, term, onBack }) {
     load();
   }, [load]);
 
-  // Land on the newest message, like the chat itself does.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (el && messages?.length) el.scrollTop = el.scrollHeight;
@@ -412,8 +393,6 @@ function ThreadMessage({ message: m, side, showName, term }) {
   const imageUrl = m.msg_type === "image" ? chatImageUrl(m.meta) : null;
   const isImage = Boolean(imageUrl);
 
-  // Anything that is neither text nor a photo is a system line (the order
-  // events of the old marketplace still sit in some threads).
   if (m.msg_type && m.msg_type !== "text" && !isImage) {
     return (
       <li className="py-1 text-center text-[11px] italic text-ink-3">

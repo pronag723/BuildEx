@@ -16,9 +16,6 @@ export async function generateMetadata({ params }) {
   } : {};
 }
 
-// The document body is a client component (LegalDocumentView) so it can follow
-// the interface language; this file stays a server component for the static
-// params and metadata.
 export default async function LegalDocumentPage({ params }) {
   const { slug } = await params;
   if (!legalDocuments[slug]) notFound();

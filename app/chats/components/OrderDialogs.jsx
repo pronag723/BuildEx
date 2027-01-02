@@ -9,7 +9,6 @@ import { useT } from "../../../lib/i18n/LanguageProvider";
 import { useScrollLock } from "../../../lib/useScrollLock";
 import { budgetText, DECLINE_REASONS, insideBrief, parseRub, shortDate } from "../../../lib/orders/brief.mjs";
 
-// The small dialogs behind the order card's buttons. One shell, four bodies.
 
 function Shell({ open, title, busy, onClose, children, footer }) {
   useScrollLock(open);
@@ -45,8 +44,6 @@ const isoDate = (d) => {
   return z.toISOString().slice(0, 10);
 };
 
-// "Take order": price and deadline, prefilled from the brief. Says up front
-// whether this starts the order or goes to the client as an offer.
 export function TakeOrderDialog({ order, onClose, onSubmit }) {
   const t = useT();
   const brief = order?.brief;
@@ -126,7 +123,6 @@ export function TakeOrderDialog({ order, onClose, onSubmit }) {
   );
 }
 
-// "Decline": a one-tap reason the client sees, plus an optional note.
 export function DeclineDialog({ order, onClose, onSubmit }) {
   const t = useT();
   const [reason, setReason] = useState(null);
@@ -190,7 +186,6 @@ export function DeclineDialog({ order, onClose, onSubmit }) {
   );
 }
 
-// Deliver and cancel: a question with an optional note.
 export function NoteDialog({ open, title, body, placeholder, confirmLabel, danger = false, maxLength = 300, onClose, onSubmit }) {
   const t = useT();
   const [note, setNote] = useState("");

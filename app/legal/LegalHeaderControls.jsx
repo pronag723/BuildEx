@@ -3,9 +3,6 @@
 import { GlassLink } from "../../lib/ui/GlassAction";
 
 
-// The legal pages' header: the site header with the language and theme
-// switches and a link back to the Legal Center. A client component so the
-// layout can stay a server one.
 
 import SiteHeader from "../components/SiteHeader";
 import ThemeToggle from "../components/ThemeToggle";

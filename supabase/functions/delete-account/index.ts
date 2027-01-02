@@ -119,18 +119,6 @@ Deno.serve(async (req) => {
   });
   try {
     const userId = userData.user.id;
-    // No studio pre-check any more. This used to call
-    // get_my_studio_delete_eligibility to stop a studio owner deleting while
-    // they still had outstanding orders. Migration 0097 revoked that function
-    // from `authenticated` along with the rest of the studios program, and this
-    // call runs as the caller — so it started failing with "permission denied"
-    // and blocked every account deletion. Both things it guarded are gone:
-    // there are no studios and no orders to be outstanding.
-    // `orders` is a decommissioned table that is deliberately retained, and it
-    // is only read here to find the dormant deliverable/preview files that
-    // belong to this user so they go with the account. If the lookup fails we
-    // carry on and delete the account anyway: leaving a few dormant files
-    // behind is a far better outcome than refusing to delete someone's data.
     const { data: orders, error: ordersError } = await admin
       .from("orders")
       .select("id")
@@ -146,21 +134,14 @@ Deno.serve(async (req) => {
       removeFilesAtPrefix(admin, "chat-media", userId),
       removeFilesAtPrefix(admin, "chat-previews", userId),
       removeFilesAtPrefix(admin, "community-media", userId),
-      removeFilesAtPrefix(admin, "community-files", userId), // Library (0119)
+      removeFilesAtPrefix(admin, "community-files", userId),
       ...(orders || []).flatMap((order) => [
         removeFilesAtPrefix(admin, "deliverables", order.id),
         removeFilesAtPrefix(admin, "order_previews", order.id),
       ]),
     ]);
-    // Storage cleanup above must use the Storage API; Supabase deliberately
-    // blocks direct deletes from storage.objects. The RPC only handles the
-    // relational transaction: detach retained studio references, then remove
-    // the auth user and its cascading profile data.
     const { error: deleteError } = await asUser.rpc("delete_own_account");
     if (deleteError) {
-      // Migration 0029 used a direct storage.objects DELETE, which newer
-      // Supabase projects reject. Keep production deletion working while 0055
-      // rolls out, but do not hide any unrelated database failure.
       if (/direct deletion from storage tables is not allowed/i.test(deleteError.message)) {
         await deleteAccountWithAdmin(admin, userId);
       } else {

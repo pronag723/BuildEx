@@ -15,8 +15,6 @@ import { Icon } from "../../../lib/icons";
 import Avatar from "../../../lib/ui/Avatar";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 
-// Rows of the account dropdown — the compact size of the glass rows the
-// phone menu uses, so the two menus read as the same surface.
 const MENU_ROW = "glass-row glass-row-sm";
 
 export default function AuthNavControls() {
@@ -30,8 +28,6 @@ export default function AuthNavControls() {
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
 
-  // Anchor the portaled menu to the button: right-aligned, 8px below it.
-  // Recomputed on open, scroll and resize.
   const reposition = useCallback(() => {
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -149,7 +145,7 @@ export default function AuthNavControls() {
                       </span>
                     )}
                   </Link>
-                  {/* The desktop bar keeps this for guests only (navItems.js). */}
+
                   {isBuilder === false && (
                     <Link
                       role="menuitem"
@@ -197,7 +193,6 @@ export default function AuthNavControls() {
     );
   }
 
-  // unauthenticated / unconfigured
   return (
     <GlassLink href="/login" className="btn btn-primary btn-sm">
       {t("nav.logIn")}
@@ -262,6 +257,5 @@ export function AuthMobileControls({ onAfter }) {
     );
   }
 
-  // Signed out: the header already shows "Log in" at every width.
   return null;
 }

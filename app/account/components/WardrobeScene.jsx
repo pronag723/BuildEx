@@ -3,32 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { publicAsset } from "../../home/utils";
 
-// The wardrobe scene under the Profile tab: a character beside an open
-// wardrobe, seen at an angle, in a studio room with boxes stacked at the
-// sides. Purely decorative (hidden from assistive tech, click-through).
-//
-// It is the mockup's own room, in layers (all motion is CSS — see "The
-// wardrobe scene" in globals.css):
-//
-//   account-room-*      the room: wall, floor and wardrobe, with the
-//                       character and the boxes painted out (1280x642)
-//   account-strip-*     one column of wall and floor, repeated to carry the
-//                       room past the picture's sides on wide screens
-//   account-boxes-*     the boxes stacked at the picture's sides; on a wide
-//                       screen they keep to the window's edges (the
-//                       picture's frame crops them, so the window's should)
-//   account-door-*      the two doors, cut out and laid exactly over
-//                       themselves; while editing they swing further open
-//   account-character-* the character, cut out, laid over where he stood;
-//                       he breathes, and leans toward the wardrobe while
-//                       editing
-//
-// Night and day are separate renders and cross-fade with the theme.
 
 const THEMES = ["night", "day"];
 
-// Where each cut-out sits in the room picture: [left, top, right, bottom],
-// in picture pixels.
 const CHARACTER = { night: [266, 54, 473, 536], day: [261, 54, 476, 542] };
 const DOORS = { left: [573, 66, 653, 511], right: [965, 26, 1073, 531] };
 const BOXES = {
@@ -66,7 +43,6 @@ export default function WardrobeScene({ editing = false }) {
   const [moving, setMoving] = useState(false);
   const firstRender = useRef(true);
 
-  // will-change only while the scene is actually moving.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;

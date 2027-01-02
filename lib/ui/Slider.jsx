@@ -2,18 +2,8 @@
 
 import { useRef, useState } from "react";
 
-const THUMB = 24; // px; the track is inset by its radius on both ends
+const THUMB = 24;
 
-// A slider that is easy to grab. The whole 36px row is the hit area; the thumb
-// is inset by its radius, so the value maps exactly to the pointer — the thumb
-// centre lands under the finger. Pressing anywhere jumps there and keeps
-// dragging (pointer capture); the thumb grows a little while held.
-//
-// Keyboard: role="slider", arrows ±step, Shift+arrows ±10 steps, Home/End.
-//
-// `track` draws what sits under the thumb (a rainbow for hue); without it the
-// slider is a plain bar filled with accent up to the value. `thumbColor` fills
-// the thumb (white by default).
 export default function Slider({
   value,
   min = 0,
@@ -54,7 +44,6 @@ export default function Slider({
     try {
       ref.current.setPointerCapture(event.pointerId);
     } catch {
-      /* the jump below still works */
     }
     pointer.current = event.pointerId;
     setHeld(true);

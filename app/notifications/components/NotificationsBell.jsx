@@ -10,21 +10,13 @@ import { useNotifications } from "../../../lib/notifications/NotificationsContex
 import { withBase } from "../../home/utils";
 import { useT } from "../../../lib/i18n/LanguageProvider";
 import { Icon } from "../../../lib/icons";
-// Compact "now / 2m / 4h / Mon / Apr 3" stamp — same shape as the chat inbox.
 import { relativeStamp } from "../../../lib/i18n/format.mjs";
 import { translateServerText } from "../../../lib/i18n/serverText.mjs";
 
-// Navbar bell + dropdown. Renders only for authenticated users; placed beside
-// the avatar in AuthNavControls. Anchors a portaled dropdown to the button,
-// reusing the exact positioning/dismiss logic of the profile menu so the two
-// behave identically.
 export default function NotificationsBell() {
   const { status } = useAuth();
   const { notifications, unreadCount, hasUnread, markRead, clearAll } =
     useNotifications();
-  // The dropdown only lists unread notifications: once a notification is read
-  // (via a click here, or by navigating to its linked page) it drops out of the
-  // list. The badge/aria still use the context's full counts.
   const visible = notifications.filter((n) => !n.read_at);
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -35,15 +27,8 @@ export default function NotificationsBell() {
   const reposition = useCallback(() => {
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
-    // Effective menu width: w-80 (320) capped by max-w-[calc(100vw-1rem)].
-    // Below ~336px viewport the cap dominates and the menu fills the viewport
-    // minus an 8px margin on each side; above it the menu stays a fixed 320px.
     const vw = window.innerWidth;
     const menuWidth = Math.min(320, vw - 16);
-    // Right-align under the button by default, but clamp so the menu's LEFT
-    // edge can never push past 8px from the viewport edge. Without this, at
-    // ~472px wide the 320px menu would overflow the left side of the screen
-    // because the bell sits a long way in from the right edge.
     const desiredRight = vw - rect.right;
     const maxRight = vw - menuWidth - 8;
     setCoords({
@@ -78,7 +63,6 @@ export default function NotificationsBell() {
     };
   }, [open, reposition]);
 
-  // Only meaningful for signed-in users.
   if (status !== "authenticated") return null;
 
   return (
@@ -179,10 +163,6 @@ export default function NotificationsBell() {
                     return (
                       <li key={n.id}>
                         {n.link ? (
-                          // A real anchor (not next/link): a full navigation to
-                          // withBase(link) reliably deep-links to the target —
-                          // including when the user is ALREADY on that route, where
-                          // a soft same-route navigation wouldn'''t re-read the id.
                           <a
                             href={withBase(n.link)}
                             role="menuitem"

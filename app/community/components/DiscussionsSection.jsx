@@ -3,13 +3,6 @@
 import { GlassButton } from "../../../lib/ui/GlassAction";
 
 
-// A discussions channel: # questions, # guides, # suggestions, # team-search,
-// # contests, # all-discussions and # my-topics are all this component with a
-// different `kind` / `scope`. Contests get their own composer, a cover photo
-// and their state (running / ended / official) on the row. Rows
-// in one list divided by hairlines; a topic opens in place (?t=), see
-// TopicView.jsx. The channel search filters the rows already loaded (the RPC
-// has no text search), which is exact while a channel fits in a few pages.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -34,7 +27,6 @@ const TITLE_MAX = 120;
 const BODY_MAX = 10000;
 const SORTS = ["active", "new", "top"];
 
-// Labels: `community.discussions.kinds.<kind>`.
 export function KindTag({ kind }) {
   const t = useT();
   return <span className="tag">{t(`community.discussions.kinds.${kind}`)}</span>;
@@ -146,12 +138,6 @@ function matches(topic, q) {
   return [topic.title, topic.excerpt, topic.author_display_name, topic.author_username].join(" ").toLowerCase().includes(q);
 }
 
-/**
- * @param {object} p
- * @param {string} p.channel  "questions" | "guides" | "ideas" | "discussions" | "mytopics"
- * @param {string|null} [p.kind]  topic kind, null for every kind
- * @param {"all"|"mine"} [p.scope]
- */
 export default function DiscussionsSection({ channel, kind = null, scope = "all", onBack, onOpenTopic }) {
   const t = useT();
   const { status } = useAuth();

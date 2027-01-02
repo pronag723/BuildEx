@@ -1,29 +1,5 @@
 "use client";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// A builder's public links. Used on the public profile and on the owner's
-// account page so both show the same thing.
-//
-//   variant="buttons" (default) — a grid of tiles (two columns on a phone):
-//                                 the platform's tinted icon, its name and
-//                                 the handle.
-//   variant="list"              — one row per link: platform on the left, the
-//                                 handle on the right (the profile's contact
-//                                 panel), under an optional `title`.
-//
-// The owner's editor uses the tiles too: with `onItemClick` each tile is a
-// button that opens that link's editor (`selectedType` rings the open one),
-// and `addTile` is appended as the last cell. It renders even with no links,
-// so the editor can offer "Add a contact link".
-//
-// SECURITY. These values are typed by the builder and shown to every visitor.
-// `readContactLinks` (lib/onboarding/contactLinks.js) has already re-validated
-// them and computed `href`, which is null unless the value can safely become a
-// URL — a Discord username, for example, gets no anchor at all and renders as
-// plain text. React escapes the label, and every anchor carries
-// rel="noopener noreferrer nofollow" so it leaks no referrer, hands over no
-// window reference and passes no ranking signal off the site.
-// ─────────────────────────────────────────────────────────────────────────────
 
 import { Icon } from "../../../lib/icons";
 import { readContactLinks } from "../../../lib/onboarding/contactLinks";
@@ -31,8 +7,6 @@ import { useT } from "../../../lib/i18n/LanguageProvider";
 
 const LINK_PROPS = { target: "_blank", rel: "noopener noreferrer nofollow" };
 
-// Each platform's colour as an RGB triplet, tinting its tile's icon so the
-// links read at a glance. Monochrome brands follow the ink colour.
 export const PLATFORM_TINTS = {
   discord: "88 101 242",
   telegram: "42 171 238",
@@ -56,7 +30,6 @@ export default function SocialLinks({
   const links = readContactLinks(contactLinks);
   const t = useT();
 
-  // A builder with no published links renders nothing at all.
   if (links.length === 0 && !addTile) return null;
 
   if (variant === "list") {
@@ -81,8 +54,6 @@ export default function SocialLinks({
                     {body}
                   </a>
                 ) : (
-                  // Nothing safe to link to — shown as copyable text instead of
-                  // inventing a destination.
                   <span className="social-link-row select-text" title={`${platform}: ${link.text}`}>
                     {body}
                   </span>
@@ -116,8 +87,6 @@ export default function SocialLinks({
           style: { "--tint": PLATFORM_TINTS[link.type] || PLATFORM_TINTS.other },
         };
         return (
-          // An odd last tile takes the whole row on a phone, so the grid never
-          // ends on a half-empty line.
           <li key={link.type} className="min-w-0 last:odd:col-span-2 sm:last:odd:col-span-1">
             {onItemClick ? (
               <button

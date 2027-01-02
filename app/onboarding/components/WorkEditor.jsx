@@ -39,9 +39,6 @@ const coauthorsFrom = (work) =>
     role: c.role || "",
   }));
 
-// Add or edit one work: photos (first one is the cover), title, description,
-// version / size / time, the price tier it was made under, co-authors.
-// Nothing is written until Save; a photo removed here is deleted then.
 export default function WorkEditor({ userId, work, tiers, nextPosition, onClose, onSaved }) {
   const t = useT();
   const fileRef = useRef(null);
@@ -70,7 +67,6 @@ export default function WorkEditor({ userId, work, tiers, nextPosition, onClose,
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose, saving]);
 
-  // Free the local previews when the editor goes away.
   useEffect(
     () => () => photos.forEach((p) => p.preview && URL.revokeObjectURL(p.preview)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,8 +142,6 @@ export default function WorkEditor({ userId, work, tiers, nextPosition, onClose,
     }
     setRemoved([]);
 
-    // Upload new photos one at a time so the progress line means something,
-    // remembering each saved id so a failed save can simply be retried.
     const saved = [];
     const pending = photos.filter((p) => !p.id).length;
     let done = 0;
